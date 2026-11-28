@@ -93,8 +93,12 @@ if (EH_DFL) {
   const alvo=(h)=>{const u=new URL(h,location.href),g=u.pathname.split('/').filter(Boolean);let f=(g.pop()||'index.html').toLowerCase();if(u.pathname.endsWith('/')&&g.length+1&&f!=='index.html')f+='/';return f+(u.hash||'')};
   const links=[...document.querySelectorAll('.nav-links a:not(.nav-cta),.mobile-panel a:not(.mobile-wa)')];
   const marcar=(chave)=>links.forEach(a=>{const on=alvo(a.getAttribute('href'))===chave;a.classList.toggle('aqui',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
-  const pag=PAGINA;
-  if(pag==='index.html'&&!EH_DFL){
+  const pag=PAGINA==='acoes-sociais.html'?'projeto-social.html':PAGINA;
+  if(pag==='dfl.html'){
+    const secs=['eventos','arquivo','patrocinadores'].map(id=>document.getElementById(id)).filter(Boolean);
+    const atual=()=>{let k='';const y=innerHeight*.35;secs.forEach(s=>{if(s.getBoundingClientRect().top<y)k='dfl.html#'+(s.id==='arquivo'?'eventos':s.id)});marcar(k)};
+    addEventListener('scroll',atual,{passive:true});atual();
+  } else if(pag==='index.html'&&!EH_DFL){
     const secs=['horarios','kids','contato'].map(id=>document.getElementById(id)).filter(Boolean);
     const atual=()=>{let k='index.html';const y=innerHeight*.35;secs.forEach(s=>{if(s.getBoundingClientRect().top<y)k='index.html#'+s.id});
       if(k==='index.html#kids'&&!links.some(a=>alvo(a.getAttribute('href'))===k))k='index.html#horarios';marcar(k)};
