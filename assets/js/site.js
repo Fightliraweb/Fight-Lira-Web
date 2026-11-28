@@ -54,8 +54,9 @@ if (EH_DFL) {
 } else {
   if (desktopMenu) desktopMenu.innerHTML = `
     <a href="index.html">Início</a>
-    <a href="jiujitsu.html">Jiu-Jitsu</a>
+    <a href="index.html#horarios">Horários</a>
     <a href="muaythai.html">Muay Thai</a>
+    <a href="jiujitsu.html">Jiu-Jitsu</a>
     <a href="professores.html">Professores</a>
     <a href="camp/">Área do Aluno</a>
     <a class="nav-dfl" href="dfl.html">DFL →</a>
@@ -63,8 +64,10 @@ if (EH_DFL) {
   if (mobileMenu) mobileMenu.innerHTML = `
     <button class="mobile-close" aria-label="Fechar menu">×</button>
     <a href="index.html">Início</a>
-    <a href="jiujitsu.html">Jiu-Jitsu</a>
+    <a href="index.html#horarios">Turmas e horários</a>
     <a href="muaythai.html">Muay Thai</a>
+    <a href="jiujitsu.html">Jiu-Jitsu</a>
+    <a href="index.html#kids">Kids</a>
     <a href="professores.html">Professores</a>
     <a href="index.html#contato">Contato</a>
     <a href="camp/">Área do Aluno</a>
@@ -75,6 +78,38 @@ if (EH_DFL) {
   bar.innerHTML = '<b>DFL</b><span>Eventos e inscrições</span><span class="seta">→</span>';
   document.body.prepend(bar); document.body.classList.add('tem-dfl-bar');
 }
+
+/* VOCÊ ESTÁ AQUI (28/11/2026): marca no menu a página/seção atual e fecha as páginas de modalidade com o próximo passo */
+(function voceEstaAqui(){
+  const st=document.createElement('style');
+  st.textContent=`.nav-links a.aqui{color:#fff;border-color:rgba(227,38,43,.85)!important;background:rgba(227,38,43,.16)}
+  .mobile-panel a.aqui{color:var(--red)}.mobile-panel a.aqui:before{content:'● ';font-size:.6em;vertical-align:middle}
+  .proximo-passo{padding:64px clamp(20px,4vw,56px);text-align:center;border-top:1px solid var(--line);background:linear-gradient(180deg,#0b0b0b,#140405)}
+  .proximo-passo small{display:block;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.24em;color:var(--red);text-transform:uppercase}
+  .proximo-passo h2{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(34px,6vw,64px);line-height:.95;margin:12px 0 10px;text-transform:uppercase}
+  .proximo-passo p{color:var(--muted);max-width:520px;margin:0 auto 22px;line-height:1.5}
+  .proximo-passo .buttons{justify-content:center}`;
+  document.head.appendChild(st);
+  const alvo=(h)=>{const u=new URL(h,location.href),g=u.pathname.split('/').filter(Boolean);let f=(g.pop()||'index.html').toLowerCase();if(u.pathname.endsWith('/')&&g.length+1&&f!=='index.html')f+='/';return f+(u.hash||'')};
+  const links=[...document.querySelectorAll('.nav-links a:not(.nav-cta),.mobile-panel a:not(.mobile-wa)')];
+  const marcar=(chave)=>links.forEach(a=>{const on=alvo(a.getAttribute('href'))===chave;a.classList.toggle('aqui',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  const pag=PAGINA;
+  if(pag==='index.html'&&!EH_DFL){
+    const secs=['horarios','kids','contato'].map(id=>document.getElementById(id)).filter(Boolean);
+    const atual=()=>{let k='index.html';const y=innerHeight*.35;secs.forEach(s=>{if(s.getBoundingClientRect().top<y)k='index.html#'+s.id});
+      if(k==='index.html#kids'&&!links.some(a=>alvo(a.getAttribute('href'))===k))k='index.html#horarios';marcar(k)};
+    addEventListener('scroll',atual,{passive:true});atual();
+  } else marcar(pag);
+  const MOD={'muaythai.html':['Muay Thai','Venha fazer uma aula de Muay Thai. A primeira é por nossa conta.'],
+             'jiujitsu.html':['Jiu-Jitsu','Venha fazer uma aula de Jiu-Jitsu. A primeira é por nossa conta.'],
+             'professores.html':['','Conheça a equipe no tatame. A primeira aula é por nossa conta.']}[PAGINA];
+  const foot=document.querySelector('footer');
+  if(MOD&&foot){const wa='https://wa.me/553599101762?text='+encodeURIComponent('Olá! Quero agendar minha aula experimental gratuita'+(MOD[0]?' de '+MOD[0]:'')+'.');
+    const sec=document.createElement('section');sec.className='proximo-passo';
+    sec.innerHTML=`<small>Próximo passo</small><h2>Aula experimental grátis</h2><p>${MOD[1]}</p>
+    <div class="buttons"><a class="btn primary" href="${wa}" target="_blank" rel="noopener">Agendar pelo WhatsApp</a><a class="btn" href="index.html#horarios">Ver horários</a></div>`;
+    foot.before(sec)}
+})();
 
 const nav=document.querySelector('.nav');if(nav){addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>35),{passive:true});}
 const mb=document.querySelector('.menu-btn'),mp=document.querySelector('.mobile-panel'),mc=document.querySelector('.mobile-close');
