@@ -191,7 +191,7 @@ async function atualizar(){
   if($('#aud')&&!$('#aud').paused)return;
   try{const r=await rpc('camp_dados',{p_token:TOK});if(!r.dados)return;const j=JSON.stringify(r.dados);if(j===ULT)return;
     const antes=ULT;ULT=j;if(!antes)return;if(document.activeElement&&document.activeElement.id&&document.activeElement.id.startsWith('fpin'))return;setD(r.dados);render();
-    const novas=conqs().filter(c=>!vistas().includes(c.id));if(novas.length)conquista(novas[0],true)}catch(e){}
+    }catch(e){}
 }
 setInterval(atualizar,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)atualizar()});
 
@@ -207,8 +207,6 @@ function abrir(){
   if(D.tipo==='admin'){ADMIN=D;painel();return}
   if(D.tipo==='jj'){const L={hoje:'Sala',missao:'Ciclo',evolucao:'Regras',recados:'Recados'};document.querySelectorAll('.nav button').forEach(b=>{b.lastChild.textContent=L[b.dataset.t]})}
   ULT=JSON.stringify(D);render();
-  const novas=conqs().filter(c=>!vistas().includes(c.id));
-  if(novas.length) setTimeout(()=>conquista(novas[0],true),500);
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x===b));render();scrollTo(0,0)});
 
@@ -301,7 +299,7 @@ function render(){
   document.querySelector('.nav').classList.remove('hide');
   const temNovo=(D.conquistas||[]).some(c=>!vistas().includes(c.id));
   document.querySelector('.nav [data-t="missao"]').innerHTML=document.querySelector('.nav [data-t="missao"]').innerHTML.replace(/<span class="dot"><\/span>/,'')+(temNovo?'<span class="dot"></span>':'');
-  if(tab==='hoje') v.innerHTML=topo()+perfil()+contagem()+sec('SALA DE','GUERRA',`${esc(D.mes)} · semana ${D.semana}`)+cards2()+barra()+treinosCard()+peso()+missao();
+  if(tab==='hoje') v.innerHTML=topo()+perfil()+treinosCard()+contagem()+sec('SALA DE','GUERRA',`${esc(D.mes)} · semana ${D.semana}`)+cards2()+barra()+peso()+missao();
   if(tab==='missao') v.innerHTML=topo()+sec('MINHA','MISSÃO',esc(D.mes))+missao(true)+teste()+sec('CONQUISTAS','',' ')+
     ((D.conquistas||[]).length?D.conquistas.map((c,i)=>`<div class="card conq" onclick="conquista(D.conquistas[${i}])"><div class="medal"><svg width="24" height="24" viewBox="0 0 24 24" fill="#3a2706"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg></div><div><b>${esc(c.titulo)}</b><span>${esc(c.sub)} · ${esc(c.data)}</span></div><div class="go">POSTAR ›</div></div>`).join('')
     :'<div class="card"><div class="empty">Sua primeira conquista aparece aqui quando você cumprir a missão ou bater um recorde.</div></div>');
@@ -345,8 +343,7 @@ async function abrirFicha(){const n=$('#fnome').value,p=$('#fpin').value.trim();
  try{const r=await rpc('camp_ficha',{p_token:TOK,p_nome:n,p_pin:p,p_criar:!!CRIAR});
   if(r.erro==='criar'){CRIAR=n;render();return}
   if(r.erro){$('#ferr').textContent=r.erro==='bloqueado'?'Muitas tentativas. Espere 15 minutos.':r.erro==='sessao'?'Sua entrada expirou. Saia e entre de novo.':'Senha não confere. Esqueceu? Peça ao professor para zerar.';$('#bfi').textContent=CRIAR?'CRIAR E ENTRAR':'ENTRAR NA MINHA FICHA';return}
-  CRIAR=false;setD(r.dados);ULT=JSON.stringify(r.dados);tab='hoje';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='hoje'));render();scrollTo(0,0);
-  const novas=conqs().filter(c=>!vistas().includes(c.id));if(novas.length)setTimeout(()=>conquista(novas[0],true),400)}
+  CRIAR=false;setD(r.dados);ULT=JSON.stringify(r.dados);tab='hoje';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='hoje'));render();scrollTo(0,0)}
  catch(e){$('#ferr').textContent='Sem conexão. Tente de novo.';$('#bfi').textContent='ENTRAR'}}
 const NOTA=['não sabe','com ajuda','faz sozinho','aplica no rola'];
 // ---- vídeos (YouTube não listado)
@@ -367,7 +364,7 @@ function renderJJ(v){
   const total=D.materia.reduce((a,m)=>a+m.qtd,0);const N=(D.ficha&&D.ficha.notas)||{};
   if(tab==='hoje'){
     v.innerHTML=topoJJ+`<div class="sec"><h2>${esc(D.sala.split(' ').slice(0,-1).join(' ')||D.sala)} <span>${esc(D.sala.split(' ').slice(-1)[0])}</span></h2><em>${esc(D.rumo)}</em></div>
-    ${fichaJJ(total)}
+    ${D.ficha?treinosCard():''}${fichaJJ(total)}
     <div class="card">${D.materia.map(m=>{const ns=Array.from({length:m.qtd},(_,i)=>N[m.cat+'#'+(i+1)]||null);
      return `<div style="padding:11px 0;border-bottom:1px solid #222"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font-size:15.5px">${esc(m.cat)}</span><span style="display:flex;gap:5px;align-items:center">${ns.map(x=>`<i style="width:14px;height:14px;border-radius:50%;display:inline-block;${x?`background:${['#3a3a3e','#7a0a12','#e0141f','#e8b04a'][x.nota]};border:1.5px solid ${x.nota===3?'#e8b04a':'#555'}`:'border:1.5px solid #555'}"></i>`).join('')}<b style="font-family:Anton;font-weight:400;font-size:20px;margin-left:6px;color:var(--r)">${m.qtd}</b></span></div>
      ${D.ficha?`<div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:#999;letter-spacing:1px">NA LUTA ${Array.from({length:m.qtd},(_,i)=>bol((N['luta:'+m.cat+'#'+(i+1)]||{}).nota||0)).join('')}</div>`:''}
@@ -398,7 +395,6 @@ function fichaJJ(total){const F=D.ficha;
  return `<div class="row"><div class="card"><div class="lab">Pontos da prova</div><div class="big ${pct>=80?'gold':''}">${pct}%<small>${pts}/${max}</small></div><div class="t">Meta: 80% e nada abaixo de 2</div><div class="prog"><div style="width:${pct}%"></div></div></div>
  <div class="card"><div class="lab">Aulas na faixa</div><div class="big">${F.aulasTotal}<small>${aulas?'de '+aulas:''}</small></div><div class="t">${vals.length} de ${total} técnicas avaliadas</div>${aulas?`<div class="prog"><div style="width:${Math.min(100,F.aulasTotal/aulas*100)}%"></div></div>`:''}</div></div>
  ${barraJJ(F)}
- ${treinosCard()}
  <div class="card"><div class="lab">Na luta · sabe aplicar no rola?</div>${luta.length?resumoBol(luta):'<div class="empty">O professor marca aqui se você encaixa a técnica no rola de verdade. É diferente da nota da prova.</div>'}</div>`}
 
 // ---- conquista: card para stories
@@ -478,7 +474,7 @@ async function gerarTreino(T,i){
  g=x.createRadialGradient(540,0,10,540,0,800);g.addColorStop(0,'rgba(255,255,255,.09)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,1080,1920);
  g=x.createRadialGradient(540,1920,10,540,1920,650);g.addColorStop(0,'rgba(227,36,43,.08)');g.addColorStop(1,'rgba(227,36,43,0)');x.fillStyle=g;x.fillRect(0,0,1080,1920);
  // topo
- x.drawImage(logo,L,215,82,82);x.fillStyle='rgba(255,255,255,.85)';x.font='bold 28px Fira';x.textBaseline='alphabetic';txtSp(x,'CAMP FIGHT LIRA',L+102,266,9);
+ x.drawImage(logo,L,215,82,82);x.fillStyle='rgba(255,255,255,.85)';x.font='bold 28px Fira';x.textBaseline='alphabetic';txtSp(x,'CAMP FIGHT LIRA',L+102,258,9);x.font='20px Fira';x.fillStyle='rgba(255,255,255,.5)';txtSp(x,'ACOMPANHAMENTO INDIVIDUAL DE EVOLUÇÃO',L+102,292,4);
  x.font='108px Anton';x.fillStyle='#fff';x.fillText('RAIO-X DO ',L,468);const wt=x.measureText('RAIO-X DO ').width;x.fillStyle=AC;x.fillText('ATLETA',L+wt,468);
  let fs=66;x.font=fs+'px Anton';const nm=T.nome.toUpperCase();while(x.measureText(nm).width>900&&fs>40){fs-=2;x.font=fs+'px Anton'}x.fillStyle='#fff';x.fillText(nm,L,568);
  x.font='27px Fira';x.fillStyle='rgba(255,255,255,.6)';txtSp(x,T.turma+' · '+dia.slice(8,10)+'/'+dia.slice(5,7)+'/'+Y,L,614,3);
@@ -495,6 +491,13 @@ async function gerarTreino(T,i){
  x.fillStyle='#fff';x.textAlign='center';
  if(early){x.font='44px Anton';x.fillText('MÊS',gx,gy-5);x.fillText('INICIADO',gx,gy+45)}else{x.font='84px Anton';x.fillText(pct+'%',gx,gy+28)}
  x.textAlign='left';
+ if(n<=3&&!full){
+ x.font='bold 23px Fira';x.fillStyle='rgba(255,255,255,.5)';txtSp(x,'JORNADA DO MÊS',L,1195,8);
+ const ord=['PRIMEIRO','SEGUNDO','TERCEIRO'][n-1]+' TREINO';let f2=118;x.font=f2+'px Anton';while(x.measureText(ord).width>900&&f2>60){f2-=4;x.font=f2+'px Anton'}x.fillStyle='#fff';x.fillText(ord,L,1335);x.fillStyle=AC;x.font='70px Anton';x.fillText('DE '+MESES_N[M-1],L,1418);
+ const sw=(R-L-3*16)/4;FASES.forEach((f,j)=>{const sx=L+j*(sw+16),on=j<fase;
+  x.fillStyle=on?AC:'rgba(255,255,255,.12)';x.fillRect(sx,1468,sw,8);
+  x.font='bold 19px Fira';x.fillStyle=on?'#fff':'rgba(255,255,255,.35)';txtSp(x,f,sx,1508,3)});
+ }else{
  // evolução
  x.font='bold 23px Fira';x.fillStyle='rgba(255,255,255,.5)';txtSp(x,'EVOLUÇÃO NO MÊS',L,1195,8);
  const top=1220,W=900,H=330,pl=10,pr=30,pt=50,pb=50,ymax=Math.max(meta,n);
@@ -511,6 +514,7 @@ async function gerarTreino(T,i){
  ds.slice(0,-1).forEach((d,j)=>{x.beginPath();x.arc(X(d),Yv(j+1),5,0,7);x.fillStyle=BR;x.fill();x.lineWidth=3;x.strokeStyle=AC;x.stroke()});
  x.globalAlpha=.18;x.fillStyle=AC;x.beginPath();x.arc(lx,ly,22,0,7);x.fill();x.globalAlpha=1;
  x.beginPath();x.arc(lx,ly,9,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=4;x.strokeStyle=AC;x.stroke();
+ }
  // frase
  x.textAlign='center';x.font='34px Fira';x.fillStyle='rgba(255,255,255,.92)';const ls=quebra(x,'“'+fr+'”',900);let yy=ls.length>1?1595:1620;
  ls.forEach(l=>{x.fillText(l,540,yy);yy+=46});
@@ -523,15 +527,12 @@ async function gerarTreino(T,i){
 }
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 let blobAtual=null,conqAtual=null;
-async function conquista(c,nova){
+async function conquista(c){
   conqAtual=c;const m=$('#modal');m.classList.remove('hide');
-  m.innerHTML=`<div class="in"><div class="k">${nova?'NOVA CONQUISTA':'CONQUISTA'}</div><h3>${esc(c.titulo)}</h3><div class="t">Gerando seu card...</div></div>`;
-  blobAtual=await gerarCard(c);const u=URL.createObjectURL(blobAtual);
-  m.innerHTML=`<div class="in burst"><div class="k">${nova?'NOVA CONQUISTA':'CONQUISTA'}</div><h3>${esc(c.titulo)}</h3><img src="${u}" alt="">
-  <button class="btn gold" onclick="compartilhar()">POSTAR NOS STORIES</button>
-  <a class="btn ghost" href="${u}" download="camp-fight-lira-conquista.png" style="text-decoration:none">GUARDAR A IMAGEM</a>
+  m.innerHTML=`<div class="in burst"><div class="k">CONQUISTA</div><h3>${esc(c.titulo)}</h3><div class="t">${esc(c.sub||'')}${c.data?' · '+esc(c.data):''}</div>
+  <div class="t" style="margin-top:10px;opacity:.7">Para postar, use o Raio-X do Atleta na tela Hoje.</div>
   <button class="btn ghost" onclick="fechar()">FECHAR</button></div>`;
-  if(nova){const v=vistas();v.push(c.id);store.set('camp-vistas-'+ID+AID(),v)}
+  const v=vistas();if(!v.includes(c.id)){v.push(c.id);store.set('camp-vistas-'+ID+AID(),v)}
 }
 async function compartilhar(nm){const f=new File([blobAtual],nm||'camp-fight-lira-conquista.png',{type:'image/png'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'Camp Fight Lira 🥊 @lira_personal7'});return}}catch(e){if(e.name==='AbortError')return}
