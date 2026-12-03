@@ -291,12 +291,170 @@ function contagem(){const C=D.camp;if(!C||!C.data)return '';
  ${ini?`<div class="prog"><div style="width:${pct}%"></div></div>`:''}</div>`}
 function sec(a,b,c){return `<div class="sec"><h2>${a} <span>${b}</span></h2><em>${c||''}</em></div>`}
 
+// ---- SALA DO COMPETIDOR
+const CDS=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
+const cD=s=>new Date(s+'T12:00:00-03:00');
+const cIso=d=>new Date(d.getTime()-3*36e5).toISOString().slice(0,10);
+const cBr=s=>s.slice(8,10)+'/'+s.slice(5,7);
+const mmss=v=>v==null?'—':Math.floor(v/60)+':'+String(Math.round(v%60)).padStart(2,'0');
+function navL(L){document.querySelectorAll('.nav button').forEach(b=>{const t=[...b.childNodes].find(n=>n.nodeType===3);if(t)t.textContent=L[b.dataset.t]})}
+function cHoje(C){return C.hoje||cIso(new Date())}
+function cDiasTreino(C){const L=[];for(let d=cD(C.inicio);d<cD(C.luta);d=new Date(d.getTime()+864e5)){const w=d.getDay(),s=cIso(d);if(w>=1&&w<=4&&!(C.casa||[]).includes(s))L.push(s)}return L}
+function cSemana(C,s){let x=null;(C.semanas||[]).forEach(w=>{if(w.ini<=s)x=w});return x||(C.semanas||[])[0]}
+function cRecorde(C){const v=(C.regs||[]).filter(r=>r.v).map(r=>r.v);return v.length?Math.min(...v):null}
+function cTeto(C){const r=cRecorde(C);return r?Math.round(r*1.1):null}
+function cPres(C){const td=cDiasTreino(C),h=cHoje(C),P=C.pres||{};const ate=td.filter(s=>s<=h);
+ const pres=ate.filter(s=>P[s]==='p'||P[s]==='r').length,falt=ate.filter(s=>P[s]==='f').length,meta=Math.ceil(td.length*(C.metaPct||90)/100);
+ return {total:td.length,ate:ate.length,pres,falt,meta,lim:td.length-meta}}
+function cTreino(C,s){
+ const d=cD(s),w=d.getDay(),S=cSemana(C,s),teto=cTeto(C);
+ if((C.casa||[]).includes(s))return {nome:'TREINO EM CASA',foco:'Feriado: não para',tag:'',blocos:[['Corrida','20 min, ritmo de conversa'],['Sombra','5 rounds de 3 min, com o plano de luta'],['Abdominal e prancha','10 min'],['Alongamento','5 min']],obs:'Não conta na presença, mas conta no gás.'};
+ if(s<C.inicio||s>=C.luta||w<1||w>4)return null;
+ const c=S.cont,pol=S.fase==='Polimento',pic=S.fase==='Pico',exp=S.func==='explosivo';
+ const func=exp?'Agachamento com salto, flexão com palma, abdominal e prancha':pol?'Abdominal e prancha leves':'Agachamento, flexão, abdominal e prancha';
+ const pir=S.pir==='completa'?['Pirâmide no saco','45s → 1:30 → 2 → 3 → 2 → 1:30 → 45s · 30s de descanso · ritmo alto e explosão nos 15s finais']:S.pir==='curta'?['Pirâmide curta no saco','45s → 1:30 → 2 → 1:30 → 45s · 30s de descanso']:null;
+ const voltas=S.recorde&&w===1?['10 voltas no quarteirão','TENTATIVA DE RECORDE'+(cRecorde(C)?' · recorde atual '+mmss(cRecorde(C)):'')]:['10 voltas no quarteirão',S.n===1?'Leve, sem buscar recorde':teto?'Abaixo do teto: '+mmss(teto):'Leve, abaixo do teto'];
+ const base=[['Alongamento dinâmico','5 min'],voltas,['Respiração','2 min'],['Corda','2 rounds de 3 min · 30s de descanso'],
+  ['Saco contado',w%2?`${c} joelhadas + ${c} teeps`:`${c} chutes de cada lado`],
+  ['Manopla · técnica da semana',`3 rounds de 3 min · ${S.desc} de descanso\n1º round: só a técnica, exata · 2º: bate, bloqueia, bate · 3º: técnica + clinch`]];
+ if(pol&&w===4)return {nome:'AFIAÇÃO',foco:'Dois dias para a luta',tag:'',blocos:[['Alongamento dinâmico','5 min'],['Corrida leve','10 min'],['Sombra','3 rounds de 2 min, com o plano de luta'],['Manopla leve','3 rounds de 2 min · velocidade e precisão, sem cansar'],['Alongamento final','10 min']],obs:'Hoje é para sair inteiro. Peso conferido.'};
+ let foco,nome,tag='';
+ if(w===1){nome='GÁS';foco=[['Manopla de luta',`${S.manR} rounds de ${pol?2:3} min · pesada, com movimentação · ${S.desc} de descanso`],pir,['Pescoço + abdominal','6 min'],['Alongamento final','5 min']]}
+ if(w===2){nome='CLINCH';tag='DIA DE CLINCH';foco=[['Clinch',`${pic||S.n===1?3:pol?2:5} rounds de 3 min · troca de clinch, joelhada, desequilíbrio · 1 min de descanso`],['Defesa','8 min · bloqueio de chute, teep e contra-ataque'],['Funcional',func],['Alongamento final','5 min']]}
+ if(w===3){nome='COMBATE';tag='DIA DE SPARRING';foco=[[S.spar,'1 min de descanso · tempo de luta'],pir,['Pescoço + abdominal','6 min'],['Alongamento final','5 min']]}
+ if(w===4){nome='EXPLOSÃO + PLANO';tag='DIA DE CLINCH';foco=[['Saco de explosão',`${pic?4:6} rounds de 45s · explosão total · 30s de descanso`],['Manopla do plano de luta','3 rounds de 3 min · as combinações da luta'],['Clinch','3 rounds de 3 min'],['Funcional',func],['Alongamento final','5 min']]}
+ return {nome,foco:CDS[w]+' · '+S.fase.toUpperCase(),tag,blocos:base.concat(foco.filter(Boolean)),obs:''}}
+function cProx(C,s){const td=cDiasTreino(C).concat(C.casa||[]).sort();return td.find(x=>x>s)}
+function cContagem(C){const h=cHoje(C),n=Math.round((cD(C.luta)-cD(h))/864e5),S=cSemana(C,h),ini=cD(C.inicio),pct=Math.max(0,Math.min(1,(cD(h)-ini)/(cD(C.luta)-ini)))*100;
+ const ns=(C.semanas||[]).length;const antes=h<C.inicio;
+ return `<div class="card done" style="margin-top:18px;text-align:center"><div class="lab gold">${esc(C.titulo||'Camp')} · ${esc(C.regras||'')}</div>
+ <div style="font-family:Anton;font-size:68px;line-height:1.05;margin-top:6px">${n>0?n:n===0?'HOJE':'FIM'}<small style="font-family:Fira;font-size:16px;color:#bbb;margin-left:8px">${n>1?'dias':n===1?'dia':''}</small></div>
+ <div class="t">${n>0?'para a luta · '+cD(C.luta).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}):n===0?'É o dia. Mostra o que treinou.':'Camp encerrado.'}</div>
+ <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px">${antes?`<span class="chip" style="margin:0">Camp começa ${cBr(C.inicio)}</span>`:n>=0?`<span class="chip" style="margin:0">FASE · ${esc(S.fase.toUpperCase())}</span><span class="chip" style="margin:0;border-color:#3a3a3e;background:transparent">Semana ${S.n} de ${ns}</span>`:''}<span class="chip" style="margin:0;border-color:#3a3a3e;background:transparent">${esc(C.categoria||'')}</span></div>
+ <div class="prog"><div style="width:${pct}%"></div></div></div>`}
+function cTecnica(C){const S=cSemana(C,cHoje(C));if(!S)return '';D.videos=D.videos||{};if(S.video)D.videos['comp']={url:S.video,titulo:'Ver a técnica'};
+ return `<div class="card"><div class="lab">Técnica da semana ${S.n}</div>${S.tecnica?`<div class="mis" style="font-size:22px">${esc(S.tecnica)}</div>${S.video?vbtn('comp','Ver a técnica'):''}`:'<div class="empty">O professor define a técnica desta semana no primeiro treino.</div>'}</div>`}
+function cCansaco(C){if(ADMIN)return '';const h=cHoje(C);if(!cTreino(C,h))return '';const r=(C.regs||[]).find(x=>x.d===h),n=r&&r.c!=null?r.c:null;
+ return `<div class="card"><div class="lab">Depois do treino · quanto cansou?</div><div class="t">0 = nada · 10 = no limite</div>
+ <div style="display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin-top:10px">${Array.from({length:11},(_,i)=>`<button onclick="cansaco(${i})" style="border:1px solid ${n===i?'var(--r)':'#333'};background:${n===i?'var(--r)':'rgba(255,255,255,.04)'};border-radius:10px;padding:10px 0;font-weight:700;font-size:14px">${i}</button>`).join('')}</div>
+ ${n!=null?`<div class="t" style="margin-top:8px">Nota de hoje: <b style="color:#fff">${n}</b>. ${n>=8?'Treino pesado. Durma bem e coma direito.':'Registrado.'}</div>`:''}${cAlerta(C)?'<div class="t" style="margin-top:8px;color:#ff8a90;font-weight:700">Dois treinos seguidos no limite. O professor já foi avisado: o próximo é mais leve.</div>':''}</div>`}
+function cAlerta(C){const c=(C.regs||[]).filter(r=>r.c!=null).slice(-2);return c.length===2&&c[0].c>=8&&c[1].c>=8}
+async function cansaco(n){try{const r=await rpc('camp_comp_cansaco',{p_token:TOK,p_nota:n});if(r.dados){setD(r.dados);ULT=JSON.stringify(r.dados);render();toast('Cansaço registrado: '+n)}else toast('Sua entrada expirou. Saia e entre de novo.')}catch(e){toast('Sem conexão. Tente de novo.')}}
+function cCards(C){const P=cPres(C),rec=cRecorde(C),teto=cTeto(C),ok=P.falt<=P.lim;
+ return `<div class="row"><div class="card"><div class="lab">Presença</div><div class="big">${P.pres}<small>de ${P.ate} até hoje</small></div><div class="t" style="${ok?'':'color:#ff8a90'}">Faltas: ${P.falt} de no máximo ${P.lim}</div><div class="t">Meta: ${P.meta} de ${P.total} treinos (${C.metaPct}%)</div></div>
+ <div class="card"><div class="lab">10 voltas</div><div class="big ${rec?'gold':''}">${mmss(rec)}<small>recorde</small></div><div class="t">Teto: ${teto?'<b style="color:#fff">'+mmss(teto)+'</b>':'sai do 1º recorde'}</div><div class="t">Não pode passar do teto.</div></div></div>`}
+function cPeso(C){const P=D.peso,L=C.pesoLimite;if(!P||!P.pesagens||!P.pesagens.length)return `<div class="card"><div class="lab">Peso · categoria ${esc(C.categoria||'')}</div><div class="empty">Primeira pesagem no início do camp. O professor pesa toda semana.</div></div>`;
+ const u=P.pesagens[P.pesagens.length-1],dif=u[1]-L;
+ return `<div class="card ${dif<=0?'done':''}"><div class="lab ${dif<=0?'gold':''}">Peso · limite ${kg(L)} kg</div><div class="big">${kg(u[1])}<small>kg em ${esc(u[0])}</small></div><div class="t" style="${dif>0?'color:#fff;font-weight:700':''}">${dif>0?'Faltam '+kg(dif)+' kg para o limite':'Dentro do peso · '+kg(-dif)+' kg de folga'}</div></div>`}
+function cVoltasGraf(C){const R=(C.regs||[]).filter(r=>r.v);if(!R.length)return `<div class="card"><div class="lab">10 voltas · evolução</div><div class="empty">O gráfico começa no primeiro tempo marcado pelo professor.</div></div>`;
+ const teto=cTeto(C),vals=R.map(r=>r.v).concat(teto?[teto]:[]),mx=Math.max(...vals)+15,mn=Math.min(...vals)-15,W=300,H=140,y=v=>8+(v-mn)/(mx-mn)*(H-30),x=i=>R.length===1?W/2:14+i*(W-28)/(R.length-1);
+ return `<div class="card"><div class="lab">10 voltas · evolução</div><div class="t">Quanto mais alto no gráfico, mais rápido.</div><svg viewBox="0 0 ${W} ${H}" width="100%" style="margin-top:8px;overflow:visible">
+ ${teto?`<line x1="0" x2="${W}" y1="${y(teto)}" y2="${y(teto)}" stroke="#e8b04a" stroke-dasharray="4 4" opacity=".8"/><text x="${W}" y="${y(teto)-5}" fill="#e8b04a" font-size="10" text-anchor="end">teto ${mmss(teto)}</text>`:''}
+ <polyline points="${R.map((r,i)=>x(i)+','+y(r.v)).join(' ')}" fill="none" stroke="#e0141f" stroke-width="2.5" style="filter:drop-shadow(0 0 4px #e0141f)"/>
+ ${R.map((r,i)=>`<circle cx="${x(i)}" cy="${y(r.v)}" r="4" fill="${r.v===cRecorde(C)?'#e8b04a':'#fff'}"/><text x="${x(i)}" y="${y(r.v)-9}" fill="#ccc" font-size="10" text-anchor="middle">${mmss(r.v)}</text><text x="${x(i)}" y="${H-4}" fill="#888" font-size="10" text-anchor="middle">${cBr(r.d)}</text>`).join('')}</svg></div>`}
+function cCansGraf(C){const R=(C.regs||[]).filter(r=>r.c!=null).slice(-12);if(!R.length)return '';
+ return `<div class="card"><div class="lab">Cansaço depois do treino</div><div style="display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:12px">${R.map(r=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><small style="font-size:10px;color:#ccc">${r.c}</small><div style="width:100%;height:${Math.max(4,r.c*8)}px;border-radius:5px;background:${r.c>=8?'var(--r)':r.c>=5?'#c58f2c':'#3a3a3e'}"></div><small style="font-size:9.5px;color:#888">${cBr(r.d)}</small></div>`).join('')}</div><div class="t" style="margin-top:8px">Vermelho = 8 ou mais. Dois seguidos, o próximo treino é leve.</div></div>`}
+function cPresLista(C){const td=cDiasTreino(C),h=cHoje(C),P=C.pres||{};
+ return `<div class="card"><div class="lab">Treinos do camp</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px">${td.map(s=>{const v=P[s],fut=s>h;const bg=v==='p'?'#f2f2f2':v==='r'?'#e8b04a':v==='f'?'#e0141f':fut?'#1c1c20':'#2a2a2e';return `<div title="${cBr(s)}" style="height:30px;border-radius:7px;background:${bg};display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;color:${v==='p'||v==='r'?'#111':'#888'}">${cBr(s)}</div>`}).join('')}</div>
+ <div class="leg"><span style="--c:#f2f2f2">Presente</span><span style="--c:#e8b04a">Reposto</span><span style="--c:#e0141f">Falta</span><span style="--c:#2a2a2e">A treinar</span></div></div>`}
+function cPlano(C){const h=cHoje(C),S=cSemana(C,h);
+ return (C.semanas||[]).map(w=>{const fim=cIso(new Date(cD(w.ini).getTime()+3*864e5)),at=h>=C.inicio&&w===S,pass=fim<h;
+  return `<div class="card ${at?'done':''}" style="${pass&&!at?'opacity:.55':''}"><div style="display:flex;justify-content:space-between;align-items:baseline"><div class="lab ${at?'gold':''}">Semana ${w.n} · ${cBr(w.ini<C.inicio?C.inicio:w.ini)} a ${cBr(fim)}</div><b style="font-family:Anton;font-weight:400;font-size:19px;color:${at?'var(--g)':'var(--r)'}">${esc(w.fase.toUpperCase())}</b></div>
+  <div class="t" style="color:#ddd;margin-top:6px">${esc(w.nota)}</div>
+  <div class="t" style="margin-top:6px">Saco contado: ${w.cont} · manopla com ${esc(w.desc)} de descanso${w.tecnica?' · técnica: <b style="color:#fff">'+esc(w.tecnica)+'</b>':''}</div></div>`}).join('')+
+ `<div class="card" style="text-align:center"><div class="lab gold">Dia da luta</div><div style="font-family:Anton;font-size:30px;margin-top:4px">${cD(C.luta).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'}).toUpperCase()}</div><div class="t">${esc(C.regras||'')} · ${esc(C.categoria||'')}</div></div>`+
+ sec('REGRAS DO','CAMP','')+`<div class="card">${[
+  'Treino '+esc(C.dias||'')+' às '+esc(C.hora||'')+'. Presença mínima de '+C.metaPct+'%.',
+  'As 10 voltas nunca passam do teto (recorde + 10%). Segunda é dia de tentar o recorde.',
+  'Técnica primeiro, físico por último.',
+  'Depois de todo treino, marque o cansaço de 0 a 10.',
+  'Feriados (24/12 e 31/12): treino em casa. Não para.',
+  'Musculação fora da academia: nada de perna pesada na véspera de sparring. A partir de 11/01 ela também diminui.'
+ ].map(t=>`<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #222"><span style="color:var(--r);font-weight:700">›</span><span style="font-size:14.5px;line-height:1.4">${t}</span></div>`).join('')}</div>`}
+// ---- competidor: topo de elite, treino recolhido, arte de compartilhar
+let cAberto=false;
+function cHero(C){const ap=String(C.apelido||'').toUpperCase().replace(/^O\s+/,''),nm=String(D.nomeCompleto||'').toUpperCase();
+ return `<div style="position:relative;margin:6px -20px 0;height:560px;overflow:hidden">
+ <div style="position:absolute;inset:0;background:url('${esc(C.banner||'bg.jpg')}') 72% 30%/cover;filter:brightness(.62) saturate(1.15) contrast(1.1)"></div>
+ <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,12,.15) 0%,rgba(10,10,12,.35) 45%,rgba(120,6,12,.55) 100%),linear-gradient(180deg,rgba(10,10,12,.55) 0%,rgba(10,10,12,0) 30%,rgba(10,10,12,0) 60%,#0a0a0c 97%)"></div>
+ <div style="position:absolute;left:0;right:0;top:18px;text-align:center;font-family:Anton;font-size:${ap.length>7?92:110}px;line-height:1;letter-spacing:2px;background:linear-gradient(180deg,#f4f4f4,#8c8c8c 55%,#3a3a3a);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.85">${esc(ap)}</div>
+ <img src="${esc(D.foto)}" alt="" style="position:absolute;right:-6%;bottom:96px;height:430px;max-width:none;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent);filter:drop-shadow(0 0 2px rgba(255,60,70,.9)) drop-shadow(0 0 22px rgba(224,20,31,.55))">
+ <div style="position:absolute;left:0;right:0;bottom:0;padding:0 20px 8px">
+  <div style="font-size:12px;font-weight:700;letter-spacing:4px;color:var(--r)">${esc(String(C.apelido||'').toUpperCase())}</div>
+  <div style="font-family:Anton;font-size:${nm.length>14?40:46}px;line-height:1.05;white-space:nowrap;text-shadow:0 2px 20px #000">${esc(nm)}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><span style="background:linear-gradient(180deg,#f3c46a,#c58f2c);color:#1a1205;font-weight:700;font-size:11px;letter-spacing:2px;padding:6px 10px;border-radius:6px">EQUIPE DE COMPETIÇÃO</span><span style="background:rgba(10,10,12,.7);border:1px solid rgba(232,176,74,.6);color:var(--g);font-weight:700;font-size:11px;letter-spacing:2px;padding:6px 10px;border-radius:6px">${esc(String(C.categoria||'').toUpperCase())} · SEMI-PRO</span></div></div></div>`}
+function cTreinoCard(C){const h=cHoje(C),T=cTreino(C,h);
+ if(!T){const p=cProx(C,h);if(h>=C.luta)return '';const pt=p?cTreino(C,p):null;
+  return `<div class="card"><div class="lab">Treino de hoje</div><div class="mis">Descanso</div><div class="t">${p?`Próximo treino: ${CDS[cD(p).getDay()]} ${cBr(p)}${pt?' · '+esc(pt.nome):''} · ${esc(C.hora||'')}`:''}</div><div class="t" style="margin-top:6px">Sono e comida também são treino.</div></div>`}
+ const B=cAberto?T.blocos:T.blocos.slice(0,3),resto=T.blocos.length-3;
+ return `<div class="card" style="border-color:rgba(224,20,31,.45)"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div class="lab">Treino de hoje · ${esc(T.foco)}</div><div style="font-family:Anton;font-size:30px;line-height:1.1;margin-top:4px">${esc(T.nome)}</div></div>${T.tag?`<span class="chip" style="margin:0;white-space:nowrap;font-size:12px">${T.tag}</span>`:''}</div>
+ ${B.map((b,i)=>`<div style="display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #222"><div style="font-family:Anton;font-size:20px;color:var(--r);width:22px;flex:none">${i+1}</div><div><b style="font-size:15.5px">${esc(b[0])}</b><div class="t" style="white-space:pre-line">${esc(b[1])}</div></div></div>`).join('')}
+ ${resto>0?`<button class="btn ghost" style="margin-top:12px;font-size:15px;padding:13px" onclick="cAberto=!cAberto;render()">${cAberto?'RECOLHER TREINO':'VER TREINO COMPLETO · +'+resto+' BLOCOS'}</button>`:''}
+ ${T.obs&&cAberto?`<div class="t" style="margin-top:10px">${esc(T.obs)}</div>`:''}</div>`}
+function cPostaveis(C){const P=C.pres||{};return Object.keys(P).filter(s=>(P[s]==='p'||P[s]==='r')&&s>=C.inicio&&s<C.luta).sort()}
+function cShareCard(C){if(ADMIN&&!D.comp)return '';const L=cPostaveis(C);if(!L.length)return '';const n=L.length;
+ return `<div class="card done"><div class="lab gold">Compartilhar treino</div><div class="t" style="margin-top:4px">Cada treino vira uma arte do seu camp para o story. Marque a Fight Lira.</div>
+ <button class="btn" onclick="abrirComp('${L[n-1]}')">COMPARTILHAR TREINO DE ${cBr(L[n-1])}</button>
+ ${n>1?`<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px">${L.slice(0,-1).reverse().map(d=>`<span class="chip" style="margin-top:0;cursor:pointer" onclick="abrirComp('${d}')">${cBr(d)}</span>`).join('')}</div>`:''}</div>`}
+async function abrirComp(s){const m=$('#modal');m.classList.remove('hide');
+ m.innerHTML=`<div class="in"><div class="k">CAMP DO COMPETIDOR</div><h3>Treino ${cBr(s)}</h3><div class="t">Gerando sua arte...</div></div>`;
+ try{blobAtual=await gerarComp(D.comp,s)}catch(e){console.error(e);m.innerHTML=`<div class="in"><h3>Não deu para gerar</h3><div class="t">Tente de novo em instantes.</div><button class="btn ghost" onclick="fechar()">FECHAR</button></div>`;return}
+ const u=URL.createObjectURL(blobAtual);
+ m.innerHTML=`<div class="in burst"><div class="k">CAMP DO COMPETIDOR</div><h3>Treino concluído</h3><img src="${u}" alt="" style="box-shadow:0 0 40px rgba(0,0,0,.6)">
+ <button class="btn" onclick="compartilhar('camp-fight-lira-competidor.png')">POSTAR NOS STORIES</button>
+ <a class="btn ghost" href="${u}" download="camp-fight-lira-competidor.png" style="text-decoration:none">GUARDAR A IMAGEM</a>
+ <button class="btn ghost" onclick="fechar()">FECHAR</button></div>`}
+async function gerarComp(C,s){
+ await Promise.all([document.fonts.load('80px Anton'),document.fonts.load('bold 40px Fira'),document.fonts.load('40px Fira')]);
+ const img=u=>new Promise((ok,no)=>{const k=new Image();k.onload=()=>ok(k);k.onerror=no;k.src=u});
+ const [bn,at,logo]=await Promise.all([img(C.banner||'bg.jpg'),img(D.foto),img('logo.png')]);
+ const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d');const AC='#e3242b',BR='#0b0b0d',L=80,R=1000;
+ const dias=Math.round((cD(C.luta)-cD(s))/864e5),S=cSemana(C,s),T=cTreino(C,s),ns=(C.semanas||[]).length;
+ const nTr=cPostaveis(C).filter(d=>d<=s).length;
+ // fundo: banner do cinturão com cor de arena
+ x.fillStyle=BR;x.fillRect(0,0,1080,1920);
+ // zona segura do story: 270 a 1620 (o Instagram cobre o topo e a barra de resposta)
+ const sc=1250/bn.height,bw=bn.width*sc;x.filter='brightness(.6) saturate(1.2) contrast(1.1)';x.drawImage(bn,270-bw*.527,170,bw,1250);x.filter='none';
+ let g=x.createLinearGradient(0,0,1080,0);g.addColorStop(0,'rgba(11,11,13,.2)');g.addColorStop(.55,'rgba(11,11,13,.12)');g.addColorStop(1,'rgba(130,6,12,.6)');x.fillStyle=g;x.fillRect(0,0,1080,1420);
+ g=x.createLinearGradient(0,170,0,1420);g.addColorStop(0,BR);g.addColorStop(.2,'rgba(11,11,13,.15)');g.addColorStop(.72,'rgba(11,11,13,.15)');g.addColorStop(1,BR);x.fillStyle=g;x.fillRect(0,170,1080,1251);
+ g=x.createRadialGradient(540,1920,10,540,1920,700);g.addColorStop(0,'rgba(227,36,43,.22)');g.addColorStop(1,'rgba(227,36,43,0)');x.fillStyle=g;x.fillRect(0,1300,1080,620);
+ x.fillStyle=AC;x.fillRect(0,0,1080,10);
+ const ap=String(C.apelido||'').toUpperCase().replace(/^O\s+/,'');x.textAlign='center';let fs=270;x.font=fs+'px Anton';
+ g=x.createLinearGradient(0,420,0,690);g.addColorStop(0,'rgba(250,250,250,.95)');g.addColorStop(.6,'rgba(150,150,150,.8)');g.addColorStop(1,'rgba(70,70,70,.55)');x.fillStyle=g;
+ while(x.measureText(ap).width>1010&&fs>120){fs-=10;x.font=fs+'px Anton'}x.fillText(ap,540,680);
+ const ah=900,aw=at.width*ah/at.height;x.save();x.shadowColor='rgba(224,20,31,.8)';x.shadowBlur=45;x.drawImage(at,775-aw/2,1330-ah,aw,ah);x.restore();
+ g=x.createLinearGradient(0,1130,0,1330);g.addColorStop(0,'rgba(11,11,13,0)');g.addColorStop(1,BR);x.fillStyle=g;x.fillRect(0,1130,1080,201);x.fillStyle=BR;x.fillRect(0,1330,1080,70);
+ x.textAlign='left';x.textBaseline='alphabetic';x.drawImage(logo,L,282,84,84);x.fillStyle='#fff';x.font='bold 30px Fira';txtSp(x,'CAMP FIGHT LIRA',L+104,322,8);
+ x.font='bold 23px Fira';x.fillStyle='#e8b04a';txtSp(x,'EQUIPE DE COMPETIÇÃO',L+104,358,5);
+ const rec=cRecorde(C),rh=(C.regs||[]).find(r=>r.d===s&&r.v&&r.v===rec);
+ if(rh){x.font='bold 28px Fira';const tx='★ NOVO RECORDE · 10 VOLTAS EM '+mmss(rec);let w=0;for(const ch of tx)w+=x.measureText(ch).width+2;rr(x,L,1150,w+44,60,12);x.fillStyle='rgba(20,14,4,.9)';x.fill();x.strokeStyle='#e8b04a';x.lineWidth=3;x.stroke();x.fillStyle='#f3c46a';txtSp(x,tx,L+22,1191,2)}
+ x.fillStyle=AC;x.font='bold 28px Fira';txtSp(x,String(C.apelido||'').toUpperCase(),L,1290,8);
+ let nf=104;const nm=String(D.nomeCompleto||'').toUpperCase();x.font=nf+'px Anton';while(x.measureText(nm).width>590&&nf>56){nf-=4;x.font=nf+'px Anton'}x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=24;x.fillText(nm,L,1300+nf);x.shadowBlur=0;
+ x.textAlign='right';x.font='bold 26px Fira';x.fillStyle='#fff';txtSp(x,'FALTAM',R,1262,8,'right');
+ x.font='210px Anton';x.fillStyle='#fff';x.shadowColor='rgba(224,20,31,.55)';x.shadowBlur=40;x.fillText(dias>0?String(dias):'HOJE',R,1450);x.shadowBlur=0;
+ x.font='bold 26px Fira';x.fillStyle=AC;txtSp(x,(dias===1?'DIA':'DIAS')+' PARA A ESTREIA',R,1492,4,'right');x.textAlign='left';
+ const y0=1470;rr(x,L,y0-40,6,96,3);x.fillStyle=AC;x.fill();
+ x.font='bold 32px Fira';x.fillStyle='#fff';txtSp(x,'TREINO CONCLUÍDO',L+26,y0,4);
+ x.font='bold 30px Fira';x.fillStyle=AC;txtSp(x,(T&&T.nome?T.nome:'CAMP')+' · FASE '+S.fase.toUpperCase(),L+26,y0+46,3);
+ x.font='26px Fira';x.fillStyle='rgba(255,255,255,.78)';txtSp(x,'SEMANA '+S.n+' DE '+ns+' · '+nTr+'º TREINO DO CAMP · ESTREIA '+cBr(C.luta)+' · '+String(C.categoria||'').toUpperCase(),L,1586,2);
+ x.font='bold 26px Fira';x.fillStyle='rgba(255,255,255,.55)';x.textAlign='center';txtSp(x,'@lira_personal7',540,1640,6,'center');x.textAlign='left';
+ return new Promise(ok=>cv.toBlob(ok,'image/png'))}
+
+function renderComp(v){const C=D.comp;navL({hoje:'Hoje',missao:'Plano',evolucao:'Evolução',recados:'Recados'});
+ const pf=D.foto?cHero(C):`<div class="prof"><div class="nm">${esc(D.nomeCompleto)}</div><div class="inf">${esc(D.plano||'')}</div></div>`;
+ if(tab==='hoje')v.innerHTML=topo()+pf+cContagem(C)+cTreinoCard(C)+cCansaco(C)+cShareCard(C)+cTecnica(C)+cCards(C)+cPeso(C);
+ if(tab==='missao')v.innerHTML=topo()+sec('PLANO DO','CAMP',(C.semanas||[]).length+' semanas')+cPlano(C);
+ if(tab==='evolucao')v.innerHTML=topo()+sec('MINHA','EVOLUÇÃO','camp')+cCards(C)+cVoltasGraf(C)+cCansGraf(C)+cPeso(C)+cPresLista(C)+(D.programa?sec('RAIO-X DO','ATLETA','')+raioX():'');
+ if(tab==='recados')v.innerHTML=topo()+sec('RECADO DO','PROFESSOR',esc(D.recado.data||''))+recado()+obsCard();
+}
+
 // ---- telas
 function render(){
   const v=$('#view');
   if(D.tipo==='jj'){renderJJ(v);return}
   if(D.tipo==='mt'){v.innerHTML=topo()+`<div class="prof" style="margin-top:40px"><img src="logo.png" style="width:110px;filter:drop-shadow(0 0 30px rgba(224,20,31,.5))"><div class="nm" style="margin-top:14px">${esc(D.sala||'Muay Thai')}</div><div class="inf">Escolha seu nome e entre com a sua senha</div></div>`+quemSou();document.querySelector('.nav').classList.add('hide');return}
   document.querySelector('.nav').classList.remove('hide');
+  if(D.comp){renderComp(v);return}
   const temNovo=(D.conquistas||[]).some(c=>!vistas().includes(c.id));
   document.querySelector('.nav [data-t="missao"]').innerHTML=document.querySelector('.nav [data-t="missao"]').innerHTML.replace(/<span class="dot"><\/span>/,'')+(temNovo?'<span class="dot"></span>':'');
   if(tab==='hoje') v.innerHTML=topo()+perfil()+treinosCard()+contagem()+sec('SALA DE','GUERRA',`${esc(D.mes)} · semana ${D.semana}`)+cards2()+barra()+peso()+missao();

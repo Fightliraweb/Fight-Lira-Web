@@ -189,15 +189,50 @@ async function telaObs(){reabrir=telaObs;await carregar();const {data}=await sb.
  V().innerHTML=topo('home()')+`<h2>OBSERVAÇÕES <span>DOS ALUNOS</span></h2><div class="card">${(data||[]).map(o=>`<div class="obs ${o.lida?'':'nova'}"><small>${esc(nomeDe(o))} · ${new Date(o.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${o.lida?'':' · NOVA'}</small>"${esc(o.texto)}"</div>`).join('')||'<div class="mini">Nada ainda.</div>'}</div>`;
  const novas=(data||[]).filter(o=>!o.lida).map(o=>o.id);if(novas.length)sb.from('camp_observacoes').update({lida:true}).in('id',novas).then(()=>{});scrollTo(0,0)}
 
+// ===== COMPETIDOR =====
+const mmssP=v=>v==null?'—':Math.floor(v/60)+':'+String(v%60).padStart(2,'0');
+function segP(t){t=String(t||'').trim().replace(',',':').replace('.',':');if(!t)return null;const m=t.match(/^(\d{1,2}):(\d{1,2})$/);if(m)return +m[1]*60+ +m[2];if(/^\d{1,2}$/.test(t))return +t*60;return NaN}
+async function blocoCiclo(a){const [{data:c},{data:R}]=await Promise.all([sb.from('camp_comp').select('*').eq('aluno_id',a.id).maybeSingle(),sb.from('camp_comp_reg').select('*').eq('aluno_id',a.id).order('dia',{ascending:false}).limit(30)]);
+ if(!c)return '<div class="card"><div class="mini">Este atleta ainda não tem ciclo montado.</div></div>';
+ const L=R||[],vs=L.filter(r=>r.voltas_seg).map(r=>r.voltas_seg),rec=vs.length?Math.min(...vs):null,teto=rec?Math.round(rec*1.1):null;
+ const cs=L.filter(r=>r.cansaco!=null).slice(0,2),alerta=cs.length===2&&cs[0].cansaco>=8&&cs[1].cansaco>=8;
+ const h=hoje(),S=(c.semanas||[]).filter(w=>w.ini<=h).pop()||c.semanas[0];
+ return `${alerta?`<div class="card" style="border-color:#e0141f;background:rgba(224,20,31,.15)"><b>⚠ Cansaço 8 ou mais em dois treinos seguidos.</b><div class="mini">O próximo treino deve ser leve.</div></div>`:''}
+ <div class="card"><div class="lab">Treino de hoje · 10 voltas e pirâmide</div>
+ <div class="mini">Recorde: <b>${mmssP(rec)}</b> · Teto: <b>${mmssP(teto)}</b></div>
+ <input type="date" id="cdia" class="field" value="${h}" max="${h}">
+ <input id="cvt" class="field" inputmode="decimal" placeholder="Tempo das 10 voltas (ex.: 11:42)">
+ <div class="mini" style="margin-top:8px">Pirâmide no saco</div>
+ <div class="big2"><button class="bp" onclick="salvarCiclo('${a.id}',true)">✓ COMPLETA</button><button class="bf" onclick="salvarCiclo('${a.id}',false)">✗ PAROU</button></div>
+ <button class="btn ghost" onclick="salvarCiclo('${a.id}',null)">SALVAR SÓ O TEMPO</button>
+ <div class="chips">${L.map(r=>`<span class="chip" onclick="tirarCiclo('${a.id}','${r.dia}')">${br(r.dia)}${r.voltas_seg?' · '+mmssP(r.voltas_seg):''}${r.piramide===true?' · pir ✓':r.piramide===false?' · pir ✗':''}${r.cansaco!=null?' · cans '+r.cansaco:''}</span>`).join('')||'<span class="mini">Nada lançado ainda.</span>'}</div>${L.length?'<div class="mini">Toque num dia para apagar o tempo e a pirâmide.</div>':''}</div>
+ <div class="card"><div class="lab">Técnica de cada semana</div><div class="mini">O atleta vê a técnica da semana e o vídeo na tela Hoje.</div>
+ ${(c.semanas||[]).map((w,i)=>`<div class="tec" style="${w===S?'border-color:var(--g)':''}"><div class="nm">Semana ${w.n} · ${br(w.ini)} · ${esc(w.fase)}${w===S?' · ATUAL':''}</div>
+  <input id="ctq${i}" class="field" placeholder="Técnica (ex.: guarda longa → joelhada)" value="${esc(w.tecnica||'')}">
+  <input id="ctv${i}" class="field" inputmode="url" placeholder="Link do vídeo (opcional)" value="${esc(w.video||'')}">
+  <button class="btn ghost" onclick="salvarTecSemana('${a.id}',${i})">SALVAR SEMANA ${w.n}</button></div>`).join('')}</div>`}
+async function salvarCiclo(id,pir){const dia=$('#cdia').value||hoje(),v=segP($('#cvt').value);
+ if(Number.isNaN(v)||(v!=null&&(v<61||v>7199))){toast('Tempo inválido. Use minutos:segundos, ex.: 11:42','er');return}
+ const u={aluno_id:id,dia};if(v!=null)u.voltas_seg=v;if(pir!==null)u.piramide=pir;
+ if(v==null&&pir===null){toast('Escreva o tempo.','er');return}
+ await ok(sb.from('camp_comp_reg').upsert(u),'Salvo. O atleta já vê.');reabrir()}
+async function tirarCiclo(id,dia){if(!confirm('Apagar o tempo e a pirâmide de '+br(dia)+'? A nota de cansaço dele fica.'))return;
+ await ok(sb.from('camp_comp_reg').update({voltas_seg:null,piramide:null}).eq('aluno_id',id).eq('dia',dia),'Apagado');reabrir()}
+async function salvarTecSemana(id,i){const url=$('#ctv'+i).value.trim();if(url&&!/^https?:\/\//.test(url)){toast('Isso não parece um link.','er');return}
+ const {data,error}=await sb.from('camp_comp').select('semanas').eq('aluno_id',id).single();if(error){toast('Não salvou.','er');return}
+ const W=data.semanas;W[i].tecnica=$('#ctq'+i).value.trim();W[i].video=url;
+ await ok(sb.from('camp_comp').update({semanas:W,updated_at:new Date().toISOString()}).eq('aluno_id',id),'Técnica da semana '+W[i].n+' salva');reabrir()}
+
 // ===== PERSONAL =====
 let aba='hoje';
 async function telaPersonal(id,ab){if(ab)aba=ab;reabrir=()=>telaPersonal(id);await carregar();const a=ALUNOS.find(x=>x.id===id);if(!a)return home();
- const COL=a.sala_id==='muaythai';const abas=COL?[['hoje','Presença'],['tecnica','Técnica'],['recado','Recado'],['obs','Observações'],['dados','Cadastro']]:[['hoje','Presença'],['tecnica','Técnica'],['peso','Peso'],['teste','Teste'],['missao','Missão'],['camp','Meu camp'],['recado','Recado'],['obs','Observações'],['dados','Cadastro']];if(!abas.some(([k])=>k===aba))aba='hoje';
- let h=topo('aba=\'hoje\';home()')+`<div class="card item" style="cursor:default"><div class="av" style="width:64px;height:64px;${a.foto?`background-image:url('${esc(a.foto)}')`:''}">${a.foto?'':esc(a.nome[0])}</div><div><b style="font-size:19px">${esc(a.nome_completo||a.nome)}</b><span>${a.sala_id==='personal'?'Personal Fight':'Muay Thai'}${a.dias?' · '+esc(a.dias):''}</span></div></div>
+ const COL=a.sala_id==='muaythai',COMP=a.sala_id==='competidor';const abas=COMP?[['hoje','Presença'],['ciclo','Ciclo'],['peso','Peso'],['tecnica','Técnica'],['recado','Recado'],['obs','Observações'],['dados','Cadastro']]:COL?[['hoje','Presença'],['tecnica','Técnica'],['recado','Recado'],['obs','Observações'],['dados','Cadastro']]:[['hoje','Presença'],['tecnica','Técnica'],['peso','Peso'],['teste','Teste'],['missao','Missão'],['camp','Meu camp'],['recado','Recado'],['obs','Observações'],['dados','Cadastro']];if(!abas.some(([k])=>k===aba))aba='hoje';
+ let h=topo('aba=\'hoje\';home()')+`<div class="card item" style="cursor:default"><div class="av" style="width:64px;height:64px;${a.foto?`background-image:url('${esc(a.foto)}')`:''}">${a.foto?'':esc(a.nome[0])}</div><div><b style="font-size:19px">${esc(a.nome_completo||a.nome)}</b><span>${a.sala_id==='personal'?'Personal Fight':COMP?'Competidor · '+esc(a.plano||''):'Muay Thai'}${a.dias?' · '+esc(a.dias):''}</span></div></div>
  <div class="tabs">${abas.map(([k,t])=>`<button class="${aba===k?'on':''}" onclick="telaPersonal('${a.id}','${k}')">${t}</button>`).join('')}</div>`;
  V().innerHTML=h+'<div class="load">...</div>';
  if(aba==='hoje')h+=await blocoPresenca(a);
  if(aba==='tecnica')h+=await blocoTecnica(a);
+ if(aba==='ciclo')h+=await blocoCiclo(a);
  if(aba==='peso'){const {data}=await sb.from('camp_pesagens').select('*').eq('aluno_id',a.id).order('dia',{ascending:false}).limit(10);
   h+=`<div class="card"><div class="lab">Pesagem de hoje</div><div class="g2"><input id="kg" class="field" inputmode="decimal" placeholder="Peso (kg)"><input id="kgd" type="date" class="field" value="${hoje()}"></div><button class="btn" onclick="pesar('${a.id}')">SALVAR PESO</button>
   <div class="mini" style="margin-top:14px">Meta de peso</div><div class="g2"><input id="pi" class="field" inputmode="decimal" placeholder="Peso inicial" value="${a.peso_inicio??''}"><input id="pm" class="field" inputmode="decimal" placeholder="Meta (kg)" value="${a.peso_meta??''}"></div>
