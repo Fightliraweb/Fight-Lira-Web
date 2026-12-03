@@ -201,11 +201,11 @@ function painel(){D=ADMIN;tab='hoje';const v=$('#view');document.querySelector('
   ADMIN.grupos.map(g=>`<div class="lab" style="margin-top:22px">${esc(g.nome)}</div>`+g.salas.map(x=>`<div class="card conq" onclick="entrarSala('${x.id}')"><div style="width:44px;height:16px;border-radius:4px;flex:none;background:${COR[x.dados.faixa]||'#e0141f'};border:1px solid #444"></div><div><b>${esc(x.titulo)}</b><span>${esc(x.sub)}</span></div><div class="go">ENTRAR ›</div></div>`).join('')).join('');}
 function entrarSala(id){let x=null;ADMIN.grupos.forEach(g=>g.salas.forEach(s=>{if(s.id===id)x=s}));D=JSON.parse(JSON.stringify(x.dados));if(D.generico){D.generico=false;D.nomeCompleto='Professor'}ID=x.id;
   document.querySelector('.nav').classList.remove('hide');tab='hoje';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='hoje'));
-  const L=D.tipo==='jj'?{hoje:'Sala',missao:'Ciclo',evolucao:'Regras',recados:'Recados'}:{hoje:'Hoje',missao:'Missão',evolucao:'Raio-X',recados:'Recados'};document.querySelectorAll('.nav button').forEach(b=>{b.lastChild.textContent=L[b.dataset.t]});render();scrollTo(0,0)}
+  const L=D.tipo==='jj'?{hoje:'Sala',missao:'Ciclo',evolucao:'Raio-X',recados:'Recados'}:{hoje:'Hoje',missao:'Missão',evolucao:'Raio-X',recados:'Recados'};document.querySelectorAll('.nav button').forEach(b=>{b.lastChild.textContent=L[b.dataset.t]});render();scrollTo(0,0)}
 function abrir(){
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   if(D.tipo==='admin'){ADMIN=D;painel();return}
-  if(D.tipo==='jj'){const L={hoje:'Sala',missao:'Ciclo',evolucao:'Regras',recados:'Recados'};document.querySelectorAll('.nav button').forEach(b=>{b.lastChild.textContent=L[b.dataset.t]})}
+  if(D.tipo==='jj'){const L={hoje:'Sala',missao:'Ciclo',evolucao:'Raio-X',recados:'Recados'};document.querySelectorAll('.nav button').forEach(b=>{b.lastChild.textContent=L[b.dataset.t]})}
   ULT=JSON.stringify(D);render();
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x===b));render();scrollTo(0,0)});
@@ -270,8 +270,8 @@ function raioX(){const P=D.programa;if(!P)return '';const N=D.notas||{},nt=k=>N[
   ${c.golpes.map(g=>`<div class="rx" onclick="golpe('${g.id}')" style="cursor:pointer"><div class="g">${esc(g.nome)}${VID('mt:'+g.id)?'<i>▶</i>':''}${g.thai?`<small>${esc(g.thai)}</small>`:''}</div>${P.contextos.map(([x])=>bol(nt(`mt:${g.id}:${x}`))).join('')}</div>`).join('')}</div>`).join('');
  h+=sec('DESEMPENHO','DE LUTA','')+`<div class="card">${P.desempenho.map(d=>`<div class="lab" style="margin-top:6px">${esc(d.grupo)}</div>${d.itens.map(i=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #222"><span style="font-size:15px">${esc(i.nome)}</span>${bol(nt(`mt:${i.id}:d`))}</div>`).join('')}`).join('')}</div>`;
  return h}
-function subiram(){const H=D.historico||{},lim=Date.now()-30*864e5;let n=0;
- Object.entries(H).forEach(([k,h])=>{if(!k.startsWith('mt:')||h.length<2)return;const dt=s=>{const[d,m,a]=s.split('/');return new Date(2000+ +a,m-1,d)};
+function subiram(H,f){H=H||D.historico||{};f=f||(k=>k.startsWith('mt:'));const lim=Date.now()-30*864e5;let n=0;
+ Object.entries(H).forEach(([k,h])=>{if(!f(k)||h.length<2)return;const dt=s=>{const[d,m,a]=s.split('/');return new Date(2000+ +a,m-1,d)};
   const ult=h[h.length-1],ant=h[h.length-2];if(ult[1]&&dt(ult[0])>=lim&&(ult[1]>(ant[1]||0)))n++});return n}
 function golpe(id){const P=D.programa;let g=null;P.categorias.forEach(c=>c.golpes.forEach(x=>{if(x.id===id)g=x}));if(!g)return;
  const H=D.historico||{},N=D.notas||{},m=$('#modal');m.classList.remove('hide');
@@ -537,7 +537,7 @@ function renderJJ(v){
     D.ciclo.map((c,i)=>`<div class="card" style="${i===w?'border-color:rgba(232,176,74,.5)':''};display:flex;gap:14px;align-items:center"><div style="font-family:Anton;font-size:28px;color:${i===w?'var(--g)':'#555'};width:30px">${i+1}</div><div><b style="font-size:15.5px">${esc(c.pos)}</b><div class="t">${esc(c.a)} → ${esc(c.b)}</div>${i===w?'':vbtn('ciclo:'+i+':a',c.a)+vbtn('ciclo:'+i+':b',c.b)}</div></div>`).join('');
   }
   if(tab==='evolucao'){const R=D.regra;
-    v.innerHTML=topo()+sec('REGRAS DA','FAIXA','')+`<div class="card"><div class="lab">Para trocar de faixa, as três juntas</div>
+    v.innerHTML=topo()+sec('RAIO-X DO','ATLETA','')+raioXJJ(total)+sec('REGRAS DA','FAIXA','')+`<div class="card"><div class="lab">Para trocar de faixa, as três juntas</div>
     <div class="row" style="margin-top:8px"><div style="flex:1"><div class="big">${esc(R.tempo)}</div><div class="t">tempo mínimo</div></div><div style="flex:1"><div class="big">${esc(String(R.aulas))}</div><div class="t">aulas mínimas</div></div></div>
     <div class="t" style="margin-top:10px;font-size:15px;color:#ddd">+ prova aprovada: todas as técnicas com nota mínima 2 e pelo menos 80% dos pontos.</div></div>
     ${R.grauCada?`<div class="card"><div class="lab">Graus</div><div class="big">1 grau<small>a cada ${R.grauCada} aulas + matéria do grau</small></div></div>`:''}
@@ -591,6 +591,45 @@ const FRASES=[
  [[{mt:'A luta é consequência. O treino é a decisão.',jj:'A faixa é consequência. O treino é a decisão.'},''],['Cada treino é um degrau que ninguém tira de você.',''],['Ninguém chega pronto. Chega treinado.',''],['A luta se decide no treino que ninguém viu.',''],['O vencedor vence primeiro e só depois vai à guerra.','SUN TZU']]
 ];
 const MESES_N=['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+// ---- jiu-jitsu: Raio-X do Atleta
+function jjCats(){const N=(D.ficha&&D.ficha.notas)||{};return D.materia.map(m=>({cat:m.cat,its:Array.from({length:m.qtd},(_,i)=>{const k=m.cat+'#'+(i+1),p=N[k],l=N['luta:'+k],v=VID(k);
+ return {k,nome:(p&&p.rotulo)||(v&&v.titulo)||'Técnica '+(i+1),prova:p?p.nota:null,luta:l?l.nota:0}})}))}
+const KSTAR=()=>D.kids&&D.faixa==='cinza';
+function provaTag(n){if(n==null)return '<span style="font-size:13px;color:#666">—</span>';
+ const c=n>=3?'#e8b04a':n===2?'#f2f2f2':'#ff5a62';return `<b style="font-family:Anton;font-weight:400;font-size:${KSTAR()?15:20}px;color:${c}">${KSTAR()?'★'.repeat(Math.max(n,0))||'0':n}</b>`}
+function raioXJJ(total){const F=D.ficha;
+ if(!F)return `<div class="card"><div class="empty">Entre na sua ficha (aba Sala) para ver o seu Raio-X: quanto falta para a próxima faixa e como você aplica cada técnica no rola.</div></div>`;
+ const C=jjCats(),its=C.flatMap(c=>c.its),R=D.regra||{},aul=+R.aulas||0,at=F.aulasTotal||0;
+ const av=its.filter(t=>t.prova!=null),pts=av.reduce((a,t)=>a+t.prova,0),max=total*3,pct=max?Math.round(pts/max*100):0;
+ const provaOk=av.length===total&&pct>=80&&its.every(t=>t.prova>=2),aulOk=aul?at>=aul:true,semTempo=/sem m/i.test(R.tempo||'');
+ const luta=its.map(t=>t.luta),lav=luta.filter(Boolean).length,H=F.historico||{},sub=subiram(H,k=>k.startsWith('luta:'));
+ let h='';
+ if(aul){const apto=provaOk&&aulOk;
+  const falta=[];if(!aulOk)falta.push(`faltam <b>${aul-at}</b> aula${aul-at>1?'s':''}`);if(!provaOk)falta.push(av.length<total?`<b>${total-av.length}</b> técnica${total-av.length>1?'s':''} em avaliação`:'subir as notas abaixo de 2 e chegar a 80%');
+  h+=`<div class="card ${apto?'done':''}"><div class="lab ${apto?'gold':''}">${apto?'Apto para a prova ★':esc(D.rumo||'Rumo à próxima faixa')}</div>
+  <div class="row" style="margin-top:8px"><div style="flex:1"><div class="big ${aulOk?'gold':''}">${at}<small>de ${aul}</small></div><div class="t">aulas na faixa</div><div class="prog"><div style="width:${Math.min(100,at/aul*100)}%"></div></div></div>
+  <div style="flex:1"><div class="big ${provaOk?'gold':''}">${pct}%<small>da prova</small></div><div class="t">meta 80%, nada abaixo de 2</div><div class="prog"><div style="width:${pct}%"></div></div></div></div>
+  <div class="t" style="margin-top:10px">Tempo mínimo na faixa: <b style="color:#ddd">${esc(R.tempo||'—')}</b>${semTempo?' ✓':' · o professor confere'}</div>
+  ${apto?`<div class="t" style="margin-top:8px;color:var(--g);font-weight:700">Aulas e matéria prontas${semTempo?'':' · falta só conferir o tempo de faixa'}. Fale com o professor.</div>`:`<div class="t" style="margin-top:8px;color:#ddd">Para a prova: ${falta.join(' · ')}.</div>`}</div>`}
+ h+=`<div class="card"><div class="lab">Na luta · como o professor vê seu rola</div>${lav?resumoBol(luta)+(sub?`<div class="t" style="margin-top:10px;color:#7ef0a6;font-weight:700">↑ ${sub} técnica${sub>1?'s':''} melhorou${sub>1?'ram':''} nos últimos 30 dias</div>`:''):'<div class="empty">Seu raio-x aparece aqui conforme o professor avaliar se você aplica cada técnica no rola.</div>'}
+ <div class="leg" style="margin-top:12px">${bol(1)} Ruim &nbsp; ${bol(2)} Regular &nbsp; ${bol(3)} Bom &nbsp; ${bol(0)} Em avaliação</div></div>`;
+ h+=treinosCard();
+ // foco: pior técnica avaliada
+ let foco=null,fc=-1;C.forEach((c,ci)=>c.its.forEach((t,i)=>{const sc=(t.luta===1?0:t.luta===2?2:9)+(t.prova!=null&&t.prova<2?1:5);if(sc<9&&(!foco||sc<fc)){foco=[ci,i,c,t];fc=sc}}));
+ if(foco){const[ci,i,c,t]=foco;h+=`<div class="card" style="border-color:rgba(224,20,31,.55)"><div class="lab" style="color:#ff5a62">Foco agora</div><div class="mis">${esc(c.cat)} · ${esc(t.nome)}</div>
+  <div class="t">Prova ${provaTag(t.prova)} &nbsp; Na luta ${bol(t.luta)}</div>${vbtn(t.k,'Ver a técnica')}<div class="t" style="margin-top:8px">Estude e pergunte ao professor o que falta para virar verde.</div></div>`}
+ h+=C.map((c,ci)=>`<div class="card"><div class="lab">${esc(c.cat)}</div>
+  <div class="rx h"><span style="text-align:left">Técnica</span><span>Prova</span><span>Luta</span></div>
+  ${c.its.map((t,i)=>`<div class="rx" onclick="tecJJ(${ci},${i})" style="cursor:pointer"><div class="g">${esc(t.nome)}${VID(t.k)?'<i>▶</i>':''}</div><span style="justify-self:center">${provaTag(t.prova)}</span>${bol(t.luta)}</div>`).join('')}</div>`).join('');
+ return h}
+function tecJJ(ci,i){const c=jjCats()[ci],t=c.its[i],H=(D.ficha&&D.ficha.historico)||{},m=$('#modal');m.classList.remove('hide');
+ const linha=(k,f)=>{const h=H[k]||[];return h.length?`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px">${h.map((e,j)=>`${j?'<span style="color:#555">→</span>':''}<span style="display:inline-flex;flex-direction:column;align-items:center;gap:3px">${f(e[1])}<small style="font-size:10.5px;color:#888">${esc(e[0].slice(0,5))}</small></span>`).join('')}</div>`:'<div class="t">Ainda não avaliado aqui.</div>'};
+ m.innerHTML=`<div class="in" style="text-align:left"><div class="k" style="text-align:center">LINHA DO TEMPO DA TÉCNICA</div><h3 style="text-align:center;margin-bottom:4px">${esc(t.nome)}</h3><div class="t" style="text-align:center">${esc(c.cat)}</div>
+ <div class="card"><div class="lab" style="display:flex;justify-content:space-between;align-items:center">Prova (0 a 3) ${provaTag(t.prova)}</div>${linha(t.k,n=>n==null?bol(0):provaTag(n))}</div>
+ <div class="card"><div class="lab" style="display:flex;justify-content:space-between;align-items:center">Na luta ${bol(t.luta)}</div>${linha('luta:'+t.k,n=>bol(n||0))}</div>
+ ${VID(t.k)?`<button class="btn" onclick="verVideo('${esc(t.k).replace(/'/g,"\\'")}')">▶ VER O VÍDEO DA TÉCNICA</button>`:'<div class="t" style="text-align:center;margin-top:14px">Vídeo desta técnica em breve.</div>'}
+ <button class="btn ghost" onclick="fechar()">FECHAR</button></div>`}
+
 function fonteTreino(){const jj=D.tipo==='jj';const F=jj?D.ficha:D;if(!F)return null;
  const st=F.presencas||[],ds=F.presencasDias||[],lista=[];
  st.forEach((s,i)=>{if((s==='p'||s==='r')&&ds[i])lista.push(ds[i])});
