@@ -31,7 +31,8 @@ async function gerarTreino(T,i){
  g=x.createLinearGradient(0,0,1080,0);g.addColorStop(0,'rgba(14,14,16,.6)');g.addColorStop(.5,'rgba(14,14,16,.3)');g.addColorStop(1,'rgba(130,6,12,.55)');x.fillStyle=g;x.fillRect(0,0,1080,760);
  g=x.createLinearGradient(0,0,0,760);g.addColorStop(0,BR);g.addColorStop(.22,'rgba(14,14,16,.1)');g.addColorStop(.62,'rgba(14,14,16,.2)');g.addColorStop(.86,BR);x.fillStyle=g;x.fillRect(0,0,1080,761);
  const fb=660;
- if(CP&&ft){const fh=520,fw=ft.width*fh/ft.height,fx=825-fw/2;x.save();x.shadowColor='rgba(224,20,31,.8)';x.shadowBlur=40;x.drawImage(ft,fx,fb-fh,fw,fh);x.restore();
+ const HERO=CP||/-hero\.(webp|png)$/i.test(String(T.foto||''));// foto recortada: grande, igual à do competidor
+ if(HERO&&ft){const fh=560,fw=ft.width*fh/ft.height,fx=825-fw/2;x.save();x.shadowColor='rgba(224,20,31,.8)';x.shadowBlur=40;x.drawImage(ft,fx,fb-fh,fw,fh);x.restore();
   g=x.createLinearGradient(0,fb-120,0,fb);g.addColorStop(0,'rgba(14,14,16,0)');g.addColorStop(1,BR);x.fillStyle=g;x.fillRect(fx-40,fb-120,fw+80,121)}
  else if(ft){// foto comum: quadro com brilho vermelho
   const fx=655,fy=140,fw=345,fh=470,rd=26,pth=()=>{x.beginPath();x.moveTo(fx+rd,fy);x.arcTo(fx+fw,fy,fx+fw,fy+fh,rd);x.arcTo(fx+fw,fy+fh,fx,fy+fh,rd);x.arcTo(fx,fy+fh,fx,fy,rd);x.arcTo(fx,fy,fx+fw,fy,rd);x.closePath()};
