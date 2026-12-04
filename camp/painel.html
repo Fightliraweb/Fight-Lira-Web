@@ -145,9 +145,14 @@ function cardArte(a,L){const ds=L.filter(x=>x.status==='p'||x.status==='r').map(
  <button class="btn gold" onclick="arteAluno('${a.id}','${u}')">ARTE DO TREINO DE ${br(u)}</button>
  ${ds.length>1?`<div class="chips">${ds.slice(0,-1).map(d=>`<span class="chip" onclick="arteAluno('${a.id}','${d}')">${br(d)}</span>`).join('')}</div>`:''}</div>`}
 function fimMes(d){const y=+d.slice(0,4),m=+d.slice(5,7);return d.slice(0,8)+String(new Date(y,m,0).getDate()).padStart(2,'0')}
-function dadosArte(a,lista){const s=SALAS.find(x=>x.id===a.sala_id)||{},jj=s.tipo==='jj',pl=String(a.plano||'').toLowerCase();
- return {lista,meta:Math.max(1,+a.aulas_mes||1),nome:a.nome_completo||a.nome||'',mod:jj?'jj':'mt',
-  turma:jj?'JIU-JITSU · FAIXA '+String((s.conteudo||{}).faixa||'').toUpperCase():(pl.includes('personal')?'PERSONAL FIGHT · MUAY THAI':'MUAY THAI')}}
+async function dadosArte(a,lista){const s=SALAS.find(x=>x.id===a.sala_id)||{},jj=s.tipo==='jj',pl=String(a.plano||'').toLowerCase();
+ const D={lista,meta:Math.max(1,+a.aulas_mes||1),nome:a.nome_completo||a.nome||'',mod:jj?'jj':'mt',
+  turma:jj?'JIU-JITSU · FAIXA '+String((s.conteudo||{}).faixa||'').toUpperCase():(pl.includes('personal')?'PERSONAL FIGHT · MUAY THAI':'MUAY THAI')};
+ if(a.sala_id==='competidor'){// competidor: foto de braço cruzado + banner do cinturão
+  const {data:c}=await sb.from('camp_comp').select('apelido,banner,categoria').eq('aluno_id',a.id).maybeSingle();
+  if(c&&c.banner&&(a.foto_card||a.foto)){D.foto=a.foto_card||a.foto;D.banner=c.banner;D.apelido=c.apelido||''}
+  D.turma='MUAY THAI'+(c&&c.categoria?' · '+String(c.categoria).toUpperCase():'')+' · SEMI-PRO'}
+ return D}
 async function presencasMes(dia,ids){let q=sb.from('camp_presencas').select('aluno_id,dia,status').gte('dia',dia.slice(0,8)+'01').lte('dia',fimMes(dia)).in('status',['p','r']).order('dia');
  if(ids)q=q.in('aluno_id',ids);const {data,error}=await q;if(error){toast('Não carregou as presenças.','er');throw error}const M={};(data||[]).forEach(p=>(M[p.aluno_id]=M[p.aluno_id]||[]).push(p.dia));return M}
 const nomeArq=(a,d)=>'camp-'+String(a.nome||'aluno').normalize('NFD').replace(/[^\w]/g,'').toLowerCase()+'-'+d.slice(8,10)+'-'+d.slice(5,7)+'.png';
@@ -157,7 +162,7 @@ function fecharOv(){const o=$('#ov');if(o)o.remove();document.body.style.overflo
 async function arteAluno(id,dia){const a=TODOS.find(x=>x.id===id);if(!a)return;
  ov(`<h2>RAIO-X · <span>${esc(a.nome)}</span></h2><div class="load">Gerando a arte de ${br(dia)}...</div>`);
  try{const M=await presencasMes(dia,[id]),lista=M[id]||[],i=lista.indexOf(dia);if(i<0)throw 0;
-  const b=await gerarTreino(dadosArte(a,lista),i);ARTES=[{a,dia,b,u:URL.createObjectURL(b),f:new File([b],nomeArq(a,dia),{type:'image/png'})}];
+  const b=await gerarTreino(await dadosArte(a,lista),i);ARTES=[{a,dia,b,u:URL.createObjectURL(b),f:new File([b],nomeArq(a,dia),{type:'image/png'})}];
  }catch(e){ov(`<h2>Não deu para gerar</h2><div class="sub">Tente de novo em instantes.</div><button class="btn ghost" onclick="fecharOv()">FECHAR</button>`);return}
  const x=ARTES[0];
  ov(`<h2>RAIO-X · <span>${esc(a.nome)}</span></h2><div class="sub">Treino de ${br(dia)}</div><img src="${x.u}" alt="">
@@ -174,7 +179,7 @@ async function telaArtes(dia,sid){dia=dia||hoje();await carregar();
  if(!pres.length){ov(cab+`<div class="card"><div class="mini">Ninguém com presença marcada em ${br(dia)}${s?' nesta sala':''}. Marque a presença de cada aluno no painel e volte aqui.</div></div><button class="btn ghost" onclick="fecharOv()">FECHAR</button>`);return}
  ov(cab+`<div class="load">Gerando ${pres.length} arte${pres.length>1?'s':''}...</div>`);
  ARTES.forEach(x=>URL.revokeObjectURL(x.u));ARTES=[];
- for(const a of pres){try{const l=M[a.id],b=await gerarTreino(dadosArte(a,l),l.indexOf(dia));ARTES.push({a,dia,b,u:URL.createObjectURL(b),f:new File([b],nomeArq(a,dia),{type:'image/png'})})}catch(e){console.error(e)}}
+ for(const a of pres){try{const l=M[a.id],b=await gerarTreino(await dadosArte(a,l),l.indexOf(dia));ARTES.push({a,dia,b,u:URL.createObjectURL(b),f:new File([b],nomeArq(a,dia),{type:'image/png'})})}catch(e){console.error(e)}}
  if(!ARTES.length){ov(cab+'<h2>Não deu para gerar</h2><div class="sub">Tente de novo em instantes.</div><button class="btn ghost" onclick="fecharOv()">FECHAR</button>');return}
  ov(cab+`<div class="sub" style="margin-top:10px">${ARTES.length} presente${ARTES.length>1?'s':''} em ${br(dia)}. Toque numa arte para enviar só ela.</div>
  <button class="btn gold" onclick="enviarArtes()">ENVIAR TODAS (${ARTES.length})</button>
