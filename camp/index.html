@@ -149,6 +149,7 @@ textarea.field{min-height:90px;resize:none;font-size:16px;margin-top:10px}
 
 <div id="modal" class="hide"></div>
 
+<script src="arte-treino.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const enc=new TextEncoder();
@@ -583,14 +584,6 @@ async function gerarCard(c){
   return new Promise(ok=>cv.toBlob(ok,'image/png'));
 }
 // ===== Compartilhar treino (Raio-X do Atleta) =====
-const FASES=['PREPARAÇÃO','DISCIPLINA','DOMÍNIO','VITÓRIA'];
-const FRASES=[
- [['Aparecer é a primeira técnica.',''],['Quem conhece o adversário e conhece a si mesmo não teme cem batalhas.','SUN TZU'],['Primeiro o espelho. Depois o saco. Depois a manopla. Depois a luta.',''],['Mil dias de treino para forjar, dez mil para lapidar.','MIYAMOTO MUSASHI'],[{mt:'A canela endurece um treino de cada vez.',jj:'A pegada endurece um treino de cada vez.'},'']],
- [['Cair sete vezes, levantar oito.','PROVÉRBIO JAPONÊS'],['O golpe repetido hoje vira reflexo amanhã.',''],[{mt:'Todo chute bom já foi errado mil vezes.',jj:'Toda guarda boa já foi passada mil vezes.'},''],['Prepare-se em silêncio. Na hora de agir, caia como um raio.','SUN TZU'],['Quem treina com constância não depende de sorte.','']],
- [['No tatame, técnica vence força. E treino vence técnica.',''],['Hoje, vencer quem você era ontem.','MIYAMOTO MUSASHI'],[{mt:'No clinch, quem treinou respira.',jj:'Embaixo, quem treinou respira.'},''],['O bom guerreiro primeiro se torna invencível. Depois espera a chance de vencer.','SUN TZU'],['Cada round de hoje tira uma dúvida da luta de amanhã.','']],
- [[{mt:'A luta é consequência. O treino é a decisão.',jj:'A faixa é consequência. O treino é a decisão.'},''],['Cada treino é um degrau que ninguém tira de você.',''],['Ninguém chega pronto. Chega treinado.',''],['A luta se decide no treino que ninguém viu.',''],['O vencedor vence primeiro e só depois vai à guerra.','SUN TZU']]
-];
-const MESES_N=['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
 // ---- jiu-jitsu: Raio-X do Atleta
 function jjCats(){const N=(D.ficha&&D.ficha.notas)||{};return D.materia.map(m=>({cat:m.cat,its:Array.from({length:m.qtd},(_,i)=>{const k=m.cat+'#'+(i+1),p=N[k],l=N['luta:'+k],v=VID(k);
  return {k,nome:(p&&p.rotulo)||(v&&v.titulo)||'Técnica '+(i+1),prova:p?p.nota:null,luta:l?l.nota:0}})}))}
@@ -650,78 +643,6 @@ async function abrirTreino(i){const T=fonteTreino();if(!T)return;const m=$('#mod
  <button class="btn" onclick="compartilhar('camp-fight-lira-treino.png')">POSTAR NOS STORIES</button>
  <a class="btn ghost" href="${u}" download="camp-fight-lira-treino.png" style="text-decoration:none">GUARDAR A IMAGEM</a>
  <button class="btn ghost" onclick="fechar()">FECHAR</button></div>`}
-function txtSp(x,t,px,py,sp,align){// texto com espaçamento entre letras
- let w=0;for(const ch of t)w+=x.measureText(ch).width+sp;w-=sp;let cx=align==='right'?px-w:align==='center'?px-w/2:px;
- const a=x.textAlign;x.textAlign='left';for(const ch of t){x.fillText(ch,cx,py);cx+=x.measureText(ch).width+sp}x.textAlign=a;return w}
-function quebra(x,t,max){const ws=t.split(' '),ls=[];let l='';ws.forEach(w=>{const tt=l?l+' '+w:w;if(x.measureText(tt).width>max&&l){ls.push(l);l=w}else l=tt});if(l)ls.push(l);return ls}
-async function gerarTreino(T,i){
- await Promise.all([document.fonts.load('80px Anton'),document.fonts.load('bold 40px Fira'),document.fonts.load('40px Fira')]);
- const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d');
- const img=s=>new Promise((ok,no)=>{const k=new Image();k.onload=()=>ok(k);k.onerror=no;k.src=s});
- const [bg,logo]=await Promise.all([img('bg.jpg'),img('logo.png')]);
- const n=i+1,meta=T.meta,full=n>=meta,pct=Math.min(100,Math.round(100*n/meta)),early=pct<25;
- const dia=T.lista[i],Y=+dia.slice(0,4),M=+dia.slice(5,7),diasMes=new Date(Y,M,0).getDate();
- const fase=Math.min(4,Math.ceil(4*Math.min(n,meta)/meta)),ini=Math.floor((fase-1)*meta/4)+1,k=Math.max(0,n-ini);
- let [fr,au]=FRASES[fase-1][(k+M+48)%5];if(typeof fr==='object')fr=fr[T.mod];
- const RED='#e3242b',AC='#e8b04a',BR='#0e0e10',L=90,R=990;
- // fundo
- x.fillStyle=BR;x.fillRect(0,0,1080,1920);
- x.globalAlpha=.16;const s=1000/bg.height,bw=bg.width*s;x.drawImage(bg,(1080-bw)/2,0,bw,1000);x.globalAlpha=1;
- let g=x.createLinearGradient(0,0,0,1000);g.addColorStop(0,'rgba(14,14,16,0)');g.addColorStop(.9,BR);x.fillStyle=g;x.fillRect(0,0,1080,1001);
- g=x.createRadialGradient(540,0,10,540,0,800);g.addColorStop(0,'rgba(255,255,255,.09)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,1080,1920);
- g=x.createRadialGradient(540,1920,10,540,1920,650);g.addColorStop(0,'rgba(227,36,43,.08)');g.addColorStop(1,'rgba(227,36,43,0)');x.fillStyle=g;x.fillRect(0,0,1080,1920);
- // topo
- x.drawImage(logo,L,215,82,82);x.fillStyle='rgba(255,255,255,.85)';x.font='bold 28px Fira';x.textBaseline='alphabetic';txtSp(x,'CAMP FIGHT LIRA',L+102,258,9);x.font='20px Fira';x.fillStyle='rgba(255,255,255,.5)';txtSp(x,'ACOMPANHAMENTO INDIVIDUAL DE EVOLUÇÃO',L+102,292,4);
- x.font='108px Anton';x.fillStyle='#fff';x.fillText('RAIO-X DO ',L,468);const wt=x.measureText('RAIO-X DO ').width;x.fillStyle=RED;x.fillText('ATLETA',L+wt,468);
- let fs=66;x.font=fs+'px Anton';const nm=T.nome.toUpperCase();while(x.measureText(nm).width>900&&fs>40){fs-=2;x.font=fs+'px Anton'}x.fillStyle='#fff';x.fillText(nm,L,568);
- x.font='27px Fira';x.fillStyle='rgba(255,255,255,.6)';txtSp(x,T.turma+' · '+dia.slice(8,10)+'/'+dia.slice(5,7)+'/'+Y,L,614,3);
- x.fillStyle=AC;x.beginPath();x.arc(L+6,662,6,0,7);x.fill();
- const status=(n>meta?'TREINO EXTRA':full?'MÊS 100% CONCLUÍDO':'TREINO CONCLUÍDO')+' · FASE '+fase+' '+FASES[fase-1];
- x.font='bold 23px Fira';x.fillStyle=full?AC:'rgba(255,255,255,.8)';let sp=6;while(sp>1){let w=0;for(const ch of status)w+=x.measureText(ch).width+sp;if(w<880)break;sp--}txtSp(x,status,L+26,670,sp);
- x.fillStyle='rgba(255,255,255,.12)';x.fillRect(L,760,R-L,1);x.fillRect(L,1130,R-L,1);
- // frequência
- x.font='bold 23px Fira';x.fillStyle='rgba(255,255,255,.5)';txtSp(x,'FREQUÊNCIA DE '+MESES_N[M-1],L,830,8);
- const st=full?['META DO MÊS','BATIDA']:early?['EM','CAMPO']:['SUBINDO A','CADA TREINO'];
- x.font='62px Anton';x.fillStyle='#fff';x.fillText(st[0],L,912);x.fillStyle=AC;x.fillText(st[1],L,979);
- const gx=840,gy=945,gr=118;x.lineWidth=10;x.strokeStyle='rgba(255,255,255,.10)';x.beginPath();x.arc(gx,gy,gr,0,7);x.stroke();
- x.strokeStyle=AC;x.lineCap='round';x.beginPath();x.arc(gx,gy,gr,-Math.PI/2,-Math.PI/2+2*Math.PI*Math.max(pct,4)/100);x.stroke();x.lineCap='butt';
- x.fillStyle='#fff';x.textAlign='center';
- if(early){x.font='44px Anton';x.fillText('MÊS',gx,gy-5);x.fillText('INICIADO',gx,gy+45)}else{x.font='84px Anton';x.fillText(pct+'%',gx,gy+28)}
- x.textAlign='left';
- if(n<=3&&!full){
- x.font='bold 23px Fira';x.fillStyle='rgba(255,255,255,.5)';txtSp(x,'JORNADA DO MÊS',L,1195,8);
- const ord=['PRIMEIRO','SEGUNDO','TERCEIRO'][n-1]+' TREINO';let f2=118;x.font=f2+'px Anton';while(x.measureText(ord).width>900&&f2>60){f2-=4;x.font=f2+'px Anton'}x.fillStyle='#fff';x.fillText(ord,L,1335);x.fillStyle=AC;x.font='70px Anton';x.fillText('DE '+MESES_N[M-1],L,1418);
- const sw=(R-L-3*16)/4;FASES.forEach((f,j)=>{const sx=L+j*(sw+16),on=j<fase;
-  x.fillStyle=on?AC:'rgba(255,255,255,.12)';x.fillRect(sx,1468,sw,8);
-  x.font='bold 19px Fira';x.fillStyle=on?'#fff':'rgba(255,255,255,.35)';txtSp(x,f,sx,1508,3)});
- }else{
- // evolução
- x.font='bold 23px Fira';x.fillStyle='rgba(255,255,255,.5)';txtSp(x,'EVOLUÇÃO NO MÊS',L,1195,8);
- const top=1220,W=900,H=330,pl=10,pr=30,pt=50,pb=50,ymax=Math.max(meta,n);
- const X=d=>L+pl+(d-1)/(diasMes-1)*(W-pl-pr),Yv=v=>top+pt+(1-v/ymax)*(H-pt-pb),base=Yv(0);
- x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=2;x.font='24px Fira';x.fillStyle='rgba(255,255,255,.45)';x.textAlign='center';
- [1,8,15,22,29].forEach(d=>{x.beginPath();x.moveTo(X(d),top+pt);x.lineTo(X(d),base);x.stroke();x.fillText(String(d).padStart(2,'0'),X(d),top+H-12)});x.textAlign='left';
- x.strokeStyle='rgba(255,255,255,.25)';x.beginPath();x.moveTo(L+pl,base);x.lineTo(L+W-pr,base);x.stroke();
- if(full){x.strokeStyle=AC;x.globalAlpha=.6;x.setLineDash([8,10]);x.beginPath();x.moveTo(L+pl,Yv(meta));x.lineTo(L+W-pr,Yv(meta));x.stroke();x.setLineDash([]);x.globalAlpha=1;x.font='26px Anton';x.fillStyle=AC;x.fillText('100%',L+pl,Yv(meta)-14)}
- const ds=T.lista.slice(0,n).map(d=>+d.slice(8,10)),pts=[[X(1),base]];ds.forEach((d,j)=>{pts.push([X(d),Yv(j)]);pts.push([X(d),Yv(j+1)])});
- const lx=pts[pts.length-1][0],ly=pts[pts.length-1][1];
- g=x.createLinearGradient(0,top+pt,0,base);g.addColorStop(0,'rgba(232,176,74,.2)');g.addColorStop(1,'rgba(0,0,0,0)');
- x.beginPath();pts.forEach(([a,b],j)=>j?x.lineTo(a,b):x.moveTo(a,b));x.lineTo(lx,base);x.closePath();x.fillStyle=g;x.fill();
- x.beginPath();pts.forEach(([a,b],j)=>j?x.lineTo(a,b):x.moveTo(a,b));x.strokeStyle=AC;x.lineWidth=4;x.lineJoin='round';x.stroke();
- ds.slice(0,-1).forEach((d,j)=>{x.beginPath();x.arc(X(d),Yv(j+1),5,0,7);x.fillStyle=BR;x.fill();x.lineWidth=3;x.strokeStyle=AC;x.stroke()});
- x.globalAlpha=.18;x.fillStyle=AC;x.beginPath();x.arc(lx,ly,22,0,7);x.fill();x.globalAlpha=1;
- x.beginPath();x.arc(lx,ly,9,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=4;x.strokeStyle=AC;x.stroke();
- }
- // frase
- x.textAlign='center';x.font='34px Fira';x.fillStyle='rgba(255,255,255,.92)';const ls=quebra(x,'“'+fr+'”',900);let yy=ls.length>1?1595:1620;
- ls.forEach(l=>{x.fillText(l,540,yy);yy+=46});
- if(au){x.font='bold 20px Fira';x.fillStyle='rgba(255,255,255,.45)';txtSp(x,au,540,yy+4,6,'center')}
- // rodapé
- x.textAlign='left';x.font='bold 24px Fira';x.fillStyle='rgba(255,255,255,.7)';txtSp(x,'@lira_personal7',L,1745,4);
- const wr=txtSp(x,'ALPINÓPOLIS–MG',R,1745,4,'right');
- x.fillStyle=RED;const px=R-wr-24,py=1726;x.beginPath();x.arc(px,py,9,Math.PI,0);x.lineTo(px,py+20);x.closePath();x.fill();x.fillStyle=BR;x.beginPath();x.arc(px,py,3.5,0,7);x.fill();
- return new Promise(ok=>cv.toBlob(ok,'image/png'));
-}
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 let blobAtual=null,conqAtual=null;
 async function conquista(c){
