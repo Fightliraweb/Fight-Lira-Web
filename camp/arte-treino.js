@@ -15,39 +15,45 @@ async function gerarTreino(T,i){
  await Promise.all([document.fonts.load('80px Anton'),document.fonts.load('bold 40px Fira'),document.fonts.load('40px Fira')]);
  const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d');
  const img=s=>new Promise((ok,no)=>{const k=new Image();k.onload=()=>ok(k);k.onerror=no;k.src=s});
- const CP=!!(T.foto&&T.banner);// competidor: foto recortada + banner do cinturão
- const [bg,logo,ft]=await Promise.all([img(CP?T.banner:'bg.jpg'),img('logo.png'),CP?img(T.foto).catch(()=>null):null]);
+ const CP=!!T.banner;// competidor: banner do cinturão + foto recortada; demais: arena + escudo Fight Lira
+ const [bg,logo,esc,ft]=await Promise.all([img(CP?T.banner:'bg.jpg'),img('logo.png'),CP?null:img('../assets/img/logo-opt.webp').catch(()=>img('logo.png')),T.foto?img(T.foto).catch(()=>null):null]);
  const n=i+1,meta=T.meta,full=n>=meta,pct=Math.min(100,Math.round(100*n/meta)),early=pct<25;
  const dia=T.lista[i],Y=+dia.slice(0,4),M=+dia.slice(5,7),diasMes=new Date(Y,M,0).getDate();
  const fase=Math.min(4,Math.ceil(4*Math.min(n,meta)/meta)),ini=Math.floor((fase-1)*meta/4)+1,k=Math.max(0,n-ini);
  let [fr,au]=FRASES[fase-1][(k+M+48)%5];if(typeof fr==='object')fr=fr[T.mod];
  const RED='#e3242b',AC='#e8b04a',BR='#0e0e10',L=90,R=990;
- // fundo
+ // fundo: banner até a linha da frequência
  x.fillStyle=BR;x.fillRect(0,0,1080,1920);
  let g;
- if(CP){// banner do cinturão com cor de arena, até a linha da frequência
-  const s=760/bg.height,bw=bg.width*s;x.filter='brightness(.5) saturate(1.15) contrast(1.1)';x.drawImage(bg,545-bw*.527,0,bw,760);x.filter='none';
-  g=x.createLinearGradient(0,0,1080,0);g.addColorStop(0,'rgba(14,14,16,.6)');g.addColorStop(.5,'rgba(14,14,16,.3)');g.addColorStop(1,'rgba(130,6,12,.55)');x.fillStyle=g;x.fillRect(0,0,1080,760);
-  g=x.createLinearGradient(0,0,0,760);g.addColorStop(0,BR);g.addColorStop(.22,'rgba(14,14,16,.1)');g.addColorStop(.62,'rgba(14,14,16,.2)');g.addColorStop(.86,BR);x.fillStyle=g;x.fillRect(0,0,1080,761);
-  if(ft){const fh=520,fw=ft.width*fh/ft.height,fx=825-fw/2,fb=660;x.save();x.shadowColor='rgba(224,20,31,.8)';x.shadowBlur=40;x.drawImage(ft,fx,fb-fh,fw,fh);x.restore();
-   g=x.createLinearGradient(0,fb-120,0,fb);g.addColorStop(0,'rgba(14,14,16,0)');g.addColorStop(1,BR);x.fillStyle=g;x.fillRect(fx-40,fb-120,fw+80,121);x.fillStyle=BR;x.fillRect(0,fb,1080,100)}
- }else{
- x.globalAlpha=.16;const s=1000/bg.height,bw=bg.width*s;x.drawImage(bg,(1080-bw)/2,0,bw,1000);x.globalAlpha=1;
- g=x.createLinearGradient(0,0,0,1000);g.addColorStop(0,'rgba(14,14,16,0)');g.addColorStop(.9,BR);x.fillStyle=g;x.fillRect(0,0,1080,1001);}
+ if(CP){const s=760/bg.height,bw=bg.width*s;x.filter='brightness(.5) saturate(1.15) contrast(1.1)';x.drawImage(bg,545-bw*.527,0,bw,760);x.filter='none'}
+ else{const s=Math.max(760/bg.height,1080/bg.width),bw=bg.width*s,bh=bg.height*s;x.filter='brightness(.42) contrast(1.15)';x.drawImage(bg,(1080-bw)/2,0,bw,bh);x.filter='none';
+  if(ft){x.globalAlpha=.22;x.drawImage(esc,170,130,600,600);x.globalAlpha=1}}
+ g=x.createLinearGradient(0,0,1080,0);g.addColorStop(0,'rgba(14,14,16,.6)');g.addColorStop(.5,'rgba(14,14,16,.3)');g.addColorStop(1,'rgba(130,6,12,.55)');x.fillStyle=g;x.fillRect(0,0,1080,760);
+ g=x.createLinearGradient(0,0,0,760);g.addColorStop(0,BR);g.addColorStop(.22,'rgba(14,14,16,.1)');g.addColorStop(.62,'rgba(14,14,16,.2)');g.addColorStop(.86,BR);x.fillStyle=g;x.fillRect(0,0,1080,761);
+ const fb=660;
+ if(CP&&ft){const fh=520,fw=ft.width*fh/ft.height,fx=825-fw/2;x.save();x.shadowColor='rgba(224,20,31,.8)';x.shadowBlur=40;x.drawImage(ft,fx,fb-fh,fw,fh);x.restore();
+  g=x.createLinearGradient(0,fb-120,0,fb);g.addColorStop(0,'rgba(14,14,16,0)');g.addColorStop(1,BR);x.fillStyle=g;x.fillRect(fx-40,fb-120,fw+80,121)}
+ else if(ft){// foto comum: quadro com brilho vermelho
+  const fx=655,fy=140,fw=345,fh=470,rd=26,pth=()=>{x.beginPath();x.moveTo(fx+rd,fy);x.arcTo(fx+fw,fy,fx+fw,fy+fh,rd);x.arcTo(fx+fw,fy+fh,fx,fy+fh,rd);x.arcTo(fx,fy+fh,fx,fy,rd);x.arcTo(fx,fy,fx+fw,fy,rd);x.closePath()};
+  x.save();x.shadowColor='rgba(224,20,31,.75)';x.shadowBlur=45;pth();x.fillStyle=BR;x.fill();x.restore();
+  x.save();pth();x.clip();const s=Math.max(fw/ft.width,fh/ft.height),w=ft.width*s,h=ft.height*s;x.drawImage(ft,fx+(fw-w)/2,fy+(fh-h)*.2,w,h);
+  g=x.createLinearGradient(0,fy+fh*.7,0,fy+fh);g.addColorStop(0,'rgba(14,14,16,0)');g.addColorStop(1,'rgba(14,14,16,.55)');x.fillStyle=g;x.fillRect(fx,fy,fw,fh);x.restore();
+  pth();x.lineWidth=3;x.strokeStyle='rgba(227,36,43,.9)';x.stroke()}
+ else if(esc){// sem foto: o escudo da Fight Lira é o destaque
+  x.save();x.shadowColor='rgba(224,20,31,.7)';x.shadowBlur=50;x.drawImage(esc,640,170,380,380);x.restore()}
+ x.fillStyle=BR;x.fillRect(0,fb,1080,100);
  g=x.createRadialGradient(540,0,10,540,0,800);g.addColorStop(0,'rgba(255,255,255,.09)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,1080,1920);
  g=x.createRadialGradient(540,1920,10,540,1920,650);g.addColorStop(0,'rgba(227,36,43,.08)');g.addColorStop(1,'rgba(227,36,43,0)');x.fillStyle=g;x.fillRect(0,0,1080,1920);
  // topo
  x.drawImage(logo,L,215,82,82);x.fillStyle='rgba(255,255,255,.85)';x.font='bold 28px Fira';x.textBaseline='alphabetic';txtSp(x,'CAMP FIGHT LIRA',L+102,258,9);
- if(CP){x.font='bold 21px Fira';x.fillStyle=AC;txtSp(x,'EQUIPE DE COMPETIÇÃO',L+102,292,5);
-  x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=24;x.font='112px Anton';x.fillStyle='#fff';x.fillText('RAIO-X DO',L,425);x.fillStyle=RED;x.fillText('ATLETA',L,530);
-  if(T.apelido){x.font='bold 24px Fira';x.fillStyle=RED;txtSp(x,T.apelido.toUpperCase(),L,520+52,7)}x.shadowBlur=0}
- else{x.font='20px Fira';x.fillStyle='rgba(255,255,255,.5)';txtSp(x,'ACOMPANHAMENTO INDIVIDUAL DE EVOLUÇÃO',L+102,292,4);
- x.font='108px Anton';x.fillStyle='#fff';x.fillText('RAIO-X DO ',L,468);const wt=x.measureText('RAIO-X DO ').width;x.fillStyle=RED;x.fillText('ATLETA',L+wt,468)}
- let fs=66;x.font=fs+'px Anton';const nm=T.nome.toUpperCase(),nmax=CP?560:900;while(x.measureText(nm).width>nmax&&fs>40){fs-=2;x.font=fs+'px Anton'}x.fillStyle='#fff';if(CP){x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=20}x.fillText(nm,L,CP?640:568);x.shadowBlur=0;
- x.font='27px Fira';x.fillStyle='rgba(255,255,255,.6)';txtSp(x,T.turma+' · '+dia.slice(8,10)+'/'+dia.slice(5,7)+'/'+Y,L,CP?686:614,3);
- x.fillStyle=AC;x.beginPath();x.arc(L+6,CP?728:662,6,0,7);x.fill();
+ x.font='bold 21px Fira';x.fillStyle=CP?AC:'rgba(255,255,255,.6)';txtSp(x,CP?'EQUIPE DE COMPETIÇÃO':'ACOMPANHAMENTO INDIVIDUAL',L+102,292,5);
+ x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=24;x.font='112px Anton';x.fillStyle='#fff';x.fillText('RAIO-X DO',L,425);x.fillStyle=RED;x.fillText('ATLETA',L,530);
+ if(T.apelido){x.font='bold 24px Fira';x.fillStyle=RED;txtSp(x,T.apelido.toUpperCase(),L,572,7)}x.shadowBlur=0;
+ let fs=66;x.font=fs+'px Anton';const nm=T.nome.toUpperCase(),nmax=560;while(x.measureText(nm).width>nmax&&fs>40){fs-=2;x.font=fs+'px Anton'}x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=20;x.fillText(nm,L,640);x.shadowBlur=0;
+ x.font='27px Fira';x.fillStyle='rgba(255,255,255,.6)';txtSp(x,T.turma+' · '+dia.slice(8,10)+'/'+dia.slice(5,7)+'/'+Y,L,686,3);
+ x.fillStyle=AC;x.beginPath();x.arc(L+6,728,6,0,7);x.fill();
  const status=(n>meta?'TREINO EXTRA':full?'MÊS 100% CONCLUÍDO':'TREINO CONCLUÍDO')+' · FASE '+fase+' '+FASES[fase-1];
- x.font='bold 23px Fira';x.fillStyle=full?AC:'rgba(255,255,255,.8)';let sp=6;while(sp>1){let w=0;for(const ch of status)w+=x.measureText(ch).width+sp;if(w<880)break;sp--}txtSp(x,status,L+26,CP?736:670,sp);
+ x.font='bold 23px Fira';x.fillStyle=full?AC:'rgba(255,255,255,.8)';let sp=6;while(sp>1){let w=0;for(const ch of status)w+=x.measureText(ch).width+sp;if(w<880)break;sp--}txtSp(x,status,L+26,736,sp);
  x.fillStyle='rgba(255,255,255,.12)';x.fillRect(L,760,R-L,1);x.fillRect(L,1130,R-L,1);
  // frequência
  x.font='bold 23px Fira';x.fillStyle='rgba(255,255,255,.5)';txtSp(x,'FREQUÊNCIA DE '+MESES_N[M-1],L,830,8);

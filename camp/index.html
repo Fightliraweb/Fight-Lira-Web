@@ -628,7 +628,7 @@ function fonteTreino(){const jj=D.tipo==='jj';const F=jj?D.ficha:D;if(!F)return 
  st.forEach((s,i)=>{if((s==='p'||s==='r')&&ds[i])lista.push(ds[i])});
  const pl=String(F.plano||D.plano||'').toLowerCase();
  const turma=jj?'JIU-JITSU · FAIXA '+String(D.faixa||'').toUpperCase():(pl.includes('personal')?'PERSONAL FIGHT · MUAY THAI':'MUAY THAI');
- return {lista,meta:Math.max(1,+F.aulasMes||1),nome:F.nomeCompleto||D.nomeCompleto||'',turma,mod:jj?'jj':'mt'}}
+ return {lista,meta:Math.max(1,+F.aulasMes||1),nome:F.nomeCompleto||D.nomeCompleto||'',turma,mod:jj?'jj':'mt',foto:(D.ficha&&(D.ficha.fotoCard||D.ficha.foto))||D.fotoCard||D.foto||''}}
 function treinosCard(){const T=fonteTreino();if(!T||!T.lista.length)return '';
  const fmt=d=>d.slice(8,10)+'/'+d.slice(5,7),n=T.lista.length;
  return `<div class="card"><div class="lab">Compartilhar treino</div>

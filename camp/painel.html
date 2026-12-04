@@ -148,9 +148,10 @@ function fimMes(d){const y=+d.slice(0,4),m=+d.slice(5,7);return d.slice(0,8)+Str
 async function dadosArte(a,lista){const s=SALAS.find(x=>x.id===a.sala_id)||{},jj=s.tipo==='jj',pl=String(a.plano||'').toLowerCase();
  const D={lista,meta:Math.max(1,+a.aulas_mes||1),nome:a.nome_completo||a.nome||'',mod:jj?'jj':'mt',
   turma:jj?'JIU-JITSU · FAIXA '+String((s.conteudo||{}).faixa||'').toUpperCase():(pl.includes('personal')?'PERSONAL FIGHT · MUAY THAI':'MUAY THAI')};
- if(a.sala_id==='competidor'){// competidor: foto de braço cruzado + banner do cinturão
+ D.foto=a.foto_card||a.foto||'';
+ if(a.sala_id==='competidor'){// competidor: banner do cinturão
   const {data:c}=await sb.from('camp_comp').select('apelido,banner,categoria').eq('aluno_id',a.id).maybeSingle();
-  if(c&&c.banner&&(a.foto_card||a.foto)){D.foto=a.foto_card||a.foto;D.banner=c.banner;D.apelido=c.apelido||''}
+  if(c&&c.banner){D.banner=c.banner;D.apelido=c.apelido||''}
   D.turma='MUAY THAI'+(c&&c.categoria?' · '+String(c.categoria).toUpperCase():'')+' · SEMI-PRO'}
  return D}
 async function presencasMes(dia,ids){let q=sb.from('camp_presencas').select('aluno_id,dia,status').gte('dia',dia.slice(0,8)+'01').lte('dia',fimMes(dia)).in('status',['p','r']).order('dia');
@@ -328,8 +329,8 @@ async function salvarCamp(id){await ok(sb.from('camp_alunos').update({camp_titul
 
 // ===== CADASTRO =====
 function blocoCadastro(a,personal){return `<div class="card"><div class="lab">Cadastro</div>
- ${personal?`<div class="mini">Foto do aluno</div><input type="file" id="ff" accept="image/*" class="field" onchange="trocarFoto('${a.id}')">
- <input id="dn" class="field" placeholder="Nome completo" value="${esc(a.nome_completo||'')}">
+ <div class="mini">Foto do aluno (sai no Raio-X do Atleta)</div><input type="file" id="ff" accept="image/*" class="field" onchange="trocarFoto('${a.id}')">
+ ${personal?` <input id="dn" class="field" placeholder="Nome completo" value="${esc(a.nome_completo||'')}">
  <input id="dd" class="field" placeholder="Dias e horário (ex.: Ter e Qui · 10h)" value="${esc(a.dias||'')}">`:''}
  <div class="mini">Treinos por semana (a barra do mês fica com isso × 4)</div><select id="dtw" class="field">${[1,2,3,4,5].map(n=>`<option value="${n}" ${Math.round(a.aulas_mes/4)===n?'selected':''}>${n}x por semana · ${n*4} quadradinhos</option>`).join('')}</select>
  <button class="btn" onclick="salvarCadastro('${a.id}',${personal})">SALVAR CADASTRO</button></div>
