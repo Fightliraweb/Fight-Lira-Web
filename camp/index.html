@@ -115,6 +115,45 @@ textarea.field{min-height:90px;resize:none;font-size:16px;margin-top:10px}
 .rx .g{font-size:15px;line-height:1.2}.rx .g small{display:block;font-size:11.5px;color:#888;margin-top:2px}.rx .g i{font-style:normal;color:var(--r);font-size:12px;margin-left:6px}
 .resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.resumo div{text-align:center;border-radius:16px;padding:12px 4px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
 .resumo b{display:block;font-family:Anton;font-size:30px;font-weight:400;margin-top:6px}.resumo span{font-size:12px;color:#aaa}
+/* ===== Sala do Aluno v2: botões de apertar ===== */
+.words{overflow:hidden;margin:14px -20px 0;padding:8px 0;background:linear-gradient(90deg,#b8000b,var(--r) 30%,#ff4652 50%,var(--r) 70%,#b8000b);transform:rotate(-1.5deg);box-shadow:0 0 30px rgba(224,20,31,.5);border-block:2px solid rgba(255,255,255,.18)}
+.wt{display:flex;width:max-content;font-family:Anton;font-size:26px;letter-spacing:.5px;white-space:nowrap;animation:wmq 16s linear infinite}
+.wt span:after{content:'◆';margin:0 22px;color:#0a0a0a;font-size:.5em;vertical-align:middle}
+@keyframes wmq{to{transform:translateX(-50%)}}
+.next{margin-top:18px;border-radius:18px;padding:15px 16px;background:linear-gradient(120deg,rgba(224,20,31,.28),rgba(224,20,31,.06));border:1.5px solid rgba(224,20,31,.8);box-shadow:0 0 30px rgba(224,20,31,.25);display:flex;gap:12px;align-items:center;cursor:pointer}
+.next .n{font-family:Anton;font-size:23px;line-height:1.1;margin-top:3px}
+.lab.r{color:#ff6b74}
+.arr{margin-left:auto;width:36px;height:36px;flex:none;border-radius:50%;background:var(--r);display:grid;place-items:center;font-weight:900;box-shadow:0 0 14px rgba(224,20,31,.6)}
+.foco{margin-top:10px;border-radius:18px;padding:13px 16px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.foco b{font-size:16px}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.bt{position:relative;aspect-ratio:1/1;border-radius:20px;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;background:linear-gradient(160deg,#1b1b1f,#0c0c0e);border:1.5px solid rgba(255,31,45,.7);box-shadow:0 6px 0 #4a060b,0 14px 26px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 30px rgba(255,31,45,.1);padding:14px;transition:transform .12s,background .12s,box-shadow .12s}
+.bt:after{content:'';position:absolute;top:0;bottom:0;width:45%;left:-60%;transform:skewX(-20deg);pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);animation:btSw 7.2s ease-in-out infinite}
+.bt:nth-child(2):after{animation-delay:1.2s}.bt:nth-child(3):after{animation-delay:2.4s}.bt:nth-child(4):after{animation-delay:3.6s}.bt:nth-child(5):after{animation-delay:4.8s}.bt:nth-child(6):after{animation-delay:6s}
+@keyframes btSw{0%{left:-60%}14%,100%{left:130%}}
+.bt .ico{width:52px;height:52px;stroke:#ff3a44;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px rgba(255,40,50,.7))}
+.bt .val{position:absolute;top:14px;right:14px;text-align:right;font-family:Anton;font-size:30px;line-height:1}.bt .val em{display:block;font-family:Fira;font-style:normal;font-weight:700;font-size:10px;color:#999;letter-spacing:1px;margin-top:3px}
+.bt .tx{position:absolute;left:14px;right:14px;bottom:13px}
+.bt strong{display:block;font-family:Anton;font-weight:400;font-size:24px;line-height:.95;text-transform:uppercase}
+.bt small{display:block;margin-top:5px;font-weight:700;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#ff6b74;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt:active,.bt.on{background:linear-gradient(160deg,#ff2a35,#a80812);border-color:#ff8a90;transform:translateY(5px);box-shadow:0 1px 0 #4a060b,0 0 34px rgba(224,20,31,.7),inset 0 2px 8px rgba(0,0,0,.25)}
+.bt:active .ico,.bt.on .ico{stroke:#fff;filter:drop-shadow(0 0 8px rgba(255,255,255,.6))}.bt.on small,.bt.on .val em,.bt:active small{color:#ffe1e3}
+.bt .bd{position:absolute;top:14px;right:14px;background:var(--g);color:#1a1205;font-weight:700;font-size:10px;letter-spacing:1px;padding:5px 8px;border-radius:99px}
+.bt .bd.rd{left:14px;right:auto;background:#0a0a0c;color:#ff6b74;border:1px solid #ff3a44}
+.bt.wide{grid-column:1/-1;aspect-ratio:2.3/1}
+.bt .ringg{position:absolute;top:14px;right:14px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center}
+.bt .ringg b{width:46px;height:46px;border-radius:50%;background:#111;display:grid;place-items:center;font-family:Anton;font-weight:400;font-size:16px}
+.bt .mini{display:flex;gap:3px;margin-top:7px}.bt .mini i{flex:1;height:7px;border-radius:3px;background:#2a2a2e}.bt .mini .p{background:#f2f2f2}.bt .mini .r{background:var(--g)}.bt .mini .f{background:var(--r)}
+.bt .bols{display:flex;gap:9px;margin-top:6px;font-size:13px;font-weight:700;align-items:center}.bt .bols .bol{width:14px;height:14px;vertical-align:-2px;border-width:1.5px}
+.back{font-size:13px;font-weight:700;letter-spacing:1.5px;color:var(--g);margin-top:14px;cursor:pointer}
+.ghead{position:relative;margin:10px -20px 0;padding:26px 20px 16px;overflow:hidden;border-bottom:2px solid var(--r);background:radial-gradient(80% 90% at 88% 40%,rgba(224,20,31,.42),transparent 70%),#0d0d10}
+.ghead .gi{position:absolute;right:18px;top:16px;width:96px;height:96px;stroke:#ff3a44;fill:none;stroke-width:1.4;opacity:.85;filter:drop-shadow(0 0 10px rgba(255,40,50,.7))}
+.ghead .k{font-size:11px;font-weight:700;letter-spacing:4px;color:var(--r)}
+.ghead .nm{font-size:42px;margin-top:28px;max-width:80%}
+.tec{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #222;cursor:pointer}.tec:last-child{border-bottom:0}
+.tec .t1{font-size:16px}.tec .t1 i{font-style:normal;color:var(--r);font-size:12px;margin-left:6px}.tec .t2{font-size:12px;margin-top:3px;color:#888}.tec .t2.ok{color:#7ef0a6}.tec .t2.no{color:#ff6b74}
+.tec .bb{margin-left:auto;display:flex;align-items:center;flex:none}.tec .bb>*{width:34px;display:flex;justify-content:center}
+.hd{display:flex;justify-content:flex-end;font-size:9px;font-weight:700;color:#888;letter-spacing:.3px;padding-bottom:6px;border-bottom:1px solid #222}.hd span{width:34px;text-align:center}
 </style></head>
 <body>
 
@@ -309,7 +348,7 @@ const cD=s=>new Date(s+'T12:00:00-03:00');
 const cIso=d=>new Date(d.getTime()-3*36e5).toISOString().slice(0,10);
 const cBr=s=>s.slice(8,10)+'/'+s.slice(5,7);
 const mmss=v=>v==null?'—':Math.floor(v/60)+':'+String(Math.round(v%60)).padStart(2,'0');
-function navL(L){document.querySelectorAll('.nav button').forEach(b=>{const t=[...b.childNodes].find(n=>n.nodeType===3);if(t)t.textContent=L[b.dataset.t]})}
+function navL(L){setNav([['hoje',L.hoje,'home'],['missao',L.missao,'alvo'],['evolucao',L.evolucao,'bars'],['recados',L.recados,'msg']])}
 function cHoje(C){return C.hoje||cIso(new Date())}
 function cDiasTreino(C){const L=[];for(let d=cD(C.inicio);d<cD(C.luta);d=new Date(d.getTime()+864e5)){const w=d.getDay(),s=cIso(d);if(w>=1&&w<=4&&!(C.casa||[]).includes(s))L.push(s)}return L}
 function cSemana(C,s){let x=null;(C.semanas||[]).forEach(w=>{if(w.ini<=s)x=w});return x||(C.semanas||[])[0]}
@@ -460,6 +499,108 @@ function renderComp(v){const C=D.comp;navL({hoje:'Hoje',missao:'Plano',evolucao:
  if(tab==='recados')v.innerHTML=topo()+sec('RECADO DO','PROFESSOR',esc(D.recado.data||''))+recado()+obsCard();
 }
 
+// ===== Sala do Aluno v2: início com botões de apertar, técnicas por grupo =====
+const ICO={home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',bars:'<path d="M3 20h18M6 16v-4M11 16V8M16 16v-6M21 16V5"/>',
+ alvo:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',
+ msg:'<path d="M4 5h16v11H8l-4 4z"/>',cal:'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8.5 15l2.5 2.5 4.5-5"/>',
+ flag:'<path d="M5 21V3M5 4h12l-2.5 4L17 12H5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0012 0M12 17v4M9 21h6"/>',
+ graf:'<path d="M3 20h18M5 16l5-5 4 3 6-7M15 7h5v5"/>',share:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 15V7M9 10l3-3 3 3M10 18.5h4"/>',
+ faixa:'<path d="M2 9h20v6H2zM9 15l-2 7M15 15l2 7M10 9v6M14 9v6"/>'};
+const ico=(k,c)=>`<svg class="${c||'ico'}" viewBox="0 0 24 24">${ICO[k]}</svg>`;
+const TABPAI={grupo:'tec',presenca:'hoje',missao:'hoje',evol:'hoje'};
+let NAVK='';
+function setNav(L){const n=document.querySelector('.nav'),k=JSON.stringify(L);
+ if(NAVK!==k){NAVK=k;n.innerHTML=L.map(([t,l,i])=>`<button data-t="${t}">${ico(i,'')}${l}</button>`).join('');n.querySelectorAll('button').forEach(b=>b.onclick=()=>ir(b.dataset.t))}
+ const base=String(tab).split(':')[0],pai=L.some(x=>x[0]===base)?base:(TABPAI[base]||'hoje');n.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===pai))}
+function ir(t){tab=t;render();scrollTo(0,0)}
+function aperta(el,t){el.classList.add('on');setTimeout(()=>ir(t),170)}
+const NAV_ALUNO=[['hoje','Início','home'],['tec','Técnicas','bars'],['avisos','Avisos','msg'],['postar','Postar','share']];
+function faixaPal(){const w=['PRESENÇA','TÉCNICA','EVOLUÇÃO','DISCIPLINA'],s=w.concat(w).map(x=>`<span>${x}</span>`).join('');return `<div class="words" aria-hidden="true"><div class="wt">${s}${s}</div></div>`}
+function bt(o){return `<div class="bt${o.wide?' wide':''}" onclick="aperta(this,'${o.t}')">${o.ring!=null?ringG(o.ring):ico(o.i)}${o.badge?`<span class="bd${o.rd?' rd':''}">${o.badge}</span>`:''}${o.v!=null?`<div class="val"${o.vc?` style="color:${o.vc}"`:''}>${o.v}<em>${o.ve||''}</em></div>`:''}<div class="tx"><strong${String(o.n).length>26?' style="font-size:16px"':String(o.n).length>15?' style="font-size:19px"':''}>${o.n}</strong>${o.extra||''}${o.s?`<small>${o.s}</small>`:''}</div></div>`}
+function ringG(p){if(p==null)return `<div class="ringg" style="background:#2a2a2e"><b style="color:#777">—</b></div>`;const c=p>=70?'#22c55e':p>=40?'#e8b04a':'#ff3a44';return `<div class="ringg" style="background:conic-gradient(${c} 0 ${p}%,#2a2a2e ${p}%)"><b>${p}%</b></div>`}
+function miniBar(F){let h='';for(let i=0;i<(F.aulasMes||0);i++){const v=(F.presencas||[])[i];h+=`<i class="${v||''}"></i>`}return `<div class="mini">${h}</div>`}
+function bolsN(c){return `<div class="bols"><span>${bol(3)} ${c[3]}</span><span>${bol(2)} ${c[2]}</span><span>${bol(1)} ${c[1]}</span></div>`}
+function contaBol(ns){const c=[0,0,0,0];ns.forEach(n=>n&&c[n]++);return c}
+function recadoNovo(){const R=D.recado;if(!R||!(R.texto||R.audio))return false;return store.get('camp-rec-'+ID+AID())!==String(R.data||'')+String(R.texto||'').length}
+function recadoVisto(){const R=D.recado;if(R)store.set('camp-rec-'+ID+AID(),String(R.data||'')+String(R.texto||'').length)}
+function nextCard(o){if(!o)return '';return `<div class="next" onclick="ir('${o.go}')"><div><div class="lab r">${o.lab}</div><div class="n">${esc(o.txt)}</div></div><div class="arr">→</div></div>`}
+function conqList(L,fn){return L.length?L.map((c,i)=>`<div class="card conq" onclick="${fn}[${i}])"><div class="medal"><svg width="24" height="24" viewBox="0 0 24 24" fill="#3a2706"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg></div><div><b>${esc(c.titulo)}</b><span>${esc(c.sub)}${c.data?' · '+esc(c.data):''}</span></div><div class="go">POSTAR ›</div></div>`).join(''):'<div class="card"><div class="empty">Sua primeira conquista aparece aqui quando você cumprir a missão ou bater um recorde.</div></div>'}
+function postarTab(L,fn){return sec('POSTAR','TREINO','stories')+(treinosCard()||'<div class="card"><div class="empty">Assim que o professor marcar sua presença, o treino vira um Raio-X do Atleta para você postar.</div></div>')+sec('MINHAS','CONQUISTAS','')+conqList(L,fn)}
+function avisosTab(){recadoVisto();return sec('RECADO DO','PROFESSOR',esc((D.recado&&D.recado.data)||''))+recado()+obsCard()}
+const ctxTxt=t=>/saco/i.test(t)?'no saco de pancada':'na '+String(t).toLowerCase();
+
+// ---- Muay Thai
+function mtNotas(){const P=D.programa,N=D.notas||{};return k=>N[k]?N[k].nota:0}
+function mtProx(){const P=D.programa;if(!P)return null;const nt=mtNotas();
+ for(const nv of [1,2])for(let ci=0;ci<P.categorias.length;ci++)for(const g of P.categorias[ci].golpes)for(const [x,t] of P.contextos)if(nt(`mt:${g.id}:${x}`)===nv)return {lab:'Próximo passo · deixar verde',txt:`${g.nome} ${ctxTxt(t)}`,go:'grupo:'+ci};
+ return {lab:'Seu próximo passo',txt:`Cumprir o combinado: ${presentes()} de ${D.aulasMes} treinos`,go:'presenca'}}
+function mtGrupoNotas(c){const P=D.programa,nt=mtNotas();return c.golpes.flatMap(g=>P.contextos.map(([x])=>nt(`mt:${g.id}:${x}`)))}
+function mtHome(){const P=D.programa,nt=mtNotas(),todas=P?P.categorias.flatMap(c=>mtGrupoNotas(c)):[],C=contaBol(todas),sub=P?subiram():0,M=D.missao,T=fonteTreino(),seq=sequencia();
+ const foco=`<div class="foco"><div>${D.foco?`<div class="lab gold">Foco da semana</div><b>${esc(D.foco)}</b>`:`<div class="lab">Mês de ${esc(D.mes||'')}</div><b>${presentes()} de ${D.aulasMes} treinos</b>`}</div><div style="text-align:right"><div class="lab">Sequência</div><b style="font-family:Anton;font-weight:400;font-size:22px;color:var(--g)">${seq} treino${seq===1?'':'s'}</b></div></div>`;
+ return topo()+perfil()+faixaPal()+nextCard(mtProx())+foco+contagem()+`<div class="bgrid">`+
+ bt({t:'presenca',i:'cal',v:presentes(),ve:'DE '+D.aulasMes,n:'Presença',extra:miniBar(D)})+
+ bt({t:'tec',i:'alvo',v:C[3],ve:'VERDES',n:'Técnicas',s:(C[1]+C[2])?(C[1]+C[2])+' para melhorar':(todas.some(Boolean)?'Tudo verde':'Em avaliação')})+
+ bt({t:'missao',i:'flag',v:M&&M.titulo?Math.round((M.cumprida?1:M.progresso||0)*100)+'%':null,ve:'FEITO',n:'Missão do mês',s:M&&M.titulo?esc(M.titulo):'Foco no Raio-X'})+
+ bt({t:'avisos',i:'mic',badge:recadoNovo()?'NOVO':'',n:'Recado do professor',s:D.recado&&D.recado.audio?'Áudio da semana':'Do professor'})+
+ bt({t:'evol',i:'graf',v:sub?'+'+sub:null,vc:'#7ef0a6',ve:sub?'MELHORARAM':'',n:'Minha evolução',s:sub?'Nos últimos 30 dias':'Teste do mês'})+
+ bt({t:'postar',i:'share',v:T?T.lista.length:0,ve:'TREINOS',n:'Postar treino',s:'Raio-X do Atleta'})+`</div>`}
+function mtTec(){const P=D.programa;if(!P)return topo()+sec('RAIO-X DO','ATLETA','')+'<div class="card"><div class="empty">Seu raio-x aparece aqui quando o professor liberar a matéria.</div></div>';
+ const todas=P.categorias.flatMap(c=>mtGrupoNotas(c)),sub=subiram();
+ return topo()+sec('RAIO-X DO','ATLETA','Muay Thai')+`<div class="card"><div class="lab">Como o professor vê seus golpes</div>${todas.some(Boolean)?resumoBol(todas)+(sub?`<div class="t" style="margin-top:10px;color:#7ef0a6;font-weight:700">↑ ${sub} golpe${sub>1?'s':''} melhorou${sub>1?'ram':''} nos últimos 30 dias</div>`:''):'<div class="empty">Seu raio-x aparece aqui conforme o professor avaliar seus golpes.</div>'}</div>`+
+ `<div class="bgrid">`+P.categorias.map((c,ci)=>{const ns=mtGrupoNotas(c),k=contaBol(ns),tot=ns.length,pct=tot?Math.round(k[3]/tot*100):0;
+  return bt({t:'grupo:'+ci,ring:ns.some(Boolean)?pct:null,badge:k[1]?k[1]+(k[1]>1?' VERMELHOS':' VERMELHO'):'',rd:1,n:esc(c.nome),extra:bolsN(k)})}).join('')+
+ ((P.desempenho||[]).length?bt({t:'grupo:d',i:'graf',wide:1,v:P.desempenho.reduce((a,d)=>a+d.itens.length,0),ve:'ITENS',n:'Desempenho de luta',s:'Manopla e saco de pancada'}):'')+`</div>`}
+function mtGrupo(g){const P=D.programa,nt=mtNotas();
+ if(g==='d')return topo()+`<div class="back" onclick="ir('tec')">← TODAS AS TÉCNICAS</div><div class="ghead">${ico('graf','gi')}<div class="k">${esc(String(D.nomeCompleto||'').split(' ')[0].toUpperCase())}</div><div class="nm">DESEMPENHO DE LUTA</div></div><div class="card">${P.desempenho.map(d=>`<div class="lab" style="margin-top:6px">${esc(d.grupo)}</div>${d.itens.map(i=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #222"><span style="font-size:15px">${esc(i.nome)}</span>${bol(nt(`mt:${i.id}:d`))}</div>`).join('')}`).join('')}</div>`;
+ const c=P.categorias[+g];if(!c)return mtTec();const ns=mtGrupoNotas(c),pct=ns.length?Math.round(ns.filter(n=>n===3).length/ns.length*100):0;
+ return topo()+`<div class="back" onclick="ir('tec')">← TODAS AS TÉCNICAS</div><div class="ghead">${ico('alvo','gi')}<div class="k">${esc(String(D.nomeCompleto||'').split(' ')[0].toUpperCase())} · ${pct}% VERDE</div><div class="nm">${esc(c.nome.toUpperCase())}</div>${c.thai?`<div class="t" style="margin-top:4px">${esc(c.thai)}</div>`:''}</div>
+ <div class="card"><div class="hd">${P.contextos.map(([,t])=>`<span>${esc(String(t).slice(0,5).toUpperCase())}</span>`).join('')}</div>
+ ${c.golpes.map(g=>{const v=P.contextos.map(([x,t])=>[nt(`mt:${g.id}:${x}`),t]),av=v.some(x=>x[0]),ok=v.every(x=>x[0]===3),falta=v.filter(x=>x[0]!==3).map(x=>/saco/i.test(x[1])?'saco de pancada':String(x[1]).toLowerCase());
+  return `<div class="tec" onclick="golpe('${g.id}')"><div><div class="t1">${esc(g.nome)}${VID('mt:'+g.id)?'<i>▶</i>':''}</div><div class="t2 ${ok?'ok':v.some(x=>x[0]===1)?'no':''}">${!av?'Ainda não avaliado':ok?'Pronto nas '+v.length+' etapas':'Falta: '+falta.join(', ')}</div></div><div class="bb">${v.map(x=>`<span>${bol(x[0])}</span>`).join('')}</div></div>`}).join('')}</div>
+ <div class="card" style="border-color:rgba(224,20,31,.6)"><div class="lab r">O que fazer</div><div style="font-size:15px;margin-top:6px;line-height:1.4">Toque no golpe para ver o vídeo e a linha do tempo. Bolinha vermelha: pergunte ao professor o que falta no próximo treino.</div></div>`}
+function renderMT(v){setNav(NAV_ALUNO);const g=String(tab).split(':');
+ if(tab==='hoje')v.innerHTML=mtHome();
+ else if(tab==='tec')v.innerHTML=mtTec();
+ else if(g[0]==='grupo')v.innerHTML=mtGrupo(g[1]);
+ else if(tab==='presenca')v.innerHTML=topo()+sec('MINHA','PRESENÇA',esc(D.mes))+cards2()+barra()+peso(true);
+ else if(tab==='missao')v.innerHTML=topo()+sec('MINHA','MISSÃO',esc(D.mes))+missao(true)+teste();
+ else if(tab==='evol')v.innerHTML=topo()+sec('MINHA','EVOLUÇÃO',esc(D.mes))+teste()+cards2()+peso(true)+`<button class="btn ghost" onclick="ir('tec')">VER MEU RAIO-X COMPLETO</button>`;
+ else if(tab==='avisos')v.innerHTML=topo()+avisosTab();
+ else if(tab==='postar')v.innerHTML=topo()+postarTab(D.conquistas||[],'conquista(D.conquistas');
+ else{tab='hoje';renderMT(v)}}
+
+// ---- Jiu-Jitsu
+function regrasJJ(){const R=D.regra||{};return sec('REGRAS DA','FAIXA','')+`<div class="card"><div class="lab">Para trocar de faixa, as três juntas</div>
+    <div class="row" style="margin-top:8px"><div style="flex:1"><div class="big">${esc(R.tempo)}</div><div class="t">tempo mínimo</div></div><div style="flex:1"><div class="big">${esc(String(R.aulas))}</div><div class="t">aulas mínimas</div></div></div>
+    <div class="t" style="margin-top:10px;font-size:15px;color:#ddd">+ prova aprovada: todas as técnicas com nota mínima 2 e pelo menos 80% dos pontos.</div></div>
+    ${R.grauCada?`<div class="card"><div class="lab">Graus</div><div class="big">1 grau<small>a cada ${R.grauCada} aulas + matéria do grau</small></div></div>`:''}
+    <div class="card"><div class="lab">Como a nota funciona</div>${D.kids&&D.faixa==='cinza'?`<div class="t" style="font-size:15px;color:#ddd;line-height:1.7"><span class="gold">★</span> · já tentou<br><span class="gold">★★</span> · faz sozinho<br><b class="gold">★★★ · faz no treino com o colega</b></div>`:`<div class="t" style="font-size:15px;color:#ddd;line-height:1.7">0 · não sabe<br>1 · faz com ajuda<br>2 · faz sozinho<br><b class="gold">3 · aplica no rola</b></div>`}<div class="t" style="margin-top:8px">Você pode ser avaliado a qualquer momento pelo professor.</div></div>`}
+function jjTotal(){return D.materia.reduce((a,m)=>a+m.qtd,0)}
+function jjProx(){const C=jjCats();let foco=null,fc=-1;C.forEach((c,ci)=>c.its.forEach((t,i)=>{const sc=(t.luta===1?0:t.luta===2?2:9)+(t.prova!=null&&t.prova<2?1:5);if(sc<9&&(!foco||sc<fc)){foco=[ci,c,t];fc=sc}}));
+ if(foco)return {lab:'Próximo passo · deixar verde',txt:`${foco[2].nome} · ${foco[1].cat}`,go:'grupo:'+foco[0]};
+ return {lab:'Seu próximo passo',txt:esc(D.rumo||'Rumo à próxima faixa'),go:'evol'}}
+function jjHome(){const F=D.ficha,C=jjCats(),its=C.flatMap(c=>c.its),total=jjTotal(),pts=its.reduce((a,t)=>a+(t.prova||0),0),pct=total?Math.round(pts/(total*3)*100):0,R=D.regra||{},aul=+R.aulas||0,at=F.aulasTotal||0,w=semanaCiclo(),cic=(D.ciclo||[])[w],T=fonteTreino(),pres=(F.presencas||[]).filter(x=>x==='p'||x==='r').length,lb=its.map(t=>t.luta),k=contaBol(lb);
+ const ini=(F.nomeCompleto||D.nomeCompleto||'?').trim()[0].toUpperCase();
+ const hero=`<div class="prof"><div class="av" style="background:linear-gradient(160deg,${COR[D.faixa]},#8a0710)">${F.foto?`<img src="${esc(F.foto)}" alt="">`:`<div style="width:100%;height:100%;border-radius:50%;background:#141416;display:flex;align-items:center;justify-content:center;font-family:Anton;font-size:56px;border:3px solid var(--bg)">${esc(ini)}</div>`}</div><div class="nm">${esc(F.nomeCompleto||D.nomeCompleto)}</div><div class="inf">Jiu-Jitsu · Faixa ${esc(D.faixa)}</div><div style="max-width:260px;margin:12px auto 0">${faixaSVG(D.faixa)}</div></div>`;
+ const foco=`<div class="foco"><div>${cic?`<div class="lab gold">Foco da semana</div><b>${esc(cic.pos)}</b>`:`<div class="lab">${esc(D.sala)}</div><b>${esc(D.rumo||'')}</b>`}</div><div style="text-align:right"><div class="lab">Aulas na faixa</div><b style="font-family:Anton;font-weight:400;font-size:22px;color:var(--g)">${at}${aul?' de '+aul:''}</b></div></div>`;
+ return topo()+hero+faixaPal()+nextCard(jjProx())+foco+`<div class="bgrid">`+
+ bt({t:'presenca',i:'cal',v:pres,ve:F.aulasMes?'DE '+F.aulasMes:'NO MÊS',n:'Presença',extra:F.aulasMes?miniBar(F):''})+
+ bt({t:'tec',i:'alvo',v:pct+'%',ve:'DA PROVA',n:'Técnicas',s:k[1]?k[1]+' vermelha'+(k[1]>1?'s':'')+' na luta':'Prova e luta'})+
+ bt({t:'missao',i:'flag',v:cic?(w+1)+'/8':null,ve:'SEMANA',n:'Ciclo da semana',s:cic?esc(cic.pos):''})+
+ bt({t:'avisos',i:'mic',badge:recadoNovo()?'NOVO':'',n:'Recado do professor',s:D.recado&&D.recado.audio?'Áudio da semana':'Do professor'})+
+ bt({t:'evol',i:'faixa',v:aul?Math.min(100,Math.round(at/aul*100))+'%':null,ve:'DAS AULAS',n:'Rumo à faixa',s:esc(D.rumo||'Regras da faixa')})+
+ bt({t:'postar',i:'share',v:T?T.lista.length:0,ve:'TREINOS',n:'Postar treino',s:'Raio-X do Atleta'})+`</div>`}
+function jjTec(){const C=jjCats();
+ return topo()+sec('RAIO-X DO','ATLETA','Jiu-Jitsu')+`<div class="card"><div class="lab">Como ler</div><div class="t" style="font-size:14px;color:#ddd;margin-top:6px">O círculo é quanto da prova você já domina. As bolinhas mostram como você aplica no rola.</div><div class="leg" style="margin-top:10px">${bol(1)} Ruim &nbsp; ${bol(2)} Regular &nbsp; ${bol(3)} Bom</div></div>`+
+ `<div class="bgrid">`+C.map((c,ci)=>{const pts=c.its.reduce((a,t)=>a+(t.prova||0),0),pct=c.its.length?Math.round(pts/(c.its.length*3)*100):0,k=contaBol(c.its.map(t=>t.luta)),bx=c.its.filter(t=>t.prova!=null&&t.prova<2).length;
+  return bt({t:'grupo:'+ci,ring:c.its.some(t=>t.prova!=null||t.luta)?pct:null,badge:k[1]?k[1]+(k[1]>1?' VERMELHOS':' VERMELHO'):bx?bx+' ABAIXO DE 2':'',rd:1,n:esc(c.cat),extra:bolsN(k)})}).join('')+`</div>`}
+function jjGrupo(ci){const C=jjCats(),c=C[+ci];if(!c)return jjTec();const pts=c.its.reduce((a,t)=>a+(t.prova||0),0),pct=c.its.length?Math.round(pts/(c.its.length*3)*100):0;
+ return topo()+`<div class="back" onclick="ir('tec')">← TODAS AS TÉCNICAS</div><div class="ghead">${ico('alvo','gi')}<div class="k">${esc(String(D.ficha.nomeCompleto||'').split(' ')[0].toUpperCase())} · ${pct}% DA PROVA</div><div class="nm">${esc(c.cat.toUpperCase())}</div></div>
+ <div class="card"><div class="hd"><span>PROVA</span><span>LUTA</span></div>
+ ${c.its.map((t,i)=>{const f=[];if(t.prova==null)f.push('prova em avaliação');else if(t.prova<2)f.push('subir a nota da prova');if(t.luta&&t.luta<3)f.push('aplicar no rola');const ok=t.prova!=null&&t.prova>=2&&t.luta===3;
+  return `<div class="tec" onclick="tecJJ(${ci},${i})"><div><div class="t1">${esc(t.nome)}${VID(t.k)?'<i>▶</i>':''}</div><div class="t2 ${ok?'ok':(t.luta===1||(t.prova!=null&&t.prova<2))?'no':''}">${ok?'Pronta na prova e na luta':f.length?'Falta: '+f.join(', '):'Na luta: em avaliação'}</div></div><div class="bb"><span>${provaTag(t.prova)}</span><span>${bol(t.luta)}</span></div></div>`}).join('')}</div>
+ <div class="card" style="border-color:rgba(224,20,31,.6)"><div class="lab r">O que fazer</div><div style="font-size:15px;margin-top:6px;line-height:1.4">Toque na técnica para ver o vídeo e a linha do tempo. Bolinha vermelha: pergunte ao professor o que falta no próximo treino.</div></div>`}
+
 // ---- telas
 function render(){
   const v=$('#view');
@@ -467,14 +608,7 @@ function render(){
   if(D.tipo==='mt'){v.innerHTML=topo()+`<div class="prof" style="margin-top:40px"><img src="logo.png" style="width:110px;filter:drop-shadow(0 0 30px rgba(224,20,31,.5))"><div class="nm" style="margin-top:14px">${esc(D.sala||'Muay Thai')}</div><div class="inf">Escolha seu nome e entre com a sua senha</div></div>`+quemSou();document.querySelector('.nav').classList.add('hide');return}
   document.querySelector('.nav').classList.remove('hide');
   if(D.comp){renderComp(v);return}
-  const temNovo=(D.conquistas||[]).some(c=>!vistas().includes(c.id));
-  document.querySelector('.nav [data-t="missao"]').innerHTML=document.querySelector('.nav [data-t="missao"]').innerHTML.replace(/<span class="dot"><\/span>/,'')+(temNovo?'<span class="dot"></span>':'');
-  if(tab==='hoje') v.innerHTML=topo()+perfil()+treinosCard()+contagem()+sec('SALA DE','GUERRA',`${esc(D.mes)} · semana ${D.semana}`)+cards2()+barra()+peso()+missao();
-  if(tab==='missao') v.innerHTML=topo()+sec('MINHA','MISSÃO',esc(D.mes))+missao(true)+teste()+sec('CONQUISTAS','',' ')+
-    ((D.conquistas||[]).length?D.conquistas.map((c,i)=>`<div class="card conq" onclick="conquista(D.conquistas[${i}])"><div class="medal"><svg width="24" height="24" viewBox="0 0 24 24" fill="#3a2706"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg></div><div><b>${esc(c.titulo)}</b><span>${esc(c.sub)} · ${esc(c.data)}</span></div><div class="go">POSTAR ›</div></div>`).join('')
-    :'<div class="card"><div class="empty">Sua primeira conquista aparece aqui quando você cumprir a missão ou bater um recorde.</div></div>');
-  if(tab==='evolucao') v.innerHTML=topo()+sec('RAIO-X DO','LUTADOR','')+raioX()+sec('MINHA','EVOLUÇÃO',esc(D.mes))+cards2()+barra()+peso(true)+teste();
-  if(tab==='recados') v.innerHTML=topo()+sec('RECADO DO','PROFESSOR',esc(D.recado.data||''))+recado()+obsCard();
+  renderMT(v);
 }
 function recado(){const R=D.recado;
  const w=Array.from({length:34},(_,i)=>`<i style="height:${20+Math.round(Math.abs(Math.sin(i*1.7)+Math.sin(i*.6))*40)}%"></i>`).join('');
@@ -526,6 +660,16 @@ function verVideo(k){const v=VID(k);if(!v)return;const id=ytId(v.url);if(!id){wi
  <div style="position:relative;width:100%;aspect-ratio:${vert?'9/16':'16/9'};max-height:70vh;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 0 40px rgba(224,20,31,.3)"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
  <button class="btn ghost" onclick="fechar()">FECHAR</button></div>`}
 function renderJJ(v){
+  if(D.ficha){setNav(NAV_ALUNO);const g=String(tab).split(':');
+   if(tab==='hoje'){v.innerHTML=jjHome();return}
+   if(tab==='tec'){v.innerHTML=jjTec();return}
+   if(g[0]==='grupo'){v.innerHTML=jjGrupo(g[1]);return}
+   if(tab==='presenca'){v.innerHTML=topo()+(barraJJ(D.ficha)||'<div class="card"><div class="empty">A presença do mês aparece aqui quando o professor marcar.</div></div>');return}
+   if(tab==='evol'){v.innerHTML=topo()+sec('RUMO À','FAIXA','')+raioXJJ(jjTotal(),true)+regrasJJ();return}
+   if(tab==='avisos'){v.innerHTML=topo()+avisosTab();return}
+   if(tab==='postar'){v.innerHTML=topo()+postarTab(conqs(),'conquista(conqs()');return}
+   if(tab!=='missao'){tab='hoje';v.innerHTML=jjHome();return}
+  }else setNav([['hoje','Sala','home'],['missao','Ciclo','alvo'],['evolucao','Raio-X','bars'],['recados','Recados','msg']]);
   if(D.generico&&!D.ficha&&tab==='hoje'){v.innerHTML=topo()+`<div class="prof" style="margin-top:40px"><div style="max-width:260px;margin:0 auto">${faixaSVG(D.faixa)}</div><div class="nm" style="margin-top:18px">${esc(D.sala)}</div><div class="inf">${esc(D.rumo)}</div></div>
   `+quemSou();return}
   const ini=(D.nomeCompleto||'?').trim()[0].toUpperCase();
@@ -548,12 +692,7 @@ function renderJJ(v){
     <div class="t" style="margin-top:10px">Faltou numa das duas? O par fica incompleto: você aprende o ataque sem a defesa, ou o contrário. Reponha no treino seguinte.</div></div>`+
     D.ciclo.map((c,i)=>`<div class="card" style="${i===w?'border-color:rgba(232,176,74,.5)':''};display:flex;gap:14px;align-items:center"><div style="font-family:Anton;font-size:28px;color:${i===w?'var(--g)':'#555'};width:30px">${i+1}</div><div><b style="font-size:15.5px">${esc(c.pos)}</b><div class="t">${esc(c.a)} → ${esc(c.b)}</div>${i===w?'':vbtn('ciclo:'+i+':a',c.a)+vbtn('ciclo:'+i+':b',c.b)}</div></div>`).join('');
   }
-  if(tab==='evolucao'){const R=D.regra;
-    v.innerHTML=topo()+sec('RAIO-X DO','ATLETA','')+raioXJJ(total)+sec('REGRAS DA','FAIXA','')+`<div class="card"><div class="lab">Para trocar de faixa, as três juntas</div>
-    <div class="row" style="margin-top:8px"><div style="flex:1"><div class="big">${esc(R.tempo)}</div><div class="t">tempo mínimo</div></div><div style="flex:1"><div class="big">${esc(String(R.aulas))}</div><div class="t">aulas mínimas</div></div></div>
-    <div class="t" style="margin-top:10px;font-size:15px;color:#ddd">+ prova aprovada: todas as técnicas com nota mínima 2 e pelo menos 80% dos pontos.</div></div>
-    ${R.grauCada?`<div class="card"><div class="lab">Graus</div><div class="big">1 grau<small>a cada ${R.grauCada} aulas + matéria do grau</small></div></div>`:''}
-    <div class="card"><div class="lab">Como a nota funciona</div>${D.kids&&D.faixa==='cinza'?`<div class="t" style="font-size:15px;color:#ddd;line-height:1.7"><span class="gold">★</span> · já tentou<br><span class="gold">★★</span> · faz sozinho<br><b class="gold">★★★ · faz no treino com o colega</b></div>`:`<div class="t" style="font-size:15px;color:#ddd;line-height:1.7">0 · não sabe<br>1 · faz com ajuda<br>2 · faz sozinho<br><b class="gold">3 · aplica no rola</b></div>`}<div class="t" style="margin-top:8px">Você pode ser avaliado a qualquer momento pelo professor.</div></div>`;
+  if(tab==='evolucao'){v.innerHTML=topo()+sec('RAIO-X DO','ATLETA','')+raioXJJ(total)+regrasJJ();
   }
   if(tab==='recados') v.innerHTML=topo()+sec('RECADO DO','PROFESSOR',esc(D.recado.data||''))+recado()+obsCard();
 }
@@ -601,7 +740,7 @@ function jjCats(){const N=(D.ficha&&D.ficha.notas)||{};return D.materia.map(m=>(
 const KSTAR=()=>D.kids&&D.faixa==='cinza';
 function provaTag(n){if(n==null)return '<span style="font-size:13px;color:#666">—</span>';
  const c=n>=3?'#e8b04a':n===2?'#f2f2f2':'#ff5a62';return `<b style="font-family:Anton;font-weight:400;font-size:${KSTAR()?15:20}px;color:${c}">${KSTAR()?'★'.repeat(Math.max(n,0))||'0':n}</b>`}
-function raioXJJ(total){const F=D.ficha;
+function raioXJJ(total,soTopo){const F=D.ficha;
  if(!F)return `<div class="card"><div class="empty">Entre na sua ficha (aba Sala) para ver o seu Raio-X: quanto falta para a próxima faixa e como você aplica cada técnica no rola.</div></div>`;
  const C=jjCats(),its=C.flatMap(c=>c.its),R=D.regra||{},aul=+R.aulas||0,at=F.aulasTotal||0;
  const av=its.filter(t=>t.prova!=null),pts=av.reduce((a,t)=>a+t.prova,0),max=total*3,pct=max?Math.round(pts/max*100):0;
@@ -617,6 +756,7 @@ function raioXJJ(total){const F=D.ficha;
   ${apto?`<div class="t" style="margin-top:8px;color:var(--g);font-weight:700">Aulas e matéria prontas${semTempo?'':' · falta só conferir o tempo de faixa'}. Fale com o professor.</div>`:`<div class="t" style="margin-top:8px;color:#ddd">Para a prova: ${falta.join(' · ')}.</div>`}</div>`}
  h+=`<div class="card"><div class="lab">Na luta · como o professor vê seu rola</div>${lav?resumoBol(luta)+(sub?`<div class="t" style="margin-top:10px;color:#7ef0a6;font-weight:700">↑ ${sub} técnica${sub>1?'s':''} melhorou${sub>1?'ram':''} nos últimos 30 dias</div>`:''):'<div class="empty">Seu raio-x aparece aqui conforme o professor avaliar se você aplica cada técnica no rola.</div>'}
  <div class="leg" style="margin-top:12px">${bol(1)} Ruim &nbsp; ${bol(2)} Regular &nbsp; ${bol(3)} Bom &nbsp; ${bol(0)} Em avaliação</div></div>`;
+ if(soTopo)return h;
  h+=treinosCard();
  // foco: pior técnica avaliada
  let foco=null,fc=-1;C.forEach((c,ci)=>c.its.forEach((t,i)=>{const sc=(t.luta===1?0:t.luta===2?2:9)+(t.prova!=null&&t.prova<2?1:5);if(sc<9&&(!foco||sc<fc)){foco=[ci,i,c,t];fc=sc}}));
