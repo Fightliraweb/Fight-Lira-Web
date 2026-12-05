@@ -207,15 +207,57 @@ html{overflow-x:clip}
  ]
 }
   </script>
+<style id="home-app">
+.hero-app{min-height:auto!important;padding:118px clamp(18px,4vw,56px) 34px!important}
+.hero-app .hero-inner{width:100%;max-width:1200px}
+.hero-app h1{margin-bottom:4px}
+.hero-words{overflow:hidden;margin:4px calc(-1*clamp(18px,4vw,56px)) 0;padding:10px 0;background:linear-gradient(90deg,#b8000b,var(--red) 30%,#ff4652 50%,var(--red) 70%,#b8000b);box-shadow:0 0 34px rgba(255,31,45,.45);transform:rotate(-1.2deg);border-block:2px solid rgba(255,255,255,.18)}
+.hw-track{display:flex;gap:34px;width:max-content;font-family:Anton,sans-serif;font-size:clamp(30px,3.4vw,48px);text-transform:uppercase;color:#fff;white-space:nowrap;animation:marquee 16s linear infinite;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.hw-track span:after{content:'◆';margin-left:34px;color:#0a0a0a;font-size:.55em;vertical-align:middle}
+.hero-line{margin:20px 0 16px!important;font-weight:800;font-size:clamp(18px,1.8vw,24px);color:#f1ece7}
+.hero-app .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.hero-app .fl-google{margin-top:8px}
+@media(max-width:640px){.hero-app .hero-actions{display:grid}.hero-app .btn.primary{width:100%}}
+.tiles-sec{padding:28px clamp(14px,4vw,56px) 40px;max-width:1312px;margin:0 auto}
+.tiles-sec .kicker{margin:0 4px 14px}
+.tl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:760px){.tl-grid{grid-template-columns:repeat(4,1fr);gap:16px}.tl-dfl{aspect-ratio:5.2/1!important}.tl strong{font-size:32px!important}}
+.tl{position:relative;display:block;aspect-ratio:1/1;border-radius:18px;overflow:hidden;isolation:isolate;-webkit-tap-highlight-color:transparent;
+  border:1.5px solid rgba(255,31,45,.75);background:#0b0b0b;transition:transform .2s,border-color .2s,box-shadow .2s;
+  box-shadow:0 0 0 1px rgba(255,31,45,.15),0 12px 30px rgba(0,0,0,.55),inset 0 0 30px rgba(255,31,45,.12)}
+.tl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:grayscale(.35) brightness(.55) contrast(1.1);transition:transform .6s,filter .3s}
+.tl:before{content:'';position:absolute;inset:0;z-index:-1;transition:background .2s;background:linear-gradient(180deg,rgba(7,7,7,.05) 25%,rgba(7,7,7,.92) 88%),radial-gradient(90% 60% at 0% 100%,rgba(255,31,45,.35),transparent 70%)}
+.tl:after{content:'';position:absolute;top:0;bottom:0;width:45%;left:-60%;transform:skewX(-20deg);pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);z-index:1;animation:tlSweep 7.2s ease-in-out infinite}
+.tl:nth-child(2):after{animation-delay:.8s}.tl:nth-child(3):after{animation-delay:1.6s}.tl:nth-child(4):after{animation-delay:2.4s}
+.tl:nth-child(5):after{animation-delay:3.2s}.tl:nth-child(6):after{animation-delay:4s}.tl:nth-child(7):after{animation-delay:4.8s}
+.tl:nth-child(8):after{animation-delay:5.6s}.tl:nth-child(9):after{animation-delay:6.4s}
+@keyframes tlSweep{0%{left:-60%}14%,100%{left:130%}}
+.tl:hover,.tl:active{transform:translateY(-3px);border-color:#ff4a55;box-shadow:0 0 0 1px rgba(255,31,45,.4),0 16px 40px rgba(255,31,45,.3)}
+.tl:hover img,.tl:active img{transform:scale(1.05);filter:grayscale(0) brightness(.6)}
+.tl:active:before{background:linear-gradient(180deg,rgba(255,31,45,.35),rgba(120,0,8,.9))}
+.tl-txt{position:absolute;left:14px;right:14px;bottom:13px;display:grid;gap:3px}
+.tl strong{font-family:Anton,sans-serif;font-weight:400;font-size:27px;line-height:.95;text-transform:uppercase;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.tl small{font-weight:800;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#ff6b74}
+.tl-arrow{position:absolute;top:11px;right:11px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,31,45,.9);color:#fff;font-weight:900;font-size:14px;box-shadow:0 0 14px rgba(255,31,45,.6)}
+.tl-badge{position:absolute;top:12px;left:12px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;background:#fff;color:#0a0a0a;padding:5px 8px;border-radius:999px}
+.tl-dfl{grid-column:1/-1;aspect-ratio:2.1/1;border:2px solid var(--red);box-shadow:0 0 34px rgba(255,31,45,.45),inset 0 0 40px rgba(255,31,45,.25)}
+.tl-dfl img{left:auto;right:-4%;width:60%;height:250%;top:-18%;object-position:center 4%;filter:brightness(.95) contrast(1.1);-webkit-mask:linear-gradient(90deg,transparent,#000 35%);mask:linear-gradient(90deg,transparent,#000 35%)}
+.tl-dfl:hover img,.tl-dfl:active img{filter:brightness(1.05) contrast(1.1)}
+.tl-dfl:before{background:radial-gradient(70% 120% at 0% 50%,rgba(255,31,45,.28),transparent 70%),linear-gradient(0deg,#0a0a0a 12%,transparent 40%),linear-gradient(90deg,#0a0a0a 40%,transparent)}
+.tl-dfl .tl-txt{top:50%;bottom:auto;transform:translateY(-50%)}
+.dfl-word{font-size:64px;letter-spacing:.04em;background:linear-gradient(100deg,var(--red) 0%,var(--red) 38%,#ffd9db 48%,var(--red-hot) 56%,var(--red) 70%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flShine 5.5s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(255,31,45,.55))}
+.tl-dfl small{color:#fff;font-size:11.5px}
+@media(min-width:760px){.tl-dfl img{width:34%;height:330%;top:-30%}.dfl-word{font-size:96px}.tl-dfl .tl-txt{left:32px}.tl-dfl small{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.tl:after,.hw-track,.dfl-word{animation:none!important}}
+</style>
 </head>
 <body class="home-refresh fl-vivo">
   <header class="nav">
     <a class="brand" href="#top"><img alt="Brasão Fight Lira" src="assets/img/logo-opt.webp"/><span>FIGHT <b>LIRA</b></span></a>
     <nav class="nav-links" aria-label="Navegação principal">
       <a href="#horarios">Horários</a>
-      <a href="#professores">Professores</a>
+      <a href="professores.html">Professores</a>
       <a href="#kids">Kids</a>
-      <a href="#proximos-eventos">Eventos</a>
       <a href="#contato">Contato</a>
       <a href="dfl.html">DFL</a>
       <a href="camp/">Área do Aluno</a>
@@ -227,226 +269,50 @@ html{overflow-x:clip}
   <div class="mobile-panel">
     <button aria-label="Fechar menu" class="mobile-close">×</button>
     <a href="#horarios">Horários</a>
-    <a href="#professores">Professores</a>
+    <a href="professores.html">Professores</a>
     <a href="#kids">Kids</a>
     <a href="#metodo">Método</a>
-    <a href="#proximos-eventos">Eventos</a>
     <a href="#contato">Contato</a>
     <a href="dfl.html">DFL</a>
     <a href="camp/">Área do Aluno</a>
     <a class="mobile-wa" href="https://wa.me/553599101762" target="_blank" rel="noopener">Agendar aula experimental</a>
   </div>
 
-  <section class="hero" id="top">
+  <section class="hero hero-app" id="top">
     <div class="hero-bg"><img alt="Treino Fight Lira" src="assets/img/hero.webp"/></div>
     <div class="hero-glow"></div>
     <img alt="" class="hero-logo" src="assets/img/logo-opt.webp"/>
     <div class="hero-inner">
       <div class="eyebrow">Alpinópolis • Minas Gerais</div>
       <h1>FIGHT <span class="red">LIRA</span></h1>
-      <div class="hero-bottom">
-        <p>Jiu-Jitsu e Muay Thai com método, disciplina e presença real. Do primeiro treino à competição.</p>
-        <div class="hero-copy hero-actions">
-          <div class="buttons">
-            <a class="btn primary" href="https://wa.me/553599101762" target="_blank" rel="noopener">Agendar aula experimental</a>
-            <a class="btn" href="#horarios">Ver horários ↓</a>
-          </div>
-          <a class="fl-google" href="https://search.google.com/local/reviews?placeid=ChIJ0VQj9r6PtpQR6u6J3yu-lFg" target="_blank" rel="noopener" aria-label="Nota 4,9 no Google com 37 avaliações — ver avaliações">
-            <span class="fl-g" aria-hidden="true">G</span>
-            <span class="fl-stars" aria-hidden="true">★★★★★</span>
-            <span><b>4,9</b> no Google · 37 avaliações</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee-track">
-      <span>Método</span><span>Padrão</span><span>Evolução</span><span>Disciplina</span>
-      <span>Método</span><span>Padrão</span><span>Evolução</span><span>Disciplina</span>
-    </div>
-  </div>
-  <div class="marquee fl-cross" aria-hidden="true">
-    <div class="marquee-track">
-      <span>Jiu-Jitsu</span><span>Muay Thai</span><span>Kids</span><span>Personal Fight</span>
-      <span>Jiu-Jitsu</span><span>Muay Thai</span><span>Kids</span><span>Personal Fight</span>
-    </div>
-  </div>
-
-  <section class="section" id="treinamento">
-    <div class="section-head">
-      <div><div class="kicker reveal">01 / TREINAMENTO</div><h2 class="display reveal">Escolha sua<br/><span class="red">modalidade</span></h2></div>
-      <p class="section-copy reveal">Do primeiro treino à competição. Adulto, kids e infantil, com acompanhamento de perto. A aula experimental é gratuita.</p>
-    </div>
-    <div class="netflix-grid">
-      <a class="category-card modality-poster reveal" href="#horarios" aria-label="Abrir Jiu-Jitsu Fight Lira">
-        <img alt="Jiu-Jitsu na Fight Lira" src="assets/img/home-jiujitsu.webp"/>
-      </a>
-      <a class="category-card modality-poster reveal" href="#horarios" aria-label="Abrir Muay Thai Fight Lira">
-        <img alt="Muay Thai na Fight Lira" src="assets/img/home-muaythai.webp"/>
-      </a>
-    </div>
-  </section>
-
-  <section class="section" id="metodo">
-    <div class="section-head">
-      <div><div class="kicker reveal">02 / MÉTODO</div><h2 class="display reveal">Por que a<br/><span class="red">Fight Lira</span></h2></div>
-      <p class="section-copy reveal">Aqui você não fica perdido no fundo da turma. Você sabe onde está, o que corrigir e qual é o próximo passo.</p>
-    </div>
-    <div class="why-grid">
-      <article class="why-card reveal"><span class="why-n">01</span><h3>Correção de perto</h3><p>O professor acompanha o seu treino, mostra as suas falhas e ajusta a técnica na hora. Você evolui porque alguém está olhando para você.</p></article>
-      <article class="why-card reveal"><span class="why-n">02</span><h3>Evolução que você enxerga</h3><p>Cada aluno tem a própria área no Camp Fight Lira, com a sua parte técnica e a sua evolução registradas. Você vê o quanto já avançou.</p></article>
-      <article class="why-card reveal"><span class="why-n">03</span><h3>Do zero à competição</h3><p>Mais de 15 anos formando atletas em Alpinópolis, com equipe de competição e crianças com títulos no Jiu-Jitsu. Começa no básico e vai até onde você quiser.</p></article>
-      <article class="why-card reveal"><span class="why-n">04</span><h3>Começar sem barreira</h3><p>Sem taxa de matrícula e sem contrato de fidelidade. Nas primeiras aulas a academia empresta luva, caneleira e kimono. Venha com roupa confortável.</p></article>
-    </div>
-    <a class="btn primary" style="margin-top:22px" href="https://wa.me/553599101762?text=Ol%C3%A1%21%20Quero%20agendar%20minha%20aula%20experimental." target="_blank" rel="noopener">Agendar aula experimental</a>
-  </section>
-
-  <section class="section" id="horarios">
-    <div class="section-head">
-      <div><div class="kicker reveal">03 / HORÁRIOS</div><h2 class="display reveal">Escolha sua<br/><span class="red">turma</span></h2></div>
-      <p class="section-copy reveal">Aula experimental <b style="color:#fff">gratuita</b>. Chame no WhatsApp, escolha o dia e venha treinar.</p>
-    </div>
-    <div class="hz-grid">
-      <article class="hz-card hz-feature"><div class="hz-badge">Vagas abertas</div><div class="hz-tag">Individual • 1 a 1</div><h3>Personal Fight</h3><p>Treino só seu, com o professor do seu lado o tempo todo. Muay Thai ou Jiu-Jitsu, no horário que encaixa na sua rotina.</p><ul><li><span>Horário</span><b>Você escolhe</b></li><li><span>Frequência</span><b>2x ou 3x/sem</b></li></ul><a class="btn primary" href="https://wa.me/553599101762?text=Ol%C3%A1%21%20Quero%20reservar%20um%20hor%C3%A1rio%20de%20Personal%20Fight." target="_blank" rel="noopener">Quero meu horário</a></article>
-      <article class="hz-card"><div class="hz-tag">A partir de 12 anos</div><h3>Muay Thai</h3><p>Do primeiro treino ao nível de competição.</p><ul><li><span>Seg • Ter • Qua • Qui</span><b>19h</b></li></ul><a class="btn primary" href="https://wa.me/553599101762?text=Ol%C3%A1%21%20Quero%20agendar%20minha%20aula%20experimental%20gratuita%20de%20Muay%20Thai." target="_blank" rel="noopener">Agendar aula experimental</a></article>
-      <article class="hz-card"><div class="hz-tag">A partir de 14 anos</div><h3>Jiu-Jitsu</h3><p>Com kimono (Gi) e sem kimono (No-Gi).</p><ul><li><span>Ter • Qui</span><b>19h</b></li><li><span>Sex • No-Gi</span><b>18h30</b></li><li><span>Seg • Qua • Sex • Manhã</span><b>6h</b></li></ul><a class="btn primary" href="https://wa.me/553599101762?text=Ol%C3%A1%21%20Quero%20agendar%20minha%20aula%20experimental%20gratuita%20de%20Jiu-Jitsu." target="_blank" rel="noopener">Agendar aula experimental</a></article>
-      <article class="hz-card kids"><div class="hz-tag">3 anos e meio a 9 anos</div><h3>Jiu-Jitsu Kids</h3><p>Disciplina, coordenação e confiança, com segurança.</p><ul><li><span>Seg • Qua • Sex</span><b>10h</b></li></ul><a class="btn primary" href="https://wa.me/553599101762?text=Ol%C3%A1%21%20Quero%20agendar%20uma%20aula%20experimental%20gratuita%20de%20Jiu-Jitsu%20Kids%20para%20meu%20filho%28a%29." target="_blank" rel="noopener">Agendar aula experimental</a></article>
-      <article class="hz-card kids"><div class="hz-tag">10 a 13 anos</div><h3>Jiu-Jitsu Infantil</h3><p>Base técnica e foco para a pré-adolescência.</p><ul><li><span>Seg • Qua • Sex</span><b>17h15</b></li></ul><a class="btn primary" href="https://wa.me/553599101762?text=Ol%C3%A1%21%20Quero%20agendar%20uma%20aula%20experimental%20gratuita%20de%20Jiu-Jitsu%20Infantil." target="_blank" rel="noopener">Agendar aula experimental</a></article>
-    </div>
-  </section>
-<section class="section team-home-section" id="professores">
-    <div class="section-head">
-      <div><div class="kicker reveal">04 / EQUIPE</div><h2 class="display reveal">Quem vai<br/><span class="red">te treinar</span></h2></div>
-      <p class="section-copy reveal">Mais de 15 anos formando atletas em Alpinópolis.</p>
-    </div>
-    <div class="pf-grid">
-      <a class="pf-card reveal" href="professores.html"><img src="assets/img/david-lira-card.webp" alt="Professor David Lira" loading="lazy"/><div><span class="kicker">Professor</span><strong>David Lira</strong><small>Jiu-Jitsu: faixa preta 1º grau<br/>Muay Thai: grau preto 2º nível</small></div></a>
-      <a class="pf-card reveal" href="professores.html"><img src="assets/img/fernando-silva.webp" alt="Professor Fernando Silva" loading="lazy"/><div><span class="kicker">Professor</span><strong>Fernando Silva</strong><small>Jiu-Jitsu: faixa preta</small></div></a>
-      <a class="pf-card reveal" href="professores.html"><img src="assets/img/henrique-togo.webp" alt="Instrutor Henrique Togo" loading="lazy"/><div><span class="kicker">Instrutor</span><strong>Henrique Togo</strong><small>Faixa roxa</small></div></a>
-    </div>
-    <a class="btn yellow" style="margin-top:22px" href="professores.html">Ver equipe completa →</a>
-    <p style="margin:16px 0 0;color:var(--muted);font-weight:600">Nossos professores também ministram <a href="seminarios.html" style="color:#fff;border-bottom:1px solid var(--red)">seminários pelo DFL →</a></p>
-  </section>
-<section class="section alt" id="arena">
-    <div class="inner">
-      <div class="section-head">
-        <div><div class="kicker reveal">05 / PRESENÇA REAL</div><h2 class="display reveal">Fight Lira<br/><span class="red">na Arena</span></h2></div>
-        <p class="section-copy reveal">Equipe, atletas e bastidores. A Fight Lira presente onde o treino vira resultado.</p>
-      </div>
-      <div class="carousel reveal">
-        <div class="dots" data-carousel-dots=""></div>
-        <div class="carousel-track" data-carousel-track="">
-          <article class="slide"><img alt="Fight Lira na arena — treinador" src="assets/img/arena-coach.webp"/><div class="slide-caption"><strong>Presença de equipe</strong><span>Treinador, leitura de luta e orientação à beira da arena.</span></div></article>
-          <article class="slide"><img alt="Fight Lira na arena — atleta" src="assets/img/arena-atleta.webp"/><div class="slide-caption"><strong>Atleta Fight Lira</strong><span>Preparação, compromisso e experiência real em competição.</span></div></article>
-          <article class="slide"><img alt="Fight Lira na arena — bastidores" src="assets/img/arena-bastidores.webp"/><div class="slide-caption"><strong>Bastidores</strong><span>O trabalho também acontece antes e depois da luta.</span></div></article>
-          <article class="slide"><img alt="Fight Lira na arena — evento" src="assets/img/arena-evento.webp"/><div class="slide-caption"><strong>Fight Lira presente</strong><span>Equipe, organização e construção de histórias no esporte.</span></div></article>
-        </div>
-        <div class="carousel-controls"><button aria-label="Foto anterior" class="circle-btn" data-prev="">‹</button><button aria-label="Próxima foto" class="circle-btn" data-next="">›</button></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="kids">
-  <div class="section-head">
-    <div><div class="kicker reveal">06 / FIGHT LIRA KIDS</div><h2 class="display reveal">Jiu-Jitsu<br/><span class="red">para crianças</span></h2></div>
-    <p class="section-copy reveal">Turmas de 3 anos e meio a 9 anos e de 10 a 13 anos. Disciplina, respeito e confiança dentro e fora do tatame.</p>
-  </div>
-  <a class="kids-photo" href="dia-das-criancas.html">
-    <img src="assets/img/kids-home.webp" alt="Aluno da turma Fight Lira Kids" loading="lazy">
-  </a>
-  <div class="buttons" style="margin-top:20px">
-    <a class="btn primary" href="https://wa.me/553599101762?text=Ol%C3%A1%21%20Quero%20agendar%20uma%20aula%20experimental%20gratuita%20de%20Jiu-Jitsu%20Kids%20para%20meu%20filho%28a%29." target="_blank" rel="noopener">Agendar aula experimental</a>
-    <a class="btn" href="dia-das-criancas.html">Ver fotos do Dia das Crianças →</a>
-  </div>
-</section>
- <section class="section" id="proximos-eventos">
-
-  <div class="section-head">
-    <div>
-      <div class="kicker reveal">07 / EVENTOS</div>
-      <h2 class="display reveal">
-        Último <span class="red">evento</span>
-      </h2>
-    </div>
-
-    <a class="btn" href="inscricoes.html">
-      VER TODOS →
-    </a>
-  </div>
-
-  <div style="max-width:420px;">
-
-    <a
-      class="category-card modality-poster reveal"
-      href="seminario-alliandro-camilo.html"
-      style="display:block;"
-      aria-label="Abrir Seminário Técnico de Jiu-Jitsu com Alliandro Camilo"
-    >
-    <img
-  src="assets/img/seminario-alliandro-camilo.webp"
-  alt="Seminário Técnico de Jiu-Jitsu com Alliandro Camilo"
-/>
-    </a>
-
-    <div style="margin-top:18px;">
-      <div class="kicker">ENCERRADO</div>
-
-      <h3 style="font-size:28px;margin:6px 0 8px;">
-      Alliandro Camilo
-      </h3>
-
-      <p class="section-copy">
-        Seminário Técnico de Jiu-Jitsu • 15 de novembro de 2026
-      </p>
-
-      <a
-        class="btn primary"
-        href="seminario-alliandro-camilo.html"
-        style="margin-top:16px;"
-      >
-        VER O EVENTO →
-      </a>
-    </div>
-
-  </div>
-
-</section>
-    <section class="section alt" id="eventos">
-  <div class="inner">
-    <div class="section-head">
-      <div><div class="kicker reveal">08 / ALÉM DO TATAME</div><h2 class="display reveal">Além do<br/><span class="red">tatame</span></h2></div>
-      <p class="section-copy reveal">Seminários técnicos e projetos sociais com a comunidade de Alpinópolis.</p>
-    </div>
-
-    <div class="event-cover-grid">
-      <a class="category-card modality-poster reveal" href="projeto-social.html" aria-label="Abrir Projeto Social">
-        <img alt="Projeto Social" src="assets/img/home-projeto-social.webp"/>
-      </a>
-        <a class="category-card modality-poster reveal" href="seminarios.html" aria-label="Abrir Seminários Fight Lira">
-          <img alt="Seminários" src="assets/img/home-seminarios.webp"/>
+      <div class="hero-words" aria-hidden="true"><div class="hw-track"><span>Método</span><span>Padrão</span><span>Evolução</span><span>Disciplina</span><span>Método</span><span>Padrão</span><span>Evolução</span><span>Disciplina</span></div></div>
+      <p class="hero-line">Jiu-Jitsu e Muay Thai em Alpinópolis</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="https://wa.me/553599101762" target="_blank" rel="noopener">Agendar aula experimental</a>
+        <a class="fl-google" href="https://search.google.com/local/reviews?placeid=ChIJ0VQj9r6PtpQR6u6J3yu-lFg" target="_blank" rel="noopener" aria-label="Nota 4,9 no Google com 37 avaliações — ver avaliações">
+          <span class="fl-g" aria-hidden="true">G</span>
+          <span class="fl-stars" aria-hidden="true">★★★★★</span>
+          <span><b>4,9</b> no Google · 37 avaliações</span>
         </a>
       </div>
     </div>
   </section>
 
-<section class="section" id="contato">
-    <div class="section-head"><div><div class="kicker reveal">09 / CONTATO</div><h2 class="display reveal">Venha <span class="red">treinar</span></h2></div></div>
-    <div class="contact-grid">
-      <a class="contact-card reveal contact-primary" href="https://wa.me/553599101762?text=Ol%C3%A1%21%20Quero%20agendar%20minha%20aula%20experimental%20gratuita." rel="noopener" target="_blank"><div class="contact-top"><span class="contact-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 11.7a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.4-4.4A8.4 8.4 0 1 1 20.5 11.7Z" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></span><span>WhatsApp</span></div><strong>(35) 9910-1762</strong></a>
-      <a class="contact-card reveal" href="https://instagram.com/lira_personal7" rel="noopener" target="_blank"><div class="contact-top"><span class="contact-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect fill="none" height="17" rx="5" stroke="currentColor" stroke-width="1.8" width="17" x="3.5" y="3.5"></rect><circle cx="12" cy="12" fill="none" r="4" stroke="currentColor" stroke-width="1.8"></circle></svg></span><span>Instagram</span></div><strong>@lira_personal7</strong></a>
-      <a class="contact-card reveal" href="https://instagram.com/d.f.l.etapas" rel="noopener" target="_blank"><div class="contact-top"><span class="contact-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect fill="none" height="17" rx="5" stroke="currentColor" stroke-width="1.8" width="17" x="3.5" y="3.5"></rect><circle cx="12" cy="12" fill="none" r="4" stroke="currentColor" stroke-width="1.8"></circle></svg></span><span>Instagram • DFL</span></div><strong>@d.f.l.etapas</strong></a>
-      <a class="contact-card reveal" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Jos%C3%A9+Paulino+150+Alto+Pinhal+Alpin%C3%B3polis+MG" rel="noopener" target="_blank"><div class="contact-top"><span class="contact-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="10" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle><circle cx="12" cy="10" fill="currentColor" r="2"></circle></svg></span><span>Como chegar</span></div><strong>Rua José Paulino, 150<br/>Alto Pinhal • Alpinópolis — MG</strong></a>
-    </div>
+  <section class="tiles-sec" id="acesso" aria-label="Acesso rápido">
+    <div class="kicker">ACESSO RÁPIDO</div>
+    <nav class="tl-grid">
+        <a class="tl" href="#horarios"><img src="assets/img/hero.webp" alt="" loading="lazy" style="object-position:60% 30%"/><span class="tl-txt"><strong>Horários</strong><small>Todas as turmas</small></span><span class="tl-arrow" aria-hidden="true">→</span></a>
+        <a class="tl" href="muaythai.html"><img src="assets/img/muaythai.webp" alt="" loading="lazy" style="object-position:center"/><span class="tl-txt"><strong>Muay Thai</strong><small>A partir de 12 anos</small></span><span class="tl-arrow" aria-hidden="true">→</span></a>
+        <a class="tl" href="jiujitsu.html"><img src="assets/img/jiujitsu.webp" alt="" loading="lazy" style="object-position:center"/><span class="tl-txt"><strong>Jiu-Jitsu</strong><small>Adulto, kids e infantil</small></span><span class="tl-arrow" aria-hidden="true">→</span></a>
+        <a class="tl" href="#kids"><img src="assets/img/kids-home.webp" alt="" loading="lazy" style="object-position:center 30%"/><span class="tl-txt"><strong>Kids</strong><small>3 anos e meio a 13</small></span><span class="tl-arrow" aria-hidden="true">→</span></a>
+        <a class="tl" href="#horarios"><img src="assets/img/arena-atleta.webp" alt="" loading="lazy" style="object-position:center 25%"/><span class="tl-badge">Vagas abertas</span><span class="tl-txt"><strong>Personal Fight</strong><small>Treine como atleta</small></span><span class="tl-arrow" aria-hidden="true">→</span></a>
+        <a class="tl" href="professores.html"><img src="assets/img/david-lira.webp" alt="" loading="lazy" style="object-position:center 15%"/><span class="tl-txt"><strong>Professores</strong><small>Quem vai te treinar</small></span><span class="tl-arrow" aria-hidden="true">→</span></a>
+        <a class="tl" href="camp/"><img src="assets/img/capa-professores.webp" alt="" loading="lazy" style="object-position:center"/><span class="tl-txt"><strong>Área do Aluno</strong><small>Sala de Guerra</small></span><span class="tl-arrow" aria-hidden="true">→</span></a>
+        <a class="tl" href="#contato"><img src="assets/img/arena-bastidores.webp" alt="" loading="lazy" style="object-position:center"/><span class="tl-txt"><strong>Contato</strong><small>Endereço e WhatsApp</small></span><span class="tl-arrow" aria-hidden="true">→</span></a>
+        <a class="tl tl-dfl" href="dfl.html"><img src="assets/img/home-dfl.webp" alt="" loading="lazy"/><span class="tl-txt"><strong><span class="dfl-word">DFL</span></strong><small>Eventos e inscrições</small></span><span class="tl-arrow" aria-hidden="true">→</span></a>
+    </nav>
   </section>
 
-<section class="section" id="dfl">
-  <a class="dfl-strip reveal" href="dfl.html">
-    <img src="assets/img/home-dfl.webp" alt="DFL — Desafio de Muay Thai" loading="lazy"/>
-    <div><span class="kicker">Evento • DFL</span><strong>DFL — Desafio de Muay Thai</strong><p>Inscrições abertas: <b>DFL Valkírias 2</b>. Edições, galerias e inscrições de atletas.</p><span class="btn primary">Ver DFL →</span></div>
-  </a>
-</section>
 <section class="partner-feature partner-feature-refresh" id="parceiros">
     <div class="partner-feature-inner">
       <div class="partner-feature-head">
@@ -477,6 +343,66 @@ html{overflow-x:clip}
       </div>
     </div>
   </section>
+
+
+  <section class="section" id="metodo">
+    <div class="section-head">
+      <div><div class="kicker reveal">01 / MÉTODO</div><h2 class="display reveal">Por que a<br/><span class="red">Fight Lira</span></h2></div>
+      <p class="section-copy reveal">Aqui você não fica perdido no fundo da turma. Você sabe onde está, o que corrigir e qual é o próximo passo.</p>
+    </div>
+    <div class="why-grid">
+      <article class="why-card reveal"><span class="why-n">01</span><h3>Correção de perto</h3><p>O professor acompanha o seu treino, mostra as suas falhas e ajusta a técnica na hora. Você evolui porque alguém está olhando para você.</p></article>
+      <article class="why-card reveal"><span class="why-n">02</span><h3>Evolução que você enxerga</h3><p>Cada aluno tem a própria área no Camp Fight Lira, com a sua parte técnica e a sua evolução registradas. Você vê o quanto já avançou.</p></article>
+      <article class="why-card reveal"><span class="why-n">03</span><h3>Do zero à competição</h3><p>Mais de 15 anos formando atletas em Alpinópolis, com equipe de competição e crianças com títulos no Jiu-Jitsu. Começa no básico e vai até onde você quiser.</p></article>
+      <article class="why-card reveal"><span class="why-n">04</span><h3>Começar sem barreira</h3><p>Sem taxa de matrícula e sem contrato de fidelidade. Nas primeiras aulas a academia empresta luva, caneleira e kimono. Venha com roupa confortável.</p></article>
+    </div>
+    <a class="btn primary" style="margin-top:22px" href="https://wa.me/553599101762?text=Ol%C3%A1%21%20Quero%20agendar%20minha%20aula%20experimental." target="_blank" rel="noopener">Agendar aula experimental</a>
+  </section>
+
+  <section class="section" id="horarios">
+    <div class="section-head">
+      <div><div class="kicker reveal">02 / HORÁRIOS</div><h2 class="display reveal">Escolha sua<br/><span class="red">turma</span></h2></div>
+      <p class="section-copy reveal">Aula experimental <b style="color:#fff">gratuita</b>. Chame no WhatsApp, escolha o dia e venha treinar.</p>
+    </div>
+    <div class="hz-grid">
+      <article class="hz-card hz-feature"><div class="hz-badge">Vagas abertas</div><div class="hz-tag">Individual • 1 a 1</div><h3>Personal Fight</h3><p>Treino só seu, com o professor do seu lado o tempo todo. Muay Thai ou Jiu-Jitsu, no horário que encaixa na sua rotina.</p><ul><li><span>Horário</span><b>Você escolhe</b></li><li><span>Frequência</span><b>2x ou 3x/sem</b></li></ul><a class="btn primary" href="https://wa.me/553599101762?text=Ol%C3%A1%21%20Quero%20reservar%20um%20hor%C3%A1rio%20de%20Personal%20Fight." target="_blank" rel="noopener">Quero meu horário</a></article>
+      <article class="hz-card"><div class="hz-tag">A partir de 12 anos</div><h3>Muay Thai</h3><p>Do primeiro treino ao nível de competição.</p><ul><li><span>Seg • Ter • Qua • Qui</span><b>19h</b></li></ul><a class="btn primary" href="https://wa.me/553599101762?text=Ol%C3%A1%21%20Quero%20agendar%20minha%20aula%20experimental%20gratuita%20de%20Muay%20Thai." target="_blank" rel="noopener">Agendar aula experimental</a></article>
+      <article class="hz-card"><div class="hz-tag">A partir de 14 anos</div><h3>Jiu-Jitsu</h3><p>Com kimono (Gi) e sem kimono (No-Gi).</p><ul><li><span>Ter • Qui</span><b>19h</b></li><li><span>Sex • No-Gi</span><b>18h30</b></li><li><span>Seg • Qua • Sex • Manhã</span><b>6h</b></li></ul><a class="btn primary" href="https://wa.me/553599101762?text=Ol%C3%A1%21%20Quero%20agendar%20minha%20aula%20experimental%20gratuita%20de%20Jiu-Jitsu." target="_blank" rel="noopener">Agendar aula experimental</a></article>
+      <article class="hz-card kids"><div class="hz-tag">3 anos e meio a 9 anos</div><h3>Jiu-Jitsu Kids</h3><p>Disciplina, coordenação e confiança, com segurança.</p><ul><li><span>Seg • Qua • Sex</span><b>10h</b></li></ul><a class="btn primary" href="https://wa.me/553599101762?text=Ol%C3%A1%21%20Quero%20agendar%20uma%20aula%20experimental%20gratuita%20de%20Jiu-Jitsu%20Kids%20para%20meu%20filho%28a%29." target="_blank" rel="noopener">Agendar aula experimental</a></article>
+      <article class="hz-card kids"><div class="hz-tag">10 a 13 anos</div><h3>Jiu-Jitsu Infantil</h3><p>Base técnica e foco para a pré-adolescência.</p><ul><li><span>Seg • Qua • Sex</span><b>17h15</b></li></ul><a class="btn primary" href="https://wa.me/553599101762?text=Ol%C3%A1%21%20Quero%20agendar%20uma%20aula%20experimental%20gratuita%20de%20Jiu-Jitsu%20Infantil." target="_blank" rel="noopener">Agendar aula experimental</a></article>
+    </div>
+  </section>
+
+
+
+  <section class="section" id="kids">
+  <div class="section-head">
+    <div><div class="kicker reveal">03 / FIGHT LIRA KIDS</div><h2 class="display reveal">Jiu-Jitsu<br/><span class="red">para crianças</span></h2></div>
+    <p class="section-copy reveal">Turmas de 3 anos e meio a 9 anos e de 10 a 13 anos. Disciplina, respeito e confiança dentro e fora do tatame.</p>
+  </div>
+  <a class="kids-photo" href="dia-das-criancas.html">
+    <img src="assets/img/kids-home.webp" alt="Aluno da turma Fight Lira Kids" loading="lazy">
+  </a>
+  <div class="buttons" style="margin-top:20px">
+    <a class="btn primary" href="https://wa.me/553599101762?text=Ol%C3%A1%21%20Quero%20agendar%20uma%20aula%20experimental%20gratuita%20de%20Jiu-Jitsu%20Kids%20para%20meu%20filho%28a%29." target="_blank" rel="noopener">Agendar aula experimental</a>
+    <a class="btn" href="dia-das-criancas.html">Ver fotos do Dia das Crianças →</a>
+  </div>
+</section>
+
+
+
+<section class="section" id="contato">
+    <div class="section-head"><div><div class="kicker reveal">04 / CONTATO</div><h2 class="display reveal">Venha <span class="red">treinar</span></h2></div></div>
+    <div class="contact-grid">
+      <a class="contact-card reveal contact-primary" href="https://wa.me/553599101762?text=Ol%C3%A1%21%20Quero%20agendar%20minha%20aula%20experimental%20gratuita." rel="noopener" target="_blank"><div class="contact-top"><span class="contact-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 11.7a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.4-4.4A8.4 8.4 0 1 1 20.5 11.7Z" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></span><span>WhatsApp</span></div><strong>(35) 9910-1762</strong></a>
+      <a class="contact-card reveal" href="https://instagram.com/lira_personal7" rel="noopener" target="_blank"><div class="contact-top"><span class="contact-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect fill="none" height="17" rx="5" stroke="currentColor" stroke-width="1.8" width="17" x="3.5" y="3.5"></rect><circle cx="12" cy="12" fill="none" r="4" stroke="currentColor" stroke-width="1.8"></circle></svg></span><span>Instagram</span></div><strong>@lira_personal7</strong></a>
+      <a class="contact-card reveal" href="https://instagram.com/d.f.l.etapas" rel="noopener" target="_blank"><div class="contact-top"><span class="contact-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect fill="none" height="17" rx="5" stroke="currentColor" stroke-width="1.8" width="17" x="3.5" y="3.5"></rect><circle cx="12" cy="12" fill="none" r="4" stroke="currentColor" stroke-width="1.8"></circle></svg></span><span>Instagram • DFL</span></div><strong>@d.f.l.etapas</strong></a>
+      <a class="contact-card reveal" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Jos%C3%A9+Paulino+150+Alto+Pinhal+Alpin%C3%B3polis+MG" rel="noopener" target="_blank"><div class="contact-top"><span class="contact-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="10" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle><circle cx="12" cy="10" fill="currentColor" r="2"></circle></svg></span><span>Como chegar</span></div><strong>Rua José Paulino, 150<br/>Alto Pinhal • Alpinópolis — MG</strong></a>
+    </div>
+  </section>
+
+
+
 
     <footer class="footer">
     <div class="footer-inner">
