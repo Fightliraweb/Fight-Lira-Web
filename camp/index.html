@@ -735,8 +735,10 @@ async function gerarCard(c){
 }
 // ===== Compartilhar treino (Raio-X do Atleta) =====
 // ---- jiu-jitsu: Raio-X do Atleta
+const SING={Quedas:'Queda',Finalizações:'Finalização',Raspagens:'Raspagem',Passagens:'Passagem',Chaves:'Chave',Saídas:'Saída'};
+function tecNome(cat,i,q){let n=String(cat).split(' · ')[0].trim();const w=n.split(' ');if(SING[w[0]])w[0]=SING[w[0]];n=w.join(' ');return q>1?n+' '+(i+1):n}
 function jjCats(){const N=(D.ficha&&D.ficha.notas)||{};return D.materia.map(m=>({cat:m.cat,its:Array.from({length:m.qtd},(_,i)=>{const k=m.cat+'#'+(i+1),p=N[k],l=N['luta:'+k],v=VID(k);
- return {k,nome:(p&&p.rotulo)||(v&&v.titulo)||'Técnica '+(i+1),prova:p?p.nota:null,luta:l?l.nota:0}})}))}
+ return {k,nome:(p&&p.rotulo)||(v&&v.titulo)||tecNome(m.cat,i,m.qtd),prova:p?p.nota:null,luta:l?l.nota:0}})}))}
 const KSTAR=()=>D.kids&&D.faixa==='cinza';
 function provaTag(n){if(n==null)return '<span style="font-size:13px;color:#666">—</span>';
  const c=n>=3?'#e8b04a':n===2?'#f2f2f2':'#ff5a62';return `<b style="font-family:Anton;font-weight:400;font-size:${KSTAR()?15:20}px;color:${c}">${KSTAR()?'★'.repeat(Math.max(n,0))||'0':n}</b>`}
