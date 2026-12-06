@@ -1,8 +1,10 @@
 /* Barra do DFL nas páginas soltas (eventos antigos, inscrição, atletas) — 28/11/2026 */
 (function(){
-  const I='/proximos-eventos/inscricoes-dfl-valquirias-2/';
-  const L=[['/dfl.html#eventos','Eventos'],[I+'atletas.html','Atletas'],['/seminarios.html','Seminários'],['/index.html','← Fight Lira']];
+  const V='/proximos-eventos/inscricoes-dfl-valquirias-2/';
+  const L=[['/dfl.html#eventos','Eventos'],[V+'atletas.html','Atletas'],['/seminarios.html','Seminários'],['/index.html','← Fight Lira']];
   const aqui=location.pathname.replace(/index\.html$/,'');
+  // fichas abertas: em cada ficha o botão aponta para ela mesma; fora delas, para a escolha do evento
+  const I=/^\/proximos-eventos\/inscricoes-[^/]+\/$/.test(aqui)?aqui:'/dfl.html#eventos';
   const st=document.createElement('style');
   st.textContent=`.dflb{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:6px;padding:10px 14px;background:rgba(8,8,8,.94);backdrop-filter:blur(8px);border-bottom:1px solid rgba(227,38,43,.45);font:700 12px/1 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;overflow-x:auto;scrollbar-width:none}
   .dflb::-webkit-scrollbar{display:none}.dflb a{color:#ddd;text-decoration:none;padding:8px 11px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
