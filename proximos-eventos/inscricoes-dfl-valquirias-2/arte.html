@@ -70,10 +70,6 @@ h1 span{color:var(--red)}
     <button class="btn" id="bFoto">ESCOLHER FOTO</button>
     <p class="tip">Melhor foto: <b>de frente, braços cruzados, fundo limpo</b>, do peito para cima. Foto sem fundo (PNG recortado) fica ainda melhor.</p>
     <input id="fFoto" type="file" accept="image/*" class="hide">
-    <div id="logoEq" class="hide" style="margin-top:12px">
-      <button class="btn ghost" id="bLogo">ADICIONAR LOGO DA EQUIPE (OPCIONAL)</button>
-      <input id="fLogo" type="file" accept="image/*" class="hide">
-    </div>
   </section>
 
   <section class="step hide" id="s3">
@@ -131,7 +127,7 @@ function escolher(a){
     $("#s2").classList.add('hide');$("#s3").classList.add('hide');return;
   }
   const lk=CONFIG.LOGOS_EQUIPE[norm(a.equipe)];LOGO=null;
-  if(lk){img(lk).then(i=>{LOGO=i;desenhar()});$("#logoEq").classList.add('hide')}else $("#logoEq").classList.remove('hide');
+  if(lk)img(lk).then(i=>{LOGO=i;desenhar()});
   $("#s2").classList.remove('hide');
   if(FOTO){$("#s3").classList.remove('hide');desenhar()}
   $("#s2").scrollIntoView({behavior:'smooth',block:'start'});
@@ -141,7 +137,6 @@ $("#q").addEventListener('input',lista);
 
 /* ---------- foto ---------- */
 $("#bFoto").onclick=()=>$("#fFoto").click();
-$("#bLogo").onclick=()=>$("#fLogo").click();
 async function lerArquivo(f){const u=URL.createObjectURL(f);try{return await img(u)}finally{setTimeout(()=>URL.revokeObjectURL(u),5000)}}
 $("#fFoto").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
@@ -150,7 +145,6 @@ $("#fFoto").onchange=async e=>{
   $("#s3").classList.remove('hide');$("#bFoto").textContent='TROCAR FOTO';
   await desenhar();$("#s3").scrollIntoView({behavior:'smooth',block:'start'});
 };
-$("#fLogo").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{LOGO=await lerArquivo(f);$("#bLogo").textContent='TROCAR LOGO DA EQUIPE';desenhar()}catch(_){}};
 function temTransparencia(i){
   const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.drawImage(i,0,0,64,64);
   const d=x.getImageData(0,0,64,64).data;let t=0;for(let k=3;k<d.length;k+=4)if(d[k]<200)t++;return t>64*64*.08;
