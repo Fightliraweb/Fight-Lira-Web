@@ -92,7 +92,7 @@ const CONFIG={
   ENDPOINT:"https://script.google.com/macros/s/AKfycbyMm2io76oZhdluToQQb2M30q30Q-jFrvbJQtKDeBTvAKgQ2vF9pUUuaTCaTMFSqyyVtg/exec",
   CARIMBO:"stamp", // arte-assets/stamp.png = "ATLETA CONFIRMADA"
   IDADE_MIN:18,
-  LOGOS_EQUIPE:{"fight lira":"arte-assets/fight-lira.png"}
+  SELO:"arte-assets/dfl.png" // selo ao lado do nome da equipe (igual para todas)
 };
 /* ======================================================= */
 const $=s=>document.querySelector(s);
@@ -126,8 +126,7 @@ function escolher(a){
     e.insertAdjacentHTML('beforeend','<div class="warn">A arte para postar é só para atletas a partir de 18 anos.</div>');
     $("#s2").classList.add('hide');$("#s3").classList.add('hide');return;
   }
-  const lk=CONFIG.LOGOS_EQUIPE[norm(a.equipe)];LOGO=null;
-  if(lk)img(lk).then(i=>{LOGO=i;desenhar()});
+  if(!LOGO)img(CONFIG.SELO).then(i=>{LOGO=i;desenhar()});
   $("#s2").classList.remove('hide');
   if(FOTO){$("#s3").classList.remove('hide');desenhar()}
   $("#s2").scrollIntoView({behavior:'smooth',block:'start'});
