@@ -219,6 +219,13 @@
         </div>
         <input type="hidden" name="lutas">
         <div id="fichares" style="font:600 13px var(--mono);letter-spacing:.06em;color:var(--gray);margin-top:2px">Estreante? Coloque 0 e 0.</div>
+        <div id="semibox" style="display:none;margin-top:14px;padding:12px;border:1px solid rgba(255,48,59,.45);background:rgba(255,48,59,.06)">
+          <div class="cartel-h" style="margin-bottom:6px">SEMI-PRO <em>*</em></div>
+          <p class="cs" style="margin:0 0 10px">Com 7 lutas ou mais, você escolhe se quer lutar no Semi-pro.</p>
+          <div style="font:600 13px/1.6 var(--mono);color:#fff;margin-bottom:12px">SEMI-PRO · 5 ROUNDS DE 2 MIN<br><span style="color:var(--gray)">sem caneleira · sem capacete · com cotoveleira</span><br>AMADOR · 3 ROUNDS DE 2 MIN<br><span style="color:var(--gray)">com caneleira e capacete</span></div>
+          <div class="field" id="semifld" style="margin-bottom:6px"><label class="l">Quer lutar no Semi-pro? <em>*</em></label><div class="chips" style="grid-template-columns:repeat(2,1fr)!important"><label><input type="radio" name="semipro" value="SIM"><span>SIM, SEMI-PRO</span></label><label><input type="radio" name="semipro" value="NÃO"><span>NÃO, AMADOR</span></label></div><div class="msg">Escolha uma opção.</div></div>
+          <label class="check" id="semifb" style="display:none;border-bottom:0"><input type="checkbox" name="c_semi_fallback"><span>Se não houver adversário no Semi-pro, aceito lutar no <b>Amador avançado</b> (3 rounds de 2 min, com proteção).</span></label>
+        </div>
         <p class="cs" style="margin-top:8px">Conte suas lutas oficiais de Boxe, Muay Thai e Kickboxing. O treinador confirma; informação falsa cancela a luta.</p>
       </div>
       <div class="field cartel" id="divulg"><div class="cartel-h">DIVULGAÇÃO <em>*</em></div>
@@ -342,7 +349,7 @@ const CONFIG = {
   EVENTO: "DFL 4",
   DATA_EVENTO: "2027-05-01",                   // usada para calcular a idade
   WHATS_ORG: "553599101762",
-  TERMO_VERSAO: "dfl4-v1-2026-12",
+  TERMO_VERSAO: "dfl4-v2-2026-12",
   ANO_EVENTO: 2027,                            // idade esportiva = ano do evento - ano de nascimento
   IDADE_MINIMA: 10,
   ABRE: "2026-12-01T00:00:00-03:00",
@@ -368,6 +375,7 @@ const termoHTML = `
 <h3>1. IDENTIFICAÇÃO E VERACIDADE</h3>
 <p>Declaro que todas as informações prestadas nesta ficha são verdadeiras, inclusive peso, experiência e condição de saúde. Informações falsas autorizam a organização a cancelar minha luta, sem devolução da taxa.</p>
 <h3>2. CIÊNCIA E ASSUNÇÃO DOS RISCOS</h3>
+<p>Se eu escolher o Semi-pro, sei que a luta é de 5 rounds de 2 minutos, sem caneleira e sem capacete, com risco de lesão maior que no amador, e assumo esse risco. O Semi-pro é só para maiores de 18 anos com 7 lutas ou mais.</p>
 <p>Sei que Boxe, Muay Thai e Kickboxing são esportes de contato pleno e que a participação envolve riscos inerentes, como contusões, cortes, fraturas, concussões e outras lesões. Participo por livre e espontânea vontade e assumo esses riscos próprios da modalidade.</p>
 <h3>3. ACIDENTES E ATENDIMENTO</h3>
 <p>A organização manterá atendimento de primeiros socorros/emergência durante o evento. Autorizo esse atendimento e, se necessário, minha remoção a unidade de saúde. Isento ${CONFIG.ORGANIZADOR}, seus parceiros e patrocinadores de responsabilidade por lesões e acidentes decorrentes dos riscos normais da luta, ressalvados os casos de dolo ou culpa grave da organização. Tratamentos posteriores ao atendimento no local correm por minha conta ou de meu plano de saúde.</p>
@@ -427,9 +435,13 @@ if(MODALIDADES.length===1)$("#mods").closest('.field').style.display='none';
 
 // peso -> sugere categoria
 f.peso.addEventListener('input',()=>{const p=parseFloat(f.peso.value);if(!p)return;let c=CATS.find(x=>x!=="+90"&&p<=parseFloat(x))||"+90";const r=f.querySelector(`input[name=categoria][value="${c}"]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}});
+function nivel(L){return L===0?'Estreante':L<=2?'Iniciante':L<=5?'Amador':'Amador avançado'}
+function semiOn(){const L=f.lutas.value===''?null:+f.lutas.value,i=idade();return L!==null&&L>=7&&i!==null&&i>=18}
+function semiSim(){const r=f.querySelector('input[name=semipro]:checked');return semiOn()&&!!r&&r.value==='SIM'}
 function ficha(){const V=f.vitorias.value,D=f.derrotas.value,c=f.querySelector('input[name=categoria]:checked');const ok=V!==''&&D!=='';f.lutas.value=ok?(+V)+(+D):'';
-  const t=[];if(c)t.push(c.value==='+90'?'ACIMA DE 90 KG':'CATEGORIA '+c.value+' KG');if(ok)t.push(+f.lutas.value===0?'ESTREANTE':`CARTEL ${f.lutas.value} LUTAS · ${V}V ${D}D`);
-  $("#fichares").innerHTML=t.length?'<span style="color:#fff">'+t.join(' · ')+'</span>':'Estreante? Coloque 0 e 0.'}
+  const t=[];if(c)t.push(c.value==='+90'?'ACIMA DE 90 KG':'CATEGORIA '+c.value+' KG');if(ok)t.push(+f.lutas.value===0?'ESTREANTE':`${(semiSim()?'SEMI-PRO':nivel(+f.lutas.value)).toUpperCase()} · ${f.lutas.value} LUTAS · ${V}V ${D}D`);
+  $("#fichares").innerHTML=t.length?'<span style="color:#fff">'+t.join(' · ')+'</span>':'Estreante? Coloque 0 e 0.';
+  $("#semibox").style.display=semiOn()?'block':'none';$("#semifb").style.display=semiSim()?'flex':'none'}
 ['peso','vitorias','derrotas'].forEach(n=>f[n].addEventListener('input',()=>setTimeout(ficha,0)));
 f.addEventListener('change',e=>{if(e.target.name==="categoria")$("#casada").style.display=e.target.value==="+90"?"block":"none"});
 
@@ -457,6 +469,7 @@ function validate(i){let ok=true;const s=steps[i];
     ok=mark(f.ig_treinador,okIg(f.ig_treinador.value))&&ok;
     ok=mark(f.ig_atleta,m?(f.ig_atleta.value===''||okIg(f.ig_atleta.value)):okIg(f.ig_atleta.value))&&ok;
     if(!m){["c_collab"].forEach(n=>{const c=f[n];c.closest('.check').classList.toggle('bad',!c.checked);ok=c.checked&&ok})}}
+  if(i===1&&semiOn()){const r=f.querySelector('input[name=semipro]:checked');$("#semifld").classList.toggle('bad',!r);ok=!!r&&ok}
   if(i===1&&f.equipe.value==="__outra"){ok=mark(f.equipe_nova,f.equipe_nova.value.trim().length>=3)&&ok}
   if(i===1){const c=f.querySelector('input[name=categoria]:checked');$("#cats").closest('.field').classList.toggle('bad',!c);ok=!!c&&ok}
   if(i===2){const g=files.foto_frente&&files.foto_perfil;$("#fotomsg").classList.toggle('bad',!g);ok=g&&ok}
@@ -475,7 +488,7 @@ function validarTudo(){let ok=true;for(let i=0;i<steps.length;i++)ok=validate(i)
 function resumo(){ficha();const c=f.querySelector('input[name=categoria]:checked'),i=idade(),L=f.lutas.value===''?null:+f.lutas.value;const eq=f.equipe.value==='__outra'?f.equipe_nova.value:f.equipe.value;
   const ln=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line2)"><span style="color:var(--gray)">${k}</span><b style="color:#fff;text-align:right">${v}</b></div>`;
   $("#resumo").innerHTML='<div class="cartel-h">SUA FICHA</div>'+ln('Atleta',f.nome.value||'—')+(f.apelido.value.trim()?ln('Nome de luta',f.apelido.value.trim()):'')+ln('Idade',i==null?'—':`${i} anos · ${divisao(i)}`)+ln('Modalidade',(f.querySelector('input[name=modalidade]:checked')||{}).value||'—')+ln('Sexo',(f.querySelector('input[name=sexo]:checked')||{}).value||'—')+ln('Equipe',eq||'—')
-   +ln('Peso de luta',f.peso.value?`${String(f.peso.value).replace('.',',')} kg${c?' · cat. '+c.value:''}`:'—')+ln('Altura',f.altura.value?`${f.altura.value} cm`:'—')+ln('Cartel',L===null?'—':L===0?'Estreante':`${L} lutas · ${f.vitorias.value}V ${f.derrotas.value}D`)
+   +ln('Peso de luta',f.peso.value?`${String(f.peso.value).replace('.',',')} kg${c?' · cat. '+c.value:''}`:'—')+ln('Altura',f.altura.value?`${f.altura.value} cm`:'—')+ln('Cartel',L===null?'—':L===0?'Estreante':`${semiSim()?'Semi-pro':nivel(L)} · ${L} lutas · ${f.vitorias.value}V ${f.derrotas.value}D`)
    +ln('Instagram',f.ig_atleta.value?'@'+f.ig_atleta.value:'—')+'<p class="cs" style="margin-top:10px">Algo errado? Corrija lá em cima; este resumo atualiza sozinho.</p>'}
 $("#next").onclick=()=>{resumo();if(!validarTudo())return;enviar()};
 resumo();f.addEventListener('input',()=>setTimeout(resumo,0));f.addEventListener('change',()=>setTimeout(resumo,0));
@@ -505,7 +518,7 @@ function pagAberto(){return /pag=1/.test(location.search)||new Date()>=new Date(
 })();
 
 // enquanto o sistema do DFL 4 não estiver ligado, a ficha (sem as fotos) vai pelo WhatsApp da organização
-function porWhats(d){const t=['DFL 4 — FICHA DE INSCRIÇÃO','Atleta: '+d.nome+(d.apelido?' ('+d.apelido+')':''),'Nascimento: '+d.nascimento+' · '+d.idade_esportiva+' anos · '+d.divisao,'Modalidade: '+d.modalidade+' · '+d.sexo,'Equipe: '+d.equipe+' · Treinador: '+d.treinador,'Cidade: '+d.cidade+'/'+d.uf,'Peso: '+d.peso+' kg (cat. '+d.categoria+') · Altura: '+d.altura+' cm','Cartel: '+d.vitorias+'V '+d.derrotas+'D','WhatsApp: '+d.whatsapp,'Emergência: '+d.emerg_nome+' '+d.emerg_tel,(d.resp_nome?'Responsável: '+d.resp_nome+' ('+d.resp_parentesco+') '+d.resp_tel:''),'Instagram: @'+(d.ig_atleta||'-')+' · Equipe: @'+d.ig_treinador,'Aceita cat. vizinha: '+d.c_vizinha+' · Reserva: '+d.c_reserva,'Termo '+d.termo_versao+' aceito: '+d.c_termo+' · Assinatura: '+d.assinatura+(d.assinatura_resp?' · Resp.: '+d.assinatura_resp:''),'','Vou mandar as 2 fotos (frente e perfil) aqui na conversa.'].filter(x=>x!=='').join('\n');
+function porWhats(d){const t=['DFL 4 — FICHA DE INSCRIÇÃO','Atleta: '+d.nome+(d.apelido?' ('+d.apelido+')':''),'Nascimento: '+d.nascimento+' · '+d.idade_esportiva+' anos · '+d.divisao,'Modalidade: '+d.modalidade+' · '+d.sexo,'Equipe: '+d.equipe+' · Treinador: '+d.treinador,'Cidade: '+d.cidade+'/'+d.uf,'Peso: '+d.peso+' kg (cat. '+d.categoria+') · Altura: '+d.altura+' cm','Cartel: '+d.vitorias+'V '+d.derrotas+'D','WhatsApp: '+d.whatsapp,'Emergência: '+d.emerg_nome+' '+d.emerg_tel,(d.resp_nome?'Responsável: '+d.resp_nome+' ('+d.resp_parentesco+') '+d.resp_tel:''),'Instagram: @'+(d.ig_atleta||'-')+' · Equipe: @'+d.ig_treinador,'Aceita cat. vizinha: '+d.c_vizinha+' · Reserva: '+d.c_reserva,(d.c_semi_fallback?'Semi-pro sem adversário → Amador avançado: '+d.c_semi_fallback:''),'Termo '+d.termo_versao+' aceito: '+d.c_termo+' · Assinatura: '+d.assinatura+(d.assinatura_resp?' · Resp.: '+d.assinatura_resp:''),'','Vou mandar as 2 fotos (frente e perfil) aqui na conversa.'].filter(x=>x!=='').join('\n');
   $("#ov").classList.remove('on');$("#next").disabled=false;try{localStorage.removeItem(DRAFT)}catch(e){}
   location.href='https://wa.me/'+CONFIG.WHATS_ORG+'?text='+encodeURIComponent(t)}
 async function enviar(){
@@ -517,7 +530,9 @@ async function enviar(){
   if(d.equipe==="__outra"){d.equipe=d.equipe_nova.trim();d.equipe_nova_flag="SIM"}
   ["c_vizinha","c_reserva"].forEach(n=>d[n]=f[n].checked?"SIM":"NÃO");d.c_collab=f.c_collab.checked?"SIM":"NÃO";d.c_segue=d.c_collab;
   d.idade_esportiva=idade();d.divisao=divisao(idade());
-  d.idade_no_evento=idade();d.menor=menor()?"SIM":"NÃO";d.termo_versao=CONFIG.TERMO_VERSAO;d.dispositivo=navigator.userAgent;d.enviado_em_local=new Date().toString();
+  {const L=+d.lutas||0,sp=semiSim();d.nivel=sp?'Semi-pro':nivel(L);d.semipro=semiOn()?(sp?'SIM':'NÃO'):'';d.c_semi_fallback=sp?(f.c_semi_fallback.checked?'SIM':'NÃO'):'';
+   d.modalidade=(d.modalidade||MODALIDADES[0])+' · '+d.nivel;}
+  d.idade_no_evento=idade();d.menor=menor()?"SIM":"NÃO";d.termo_versao=CONFIG.TERMO_VERSAO;d.dispositivo=(d.c_semi_fallback==='SIM'?'[SEMI-PRO: ACEITA AMADOR AVANÇADO] ':'')+navigator.userAgent;d.enviado_em_local=new Date().toString();
   d.arquivos=files;
   try{
     if(!CONFIG.ENDPOINT){porWhats(d);return}
