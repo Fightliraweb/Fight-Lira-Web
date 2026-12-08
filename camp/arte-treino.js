@@ -14,7 +14,7 @@ function quebra(x,t,max){const ws=t.split(' '),ls=[];let l='';ws.forEach(w=>{con
 async function gerarTreino(T,i){
  await Promise.all([document.fonts.load('80px Anton'),document.fonts.load('bold 40px Fira'),document.fonts.load('40px Fira')]);
  const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d');
- const img=s=>new Promise((ok,no)=>{const k=new Image();k.onload=()=>ok(k);k.onerror=no;k.src=s});
+ const img=s=>new Promise((ok,no)=>{const k=new Image();if(/^https?:/.test(String(s)))k.crossOrigin='anonymous';k.onload=()=>ok(k);k.onerror=no;k.src=k.crossOrigin?s+(String(s).includes('?')?'&':'?')+'cors=1':s});
  const CP=!!T.banner;// competidor: banner do cinturão + foto recortada; demais: arena + escudo Fight Lira
  const [bg,logo,esc,ft]=await Promise.all([img(CP?T.banner:'bg.jpg'),img('logo.png'),CP?null:img('../assets/img/logo-opt.webp').catch(()=>img('logo.png')),T.foto?img(T.foto).catch(()=>null):null]);
  const n=i+1,meta=T.meta,full=n>=meta,pct=Math.min(100,Math.round(100*n/meta)),early=pct<25;

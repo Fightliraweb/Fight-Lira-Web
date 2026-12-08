@@ -191,7 +191,7 @@ textarea.field{min-height:90px;resize:none;font-size:16px;margin-top:10px}
 
 <div id="modal" class="hide"></div>
 
-<script src="arte-treino.js"></script>
+<script src="arte-treino.js?v=20261207b"></script>
 <script>
 const $=s=>document.querySelector(s);
 const enc=new TextEncoder();
@@ -460,7 +460,7 @@ async function abrirComp(s){const m=$('#modal');m.classList.remove('hide');
  <button class="btn ghost" onclick="fechar()">FECHAR</button></div>`}
 async function gerarComp(C,s){
  await Promise.all([document.fonts.load('80px Anton'),document.fonts.load('bold 40px Fira'),document.fonts.load('40px Fira')]);
- const img=u=>new Promise((ok,no)=>{const k=new Image();k.onload=()=>ok(k);k.onerror=no;k.src=u});
+ const img=u=>new Promise((ok,no)=>{const k=new Image();if(/^https?:/.test(String(u)))k.crossOrigin='anonymous';k.onload=()=>ok(k);k.onerror=no;k.src=k.crossOrigin?u+(String(u).includes('?')?'&':'?')+'cors=1':u});
  const [bn,at,logo]=await Promise.all([img(C.banner||'bg.jpg'),img(D.foto),img('logo.png')]);
  const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d');const AC='#e3242b',BR='#0b0b0d',L=80,R=1000;
  const dias=Math.round((cD(C.luta)-cD(s))/864e5),S=cSemana(C,s),T=cTreino(C,s),ns=(C.semanas||[]).length;
@@ -713,7 +713,7 @@ function fichaJJ(total){const F=D.ficha;
 async function gerarCard(c){
   await Promise.all([document.fonts.load('80px Anton'),document.fonts.load('bold 40px Fira'),document.fonts.load('40px Fira')]);
   const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d');
-  const img=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s});
+  const img=s=>new Promise((ok,no)=>{const i=new Image();if(/^https?:/.test(String(s)))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=i.crossOrigin?s+(String(s).includes('?')?'&':'?')+'cors=1':s});
   const fs0=(D.ficha&&(D.ficha.fotoCard||D.ficha.foto))||D.fotoCard||D.foto;const [bg,foto,logo]=await Promise.all([img('bg.jpg'),fs0?img(fs0).catch(()=>null):null,img('logo.png')]);
   x.fillStyle='#0a0a0c';x.fillRect(0,0,1080,1920);
   x.globalAlpha=.55;x.drawImage(bg,0,0,1080,1080*bg.height/bg.width*1.8);x.globalAlpha=1;
