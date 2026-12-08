@@ -232,9 +232,9 @@
         <p class="cs" style="margin:-4px 0 12px">Cada luta confirmada é lançada no Instagram oficial do DFL, em colaboração com o atleta. Seu perfil precisa estar <b style="color:#fff">aberto (público)</b>.</p>
         <div class="field"><label class="l">Seu Instagram <span style="color:var(--gray);font-weight:500">(perfil aberto)</span> <em>*</em></label><div class="at"><span>@</span><input type="text" name="ig_atleta" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="seuperfil"></div><div class="msg">Informe seu @ do Instagram (perfil aberto).</div></div>
         <div class="field"><label class="l">Instagram do treinador ou da equipe <em>*</em></label><div class="at"><span>@</span><input type="text" name="ig_treinador" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="perfildaequipe" required></div><div class="msg">Informe o @ do treinador ou da equipe.</div></div>
-        <a class="follow" href="https://www.instagram.com/d.f.l.etapas/" target="_blank" rel="noopener">SEGUIR @D.F.L.ETAPAS ↗</a>
+        <a class="follow" href="https://www.instagram.com/dfl_desafio_de_muaythai/" target="_blank" rel="noopener">SEGUIR @DFL_DESAFIO_DE_MUAYTHAI ↗</a>
         <div id="igchecks">
-          <label class="check"><input type="checkbox" name="c_collab"><span>Sigo o <b>@d.f.l.etapas</b>, vou aceitar o <b>convite de colaboração</b> no post da minha luta e manter meu perfil aberto até o evento.</span></label>
+          <label class="check"><input type="checkbox" name="c_collab"><span>Sigo o <b>@dfl_desafio_de_muaythai</b>, vou aceitar o <b>convite de colaboração</b> no post da minha luta e manter meu perfil aberto até o evento.</span></label>
         </div>
         <p class="cs" id="igmenor" style="display:none;margin-top:10px">Atleta menor de 18 anos: o Instagram é opcional e o post da luta não será feito em colaboração com o perfil do atleta, só com o da equipe.</p>
       </div>
@@ -329,7 +329,7 @@
     <div class="proto" id="proto">#0000</div>
     <p id="donemsg">Guarde este número de protocolo. A organização confere a ficha e as fotos e fala com você pelo WhatsApp. O pagamento abre em 02/02/2027; a vaga é confirmada depois dele.</p>
     <a id="wasave" class="btn pri" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin:18px 0 14px">GUARDAR NO MEU WHATSAPP</a>
-    <p style="color:var(--gray)">Avisos, lutas casadas e cronograma chegam pelo WhatsApp e pelo Instagram @d.f.l.etapas.<br>Lembre: sem atestado médico, entregue até o dia da luta, o atleta não sobe ao ringue.</p>
+    <p style="color:var(--gray)">Avisos, lutas casadas e cronograma chegam pelo WhatsApp e pelo Instagram @dfl_desafio_de_muaythai.<br>Lembre: sem atestado médico, entregue até o dia da luta, o atleta não sobe ao ringue.</p>
   </section>
 
   <footer>DFL · ORGANIZAÇÃO OFICIAL · ALPINÓPOLIS–MG</footer>
@@ -509,7 +509,7 @@ function pagAberto(){return /pag=1/.test(location.search)||new Date()>=new Date(
 // janela de inscrição (?teste=1 libera para testes)
 (function(){const now=new Date(),teste=/teste=1/.test(location.search);
   if(teste){$("#janela").textContent="MODO TESTE · "+$("#janela").textContent;return}
-  if(now>new Date(CONFIG.FIM_GERAL)&&now<=new Date(CONFIG.FECHA)){$("#janela").innerHTML="REPESCAGEM ATÉ 25/04 · SÓ PARA VAGAS ABERTAS<br><span style='font-weight:500;letter-spacing:.06em'>Confira as vagas no Instagram @d.f.l.etapas antes de se inscrever</span>";}
+  if(now>new Date(CONFIG.FIM_GERAL)&&now<=new Date(CONFIG.FECHA)){$("#janela").innerHTML="REPESCAGEM ATÉ 25/04 · SÓ PARA VAGAS ABERTAS<br><span style='font-weight:500;letter-spacing:.06em'>Confira as vagas no Instagram @dfl_desafio_de_muaythai antes de se inscrever</span>";}
   if(now>new Date(CONFIG.FECHA)){f.style.display='none';
     const d=$("#done");d.style.display='block';d.querySelector('h2').textContent='INSCRIÇÕES ENCERRADAS';$("#proto").textContent='25/04/2027';
     d.querySelectorAll('p')[0].textContent='O prazo de inscrição do DFL 4 terminou. Fale com a organização pelo WhatsApp.';d.querySelectorAll('p')[1].textContent='';d.querySelector('.badge').style.display='none';return}
