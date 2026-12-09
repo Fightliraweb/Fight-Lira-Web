@@ -131,13 +131,14 @@ async function home(){V().innerHTML=topo()+'<div class="load">Carregando...</div
  <button class="btn gold" onclick="telaArtes()">ARTES DO TREINO · TODOS OS PRESENTES</button>
  ${nObs?`<div class="card item" onclick="telaObs()"><div class="av" style="border-color:var(--g)">✍</div><div><b>Observações dos alunos<span class="badge">${nObs}</span></b><span>Toque para ler</span></div><div class="go">LER ›</div></div>`:''}
  ${mts.map(mt=>`<div class="lab" style="margin-top:22px">${esc(mt.grupo)}</div>
- ${al(mt.id).map(a=>`<div class="card item" onclick="telaPersonal('${a.id}')">${avatar(a)}<div><b>${esc(a.nome_completo||a.nome)}</b><span>${a.aulas_mes/4}x por semana${a.camp_data?' · camp até '+br(a.camp_data):''}${a.pin_hash?'':' · ainda não criou a senha'}</span></div><div class="go">ABRIR ›</div></div>`).join('')}
+ ${al(mt.id).map(a=>`<div class="card item" onclick="telaPersonal('${a.id}')">${avatar(a)}<div><b>${esc(a.nome_completo||a.nome)}${novo(a)}</b><span>${a.aulas_mes/4}x por semana${a.camp_data?' · camp até '+br(a.camp_data):''}${a.pin_hash?'':' · ainda não criou a senha'}</span></div><div class="go">ABRIR ›</div></div>`).join('')}
  <button class="btn ghost" onclick="novoMT('${mt.id}')">+ NOVO ALUNO · ${esc(mt.grupo)}</button>
  <button class="btn ghost" onclick="telaSala('${mt.id}')">SALA ${esc(mt.grupo)} · senha, recado para todos, bloqueados</button>`).join('')}
  <button class="btn gold" onclick="telaVideosMT()">▶ VÍDEOS DO MUAY THAI</button>
- ${['JIU-JITSU ADULTO','JIU-JITSU KIDS'].map(g=>`<div class="lab" style="margin-top:22px">${g}</div>`+jj.filter(s=>s.grupo===g).map(s=>`<div class="card item" onclick="telaSala('${s.id}')"><div class="fx" style="background:${COR[s.conteudo.faixa]}"></div><div><b>${esc(s.titulo)}</b><span>${al(s.id).length} aluno${al(s.id).length===1?'':'s'}${al(s.id).length?' · '+al(s.id).map(a=>esc(a.nome)).join(', '):''}</span></div><div class="go">ABRIR ›</div></div>`).join('')).join('')}
+ ${['JIU-JITSU ADULTO','JIU-JITSU KIDS'].map(g=>`<div class="lab" style="margin-top:22px">${g}</div>`+jj.filter(s=>s.grupo===g).map(s=>`<div class="card item" onclick="telaSala('${s.id}')"><div class="fx" style="background:${COR[s.conteudo.faixa]}"></div><div><b>${esc(s.titulo)}</b><span>${al(s.id).length} aluno${al(s.id).length===1?'':'s'}${al(s.id).length?' · '+al(s.id).map(a=>esc(a.nome)+(novo(a)?' (NOVO)':'')).join(', '):''}</span></div><div class="go">ABRIR ›</div></div>`).join('')).join('')}
  <button class="btn ghost" style="margin-top:30px" onclick="sairProf()">SAIR DO MODO PROFESSOR</button>`;scrollTo(0,0)}
 const foto=p=>!p?'':/^https?:/.test(p)?p:p;
+const novo=a=>a&&a.auto_cadastro&&a.created_at&&(Date.now()-new Date(a.created_at))<7*864e5?'<span class="badge" style="background:var(--g);color:#111">NOVO</span>':'';
 
 // ===== ARTE DO TREINO (professor gera e envia pelo aluno) =====
 function cardArte(a,L){const ds=L.filter(x=>x.status==='p'||x.status==='r').map(x=>x.dia);if(!ds.length)return '';const u=ds[ds.length-1];

@@ -166,13 +166,8 @@ textarea.field{min-height:90px;resize:none;font-size:16px;margin-top:10px}
     <img src="logo.png" alt="Fight Lira">
     <h1>CAMP <span>FIGHT LIRA</span></h1>
     <p>Entre na sua Sala de Guerra</p>
-    <input id="lnome" class="field" placeholder="Seu nome (Muay Thai) ou sua faixa" autocomplete="given-name" autocapitalize="words">
-    <div class="pin" id="pin">
-      <input class="field" inputmode="numeric" maxlength="1" aria-label="Senha 1">
-      <input class="field" inputmode="numeric" maxlength="1" aria-label="Senha 2">
-      <input class="field" inputmode="numeric" maxlength="1" aria-label="Senha 3">
-      <input class="field" inputmode="numeric" maxlength="1" aria-label="Senha 4">
-    </div>
+    <input id="lnome" class="field" placeholder="Sua turma: Muay Thai, Personal ou sua faixa" autocomplete="off" autocapitalize="words">
+    <input id="lsenha" class="field" style="margin-top:12px;text-align:center;letter-spacing:6px;font-family:Anton;font-size:26px" placeholder="SENHA DA TURMA" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" aria-label="Senha da turma">
     <button class="btn" id="entrar">ENTRAR</button>
     <div class="err" id="lerr"></div>
   </div>
@@ -207,21 +202,17 @@ let TOK=store.get('camp-tok');
 function setD(d){ID=d.salaId||(d.tipo==='admin'?'professor':'x');if(d.tipo==='mt'&&d.ficha){d=Object.assign({},d.ficha,{tipo:'personal',salaId:d.salaId,mt:true,sala:d.sala})}D=d;if(d.tipo==='jj'&&!d.ficha&&!ADMIN){d.nomeCompleto=''}}
 
 // ---- login
-const pins=[...document.querySelectorAll('#pin input')];
-pins.forEach((p,i)=>{
-  p.addEventListener('input',()=>{p.value=p.value.replace(/\D/g,'').slice(-1);if(p.value&&pins[i+1])pins[i+1].focus();if(i===3&&p.value)entrar()});
-  p.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!p.value&&pins[i-1])pins[i-1].focus()});
-});
+$('#lsenha').addEventListener('keydown',e=>{if(e.key==='Enter')entrar()});
 $('#entrar').onclick=entrar;
 async function entrar(){
-  const nome=$('#lnome').value,senha=pins.map(p=>p.value).join('');
-  if(!norm(nome)||senha.length<4){$('#lerr').textContent='Digite seu nome e os 4 números da senha.';return}
+  const nome=$('#lnome').value,senha=$('#lsenha').value.trim().toUpperCase();
+  if(!norm(nome)||senha.length<3){$('#lerr').textContent='Escreva a sua turma e a senha da turma.';return}
   $('#entrar').textContent='ENTRANDO...';$('#lerr').textContent='';
   try{const r=await rpc('camp_entrar',{p_nome:nome,p_senha:senha});
     if(r.erro==='bloqueado')throw new Error('Muitas tentativas. Espere 15 minutos ou fale com o professor.');
-    if(!r.token)throw new Error('Nome ou senha não conferem. Confira com o professor.');
+    if(!r.token)throw new Error('Turma ou senha não conferem. Confira com o professor.');
     TOK=r.token;store.set('camp-tok',TOK);setD(r.dados);abrir()}
-  catch(e){$('#lerr').textContent=e.message==='rede'||e.message==='Failed to fetch'?'Sem conexão. Tente de novo.':e.message;pins.forEach(p=>p.value='');pins[0].focus()}
+  catch(e){$('#lerr').textContent=e.message==='rede'||e.message==='Failed to fetch'?'Sem conexão. Tente de novo.':e.message;$('#lsenha').value='';$('#lsenha').focus()}
   $('#entrar').textContent='ENTRAR';
 }
 (async()=>{if(TOK){try{const r=await rpc('camp_dados',{p_token:TOK});if(r.dados){setD(r.dados);abrir()}else{store.del('camp-tok');TOK=null}}catch(e){}}})();
@@ -636,13 +627,31 @@ async function enviarObs(){const t=$('#obs').value.trim();if(!t)return;$('#bobs'
 const COR={branca:'#f2f2f2',azul:'#1f6fd6',roxa:'#7b2fbf',marrom:'#7a4a2a',preta:'#111',cinza:'#8a8a8a',amarela:'#e6c200',laranja:'#e8781a',verde:'#2e9e4a'};
 function faixaSVG(f){const c=COR[f]||'#888';return `<svg viewBox="0 0 300 34" width="100%" height="30"><rect x="0" y="4" width="300" height="26" rx="5" fill="${c}" stroke="#444"/><rect x="210" y="4" width="62" height="26" fill="${f==='preta'?'#e0141f':'#111'}"/></svg>`}
 function semanaCiclo(){const ini=new Date('2026-11-30T00:00:00-03:00');const w=Math.floor((Date.now()-ini)/6048e5);return w<0?0:w%8}
-let CRIAR=false;
-function quemSou(){return `<div class="card" style="margin-top:28px"><div class="lab">${CRIAR?'Primeiro acesso':'Sua ficha individual'}</div><div class="mis">${CRIAR?'Crie sua senha pessoal':'Quem é você?'}</div>
+let CRIAR=false,CAD=false,VZ=2;
+function cadForm(){const pers=D.salaId==='personal';return `<div class="card" style="margin-top:28px"><div class="lab">Primeiro acesso</div><div class="mis">Faça o seu cadastro</div>
+  <input id="cnome" class="field" style="margin-top:12px" placeholder="Seu nome e sobrenome" autocapitalize="words" maxlength="40">
+  ${pers?`<div class="t" style="margin-top:12px;color:#ddd">Quantas vezes por semana você treina?</div><div style="display:flex;gap:10px;margin-top:8px">${[2,3].map(n=>`<button class="btn ${VZ===n?'':'ghost'}" style="margin:0;flex:1" onclick="VZ=${n};const a=$('#cnome').value;render();$('#cnome').value=a">${n}x</button>`).join('')}</div>`:''}
+  <input id="cpin" class="field" style="margin-top:12px;text-align:center;letter-spacing:10px;font-family:Anton;font-size:26px" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="Crie sua senha">
+  <input id="cpin2" class="field" style="margin-top:10px;text-align:center;letter-spacing:10px;font-family:Anton;font-size:26px" inputmode="numeric" maxlength="4" placeholder="repita" aria-label="Repita a senha">
+  <button class="btn" id="bcad" onclick="cadastrar()">CADASTRAR E ENTRAR</button><div class="err" id="cerr"></div>
+  <div class="t">Crie 4 números que só você sabe. É com eles que você entra na sua Sala de Guerra.</div>
+  <button class="btn ghost" onclick="CAD=false;render()">VOLTAR PARA A LISTA</button></div>`}
+async function cadastrar(){const n=$('#cnome').value.trim().replace(/\s+/g,' '),p=$('#cpin').value.trim();
+ if(n.length<2){$('#cerr').textContent='Escreva o seu nome.';return}
+ if(!/^\d{4}$/.test(p)){$('#cerr').textContent='A senha precisa ter 4 números.';return}
+ if(p!==$('#cpin2').value.trim()){$('#cerr').textContent='As duas senhas não são iguais.';return}
+ $('#bcad').textContent='CADASTRANDO...';
+ try{const r=await rpc('camp_cadastrar',{p_token:TOK,p_nome:n,p_pin:p,p_vezes:VZ});
+  if(r.erro){$('#cerr').textContent={existe:'Esse nome já está na lista. Volte e toque no seu nome.',nome:'Escreva só o seu nome, com letras.',bloqueado:'Muitos cadastros agora. Tente mais tarde ou fale com o professor.',sessao:'Sua entrada expirou. Saia e entre de novo.'}[r.erro]||'Não deu certo. Fale com o professor.';$('#bcad').textContent='CADASTRAR E ENTRAR';return}
+  CAD=false;CRIAR=false;setD(r.dados);ULT=JSON.stringify(r.dados);tab='hoje';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='hoje'));render();scrollTo(0,0);toast('Cadastro feito. Bem-vindo à sua Sala de Guerra.')}
+ catch(e){$('#cerr').textContent='Sem conexão. Tente de novo.';$('#bcad').textContent='CADASTRAR E ENTRAR'}}
+const BCAD=()=>CRIAR?'':`<button class="btn ghost" style="margin-top:14px" onclick="CAD=true;render()">NÃO ACHEI MEU NOME · QUERO ME CADASTRAR</button>`;
+function quemSou(){if(CAD)return cadForm();return `<div class="card" style="margin-top:28px"><div class="lab">${CRIAR?'Primeiro acesso':'Sua ficha individual'}</div><div class="mis">${CRIAR?'Crie sua senha pessoal':'Quem é você?'}</div>
   ${(D.alunos||[]).length?`<select id="fnome" class="field" style="margin-top:12px;appearance:none" onchange="CRIAR=false;$('#ferr').textContent=''">${CRIAR?'':'<option value="">Escolha seu nome</option>'}${D.alunos.map(n=>`<option ${CRIAR&&n===CRIAR?'selected':''}>${esc(n)}</option>`).join('')}</select>
   <input id="fpin" class="field" style="margin-top:10px;text-align:center;letter-spacing:10px;font-family:Anton;font-size:26px" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="Senha pessoal">
   ${CRIAR?`<input id="fpin2" class="field" style="margin-top:10px;text-align:center;letter-spacing:10px;font-family:Anton;font-size:26px" inputmode="numeric" maxlength="4" placeholder="repita" aria-label="Repita a senha">`:''}
   <button class="btn" id="bfi" onclick="abrirFicha()">${CRIAR?'CRIAR E ENTRAR':'ENTRAR NA MINHA FICHA'}</button><div class="err" id="ferr"></div>
-  <div class="t">${CRIAR?'Escolha 4 números que só você sabe. Esqueceu? O professor zera e você cria de novo.':'Primeira vez? Escolha seu nome e toque em entrar: você cria sua senha.'}</div>`:`<div class="t" style="margin-top:8px">O professor ainda vai cadastrar você nesta sala.</div>`}</div>`}
+  <div class="t">${CRIAR?'Escolha 4 números que só você sabe. Esqueceu? O professor zera e você cria de novo.':'Primeira vez? Escolha seu nome e toque em entrar: você cria sua senha.'}</div>${BCAD()}`:`<div class="t" style="margin-top:8px">Ninguém cadastrado ainda. Seja o primeiro.</div>${BCAD()}`}</div>`}
 async function abrirFicha(){const n=$('#fnome').value,p=$('#fpin').value.trim();if(!n){$('#ferr').textContent='Escolha seu nome.';return}
  if(CRIAR){if(!/^\d{4}$/.test(p)){$('#ferr').textContent='A senha precisa ter 4 números.';return}if(p!==$('#fpin2').value.trim()){$('#ferr').textContent='As duas senhas não são iguais.';return}}
  else if(p&&!/^\d{4}$/.test(p)){$('#ferr').textContent='A senha tem 4 números.';return}
