@@ -264,19 +264,19 @@ const conqs=()=>(D.ficha?D.ficha.conquistas:D.conquistas)||[];
 function topo(){return (ADMIN?`<div onclick="painel()" style="font-size:13px;font-weight:700;letter-spacing:1px;color:var(--g);margin-bottom:10px;cursor:pointer">← TODAS AS SALAS</div>`:'')+`<div class="top"><div class="brand"><img src="logo.png" alt=""><b>CAMP <span>FIGHT LIRA</span></b></div>
 <div class="ic" onclick="sair()" title="Sair"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ddd" stroke-width="2"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></div></div>`}
 const fotoHero=f=>/-hero\.(webp|png)$/i.test(String(f||''));// foto recortada (sem fundo): topo grande igual ao do competidor
-function perfilHero(fo,nome,sub){fo=fo||D.foto;const nm=String(nome||D.nomeCompleto||'').toUpperCase();sub=sub||(String(D.plano||'').toUpperCase()+(D.dias?' · '+String(D.dias).toUpperCase():''));
+const SIL='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34343c"/><stop offset=".6" stop-color="#1b1b20"/><stop offset="1" stop-color="#0e0e11"/></linearGradient></defs><path fill="url(#g)" stroke="rgba(255,80,90,.6)" stroke-width="4" d="M450 150c-92 0-150 72-150 170 0 70 26 128 66 160l-4 62c-6 30-30 44-66 54-110 28-178 62-210 128-28 58-36 200-36 476h800c0-276-8-418-36-476-32-66-100-100-210-128-36-10-60-24-66-54l-4-62c40-32 66-90 66-160 0-98-58-170-150-170z"/></svg>');
+function perfilHero(fo,nome,sub){fo=fotoHero(fo)?fo:'';const sem=!fo;const nm=String(nome||D.nomeCompleto||'').toUpperCase();sub=sub||(String(D.plano||'').toUpperCase()+(D.dias?' · '+String(D.dias).toUpperCase():''));
  return `<div style="position:relative;margin:6px -20px 0;height:520px;overflow:hidden">
  <div style="position:absolute;inset:0;background:url('bg.jpg') center 30%/cover;filter:brightness(.45) contrast(1.15)"></div>
  <img src="../assets/img/logo-opt.webp" onerror="this.src='logo.png'" alt="" style="position:absolute;left:-40px;top:40px;width:340px;opacity:.22">
  <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,12,.15) 0%,rgba(10,10,12,.35) 45%,rgba(120,6,12,.55) 100%),linear-gradient(180deg,rgba(10,10,12,.55) 0%,rgba(10,10,12,0) 30%,rgba(10,10,12,0) 60%,#0a0a0c 97%)"></div>
- <img src="${esc(fo)}" alt="" style="position:absolute;right:-6%;bottom:96px;height:400px;max-width:none;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent);filter:drop-shadow(0 0 2px rgba(255,60,70,.9)) drop-shadow(0 0 22px rgba(224,20,31,.55))">
+ <img src="${sem?SIL:esc(fo)}" alt="" style="position:absolute;right:-6%;bottom:96px;height:400px;max-width:none;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent);filter:drop-shadow(0 0 2px rgba(255,60,70,.9)) drop-shadow(0 0 22px rgba(224,20,31,.55))">
+ ${sem?`<div style="position:absolute;right:-6%;bottom:290px;width:300px;text-align:center;font-family:Anton;font-size:22px;letter-spacing:2px;color:rgba(255,255,255,.85);text-shadow:0 2px 12px #000">${podeFoto()?'SUA FOTO AQUI':'SEM FOTO'}</div>`:''}
  <div style="position:absolute;left:0;right:0;bottom:0;padding:0 20px 8px">
   <div style="font-size:12px;font-weight:700;letter-spacing:4px;color:var(--r)">CAMP FIGHT LIRA</div>
   <div style="font-family:Anton;font-size:${nm.length>14?40:46}px;line-height:1.05;white-space:nowrap;text-shadow:0 2px 20px #000">${esc(nm)}</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><span style="background:rgba(10,10,12,.7);border:1px solid rgba(232,176,74,.6);color:var(--g);font-weight:700;font-size:11px;letter-spacing:2px;padding:6px 10px;border-radius:6px">${esc(sub)}</span>${btnFotoHero()}</div></div></div>`}
-function perfil(){if(fotoHero(D.foto))return perfilHero();return `<div class="prof"><div class="av">${D.foto?`<img src="${esc(D.foto)}" alt="">`:avIni(D.nomeCompleto)}</div>
-<div class="nm">${esc(D.nomeCompleto)}</div><div class="inf">${esc(D.plano)}${D.dias?' · '+esc(D.dias):''}</div>${btnFotoNova()}
-</div>`}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><span style="background:rgba(10,10,12,.7);border:1px solid rgba(232,176,74,.6);color:var(--g);font-weight:700;font-size:11px;letter-spacing:2px;padding:6px 10px;border-radius:6px">${esc(sub)}</span>${sem?btnFotoHero(true):btnFotoHero()}</div></div></div>${sem&&podeFoto()?`<div style="margin:4px 0 6px;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(232,176,74,.7);background:rgba(232,176,74,.1);font-size:14px;line-height:1.45;color:#f3c46a"><b>Coloque a sua foto de atleta.</b> O app tira o fundo e deixa grande, igual à dos atletas da equipe.</div>`:''}`}
+function perfil(){return perfilHero(D.foto)}
 function barra(){let h='';for(let i=0;i<D.aulasMes;i++){const v=D.presencas[i];h+=`<i class="${v||''}"></i>`}
  const cheia=presentes()>=D.aulasMes,ex=extras();
  return `<div class="card ${cheia?'done':''}"><div class="lab ${cheia?'gold':''}">${cheia?'Mês 100% ★':'Barra do mês · '+presentes()+' de '+D.aulasMes}</div><div class="bar">${h}</div>
@@ -584,7 +584,7 @@ function jjProx(){const C=jjCats();let foco=null,fc=-1;C.forEach((c,ci)=>c.its.f
  return {lab:'Seu próximo passo',txt:esc(D.rumo||'Rumo à próxima faixa'),go:'evol'}}
 function jjHome(){const F=D.ficha,C=jjCats(),its=C.flatMap(c=>c.its),total=jjTotal(),pts=its.reduce((a,t)=>a+(t.prova||0),0),pct=total?Math.round(pts/(total*3)*100):0,R=D.regra||{},aul=+R.aulas||0,at=F.aulasTotal||0,w=semanaCiclo(),cic=(D.ciclo||[])[w],T=fonteTreino(),pres=(F.presencas||[]).filter(x=>x==='p'||x==='r').length,lb=its.map(t=>t.luta),k=contaBol(lb);
  const ini=(F.nomeCompleto||D.nomeCompleto||'?').trim()[0].toUpperCase();
- const hero=fotoHero(F.foto)?perfilHero(F.foto,F.nomeCompleto||D.nomeCompleto,'JIU-JITSU · FAIXA '+String(D.faixa||'').toUpperCase()):`<div class="prof"><div class="av" style="background:linear-gradient(160deg,${COR[D.faixa]},#8a0710)">${F.foto?`<img src="${esc(F.foto)}" alt="">`:`<div style="width:100%;height:100%;border-radius:50%;background:#141416;display:flex;align-items:center;justify-content:center;font-family:Anton;font-size:56px;border:3px solid var(--bg)">${esc(ini)}</div>`}</div><div class="nm">${esc(F.nomeCompleto||D.nomeCompleto)}</div><div class="inf">Jiu-Jitsu · Faixa ${esc(D.faixa)}</div><div style="max-width:260px;margin:12px auto 0">${faixaSVG(D.faixa)}</div>${btnFotoNova()}</div>`;
+ const hero=perfilHero(F.foto||'',F.nomeCompleto||D.nomeCompleto,'JIU-JITSU · FAIXA '+String(D.faixa||'').toUpperCase());
  const foco=`<div class="foco"><div>${cic?`<div class="lab gold">Foco da semana</div><b>${esc(cic.pos)}</b>`:`<div class="lab">${esc(D.sala)}</div><b>${esc(D.rumo||'')}</b>`}</div><div style="text-align:right"><div class="lab">Aulas na faixa</div><b style="font-family:Anton;font-weight:400;font-size:22px;color:var(--g)">${at}${aul?' de '+aul:''}</b></div></div>`;
  return topo()+hero+faixaPal()+nextCard(jjProx())+foco+`<div class="bgrid">`+
  bt({t:'presenca',i:'cal',v:pres,ve:F.aulasMes?'DE '+F.aulasMes:'NO MÊS',n:'Presença',extra:F.aulasMes?miniBar(F):''})+
@@ -817,7 +817,7 @@ const FOTO_FN='https://nvwmxcgxmevvnlhvzvza.supabase.co/functions/v1/camp-foto';
 function podeFoto(){if(typeof ADMIN!=='undefined'&&ADMIN)return false;if(D.comp)return false;if(D.tipo==='jj')return !!D.ficha;return true}
 function avIni(n){return `<div style="width:100%;height:100%;border-radius:50%;background:#141416;display:flex;align-items:center;justify-content:center;font-family:Anton;font-size:56px;border:3px solid var(--bg)">${esc((String(n||'?').trim()[0]||'?').toUpperCase())}</div>`}
 function btnFotoNova(){if(!podeFoto())return '';const tem=D.tipo==='jj'?D.ficha&&D.ficha.foto:D.foto;return `<div><button class="fbtn" onclick="fotoAbrir()">${IC_CAM}${tem?'TROCAR MINHA FOTO':'COLOCAR MINHA FOTO'}</button></div>`}
-function btnFotoHero(){return podeFoto()?`<button class="fbtn h" onclick="fotoAbrir()">${IC_CAM}TROCAR FOTO</button>`:''}
+function btnFotoHero(nova){return podeFoto()?`<button class="fbtn h" onclick="fotoAbrir()">${IC_CAM}${nova?'COLOCAR MINHA FOTO':'TROCAR FOTO'}</button>`:''}
 function fotoAbrir(){const m=$('#modal');m.classList.remove('hide');
  m.innerHTML=`<div class="in"><div class="k">SALA DE GUERRA</div><h3>Sua foto de atleta</h3>
  <div class="t" style="text-align:left;line-height:1.55;color:#bbb;font-size:15px">O app tira o fundo sozinho e deixa sua foto recortada, igual à dos atletas da equipe.<br><br><b style="color:#fff">Para ficar forte:</b><br>• de frente, da cintura para cima<br>• com luz boa no rosto<br>• de preferência de luva ou de kimono<br><br><span style="color:#888;font-size:13px">Na primeira vez o app baixa o recortador (pesado). Use o Wi-Fi.</span></div>
@@ -840,16 +840,24 @@ async function fotoArq(inp){const f=inp.files&&inp.files[0];if(!f)return;const m
 let FE=null;
 function fotoEditor(blob){const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{
  // corta as bordas transparentes para centralizar o atleta
- const t=document.createElement('canvas');t.width=im.width;t.height=im.height;const tx=t.getContext('2d');tx.drawImage(im,0,0);const d=tx.getImageData(0,0,t.width,t.height).data;let x0=t.width,y0=t.height,x1=0,y1=0;
- for(let y=0;y<t.height;y+=2)for(let x=0;x<t.width;x+=2)if(d[(y*t.width+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
- if(x1<=x0||y1<=y0){fotoErro('O recortador não achou ninguém na foto. Tente outra, de frente e com boa luz.');return}
- const W=900,H=1200,bw=x1-x0,bh=y1-y0,s=Math.min(W*.92/bw,H*.95/bh);
- FE={im,x0,y0,bw,bh,s,cx:W/2,by:H,W,H};
- $('#modal').innerHTML=`<div class="in"><div class="k">SALA DE GUERRA</div><h3>Ajuste sua foto</h3><div class="t" style="font-size:14px;color:#bbb">Arraste para enquadrar. Use dois dedos para aproximar.</div>
+ // acha a pessoa (maior mancha), ignora sujeira solta (marca d'agua, objetos)
+ const k=Math.min(1,240/Math.max(im.width,im.height)),gw=Math.max(1,Math.round(im.width*k)),gh=Math.max(1,Math.round(im.height*k));
+ const t=document.createElement('canvas');t.width=gw;t.height=gh;const tx=t.getContext('2d');tx.drawImage(im,0,0,gw,gh);const d=tx.getImageData(0,0,gw,gh).data;
+ const lab=new Int32Array(gw*gh);let melhor=null;
+ for(let p=0;p<gw*gh;p++){if(lab[p]||d[p*4+3]<=40)continue;const id=p+1,fila=[p];lab[p]=id;let n=0,a0=gw,b0=gh,a1=0,b1=0;
+  while(fila.length){const q=fila.pop(),qx=q%gw,qy=(q/gw)|0;n++;if(qx<a0)a0=qx;if(qx>a1)a1=qx;if(qy<b0)b0=qy;if(qy>b1)b1=qy;
+   for(const v of [q-1,q+1,q-gw,q+gw]){if(v<0||v>=gw*gh||lab[v]||d[v*4+3]<=40)continue;if((v===q-1&&qx===0)||(v===q+1&&qx===gw-1))continue;lab[v]=id;fila.push(v)}}
+  if(!melhor||n>melhor.n)melhor={n,a0,b0,a1,b1}}
+ if(!melhor||melhor.n<gw*gh*.02){fotoErro('O recortador não achou ninguém na foto. Tente outra, de frente e com boa luz.');return}
+ const x0=Math.max(0,Math.floor(melhor.a0/k)),y0=Math.max(0,Math.floor(melhor.b0/k)),x1=Math.min(im.width,Math.ceil((melhor.a1+1)/k)),y1=Math.min(im.height,Math.ceil((melhor.b1+1)/k));
+ // padrao grande: se veio corpo inteiro, enquadra da cabeca ate a cintura
+ const W=900,H=1200,bw=x1-x0,bh=Math.round(Math.min(y1-y0,Math.max(bw*1.25,(y1-y0)*.5))),s=Math.min(W*.96/bw,H*.97/bh);
+ FE={im,x0,y0,bw,bh,s,smin:s*.9,cx:W/2,by:H,W,H};
+ $('#modal').innerHTML=`<div class="in"><div class="k">SALA DE GUERRA</div><h3>Sua foto ficou assim</h3><div class="t" style="font-size:14px;color:#bbb">O app já recortou e deixou grande. Se quiser, arraste para ajustar.</div>
  <div class="fed" id="fed"><canvas id="fcv" width="${W}" height="${H}"></canvas></div>
  <button class="btn" id="fsalvar" onclick="fotoSalvar()">SALVAR MINHA FOTO</button><button class="btn ghost" onclick="fotoAbrir()">ESCOLHER OUTRA</button><button class="btn ghost" onclick="fechar()">CANCELAR</button></div>`;
  fotoDesenha();fotoGestos($('#fed'))};im.onerror=()=>fotoErro('Não consegui abrir a foto recortada.');im.src=u}
-function fotoDesenha(alvo){const c=alvo||$('#fcv');if(!c||!FE)return;const x=c.getContext('2d'),{im,x0,y0,bw,bh,s,cx,by,W,H}=FE;x.clearRect(0,0,W,H);const w=bw*s,h=bh*s;x.drawImage(im,x0,y0,bw,bh,cx-w/2,by-h,w,h)}
+function fotoDesenha(alvo){const c=alvo||$('#fcv');if(!c||!FE)return;if(FE.s<FE.smin)FE.s=FE.smin;const x=c.getContext('2d'),{im,x0,y0,bw,bh,s,cx,by,W,H}=FE;x.clearRect(0,0,W,H);const w=bw*s,h=bh*s;x.drawImage(im,x0,y0,bw,bh,cx-w/2,by-h,w,h)}
 function fotoGestos(el){const P=new Map();let ini=null;
  const st=()=>{const v=[...P.values()];if(v.length>=2){const dx=v[0].x-v[1].x,dy=v[0].y-v[1].y;ini={d:Math.hypot(dx,dy),s:FE.s,mx:(v[0].x+v[1].x)/2,my:(v[0].y+v[1].y)/2,cx:FE.cx,by:FE.by}}else if(v.length===1)ini={x:v[0].x,y:v[0].y,cx:FE.cx,by:FE.by,s:FE.s};else ini=null};
  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});st()};
