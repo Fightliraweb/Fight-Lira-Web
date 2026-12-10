@@ -2,22 +2,15 @@
 // A cor e a porcentagem seguem a SEMANA DO MÊS (camp), não a presença. Sem ctx.filter: funciona também no iPhone.
 const FASES=['PREPARAÇÃO','DISCIPLINA','DOMÍNIO','VITÓRIA'];
 const MESES_N=['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
-const SEMANAS=[
- {cor:'vermelho',ac:'#ff2a33',g1:'236,28,38',g2:'120,6,14',tint:[255,60,60],rim:[255,50,55],nome:[[0,'#ffffff'],[.6,'#ffffff'],[1,'#ffc9c9']]},
- {cor:'bronze',ac:'#e08a4e',g1:'190,88,36',g2:'84,34,12',tint:[225,130,75],rim:[255,140,75],nome:[[0,'#ffe0c8'],[.48,'#d98a52'],[1,'#8a4620']]},
- {cor:'prata',ac:'#dfe6ee',g1:'150,164,182',g2:'58,66,78',tint:[205,215,230],rim:[225,235,255],nome:[[0,'#ffffff'],[.45,'#cfd6de'],[1,'#7f8a96']]},
- {cor:'ouro',ac:'#ffcf5c',g1:'232,172,44',g2:'116,76,8',tint:[255,205,100],rim:[255,208,95],nome:[[0,'#fff6cf'],[.48,'#ffd15c'],[1,'#b27a12']]}];
-// enquadramento feito à mão (s escala, l esquerda, top topo da cabeça, h rosto, st força da luz). Foto nova cai no automático.
+// v4 (10/12/2026): layout do Otávio — fundo da arena, brilho vermelho, brasão atrás do atleta, sombra preta em volta dele.
+// Vermelho nas 3 primeiras semanas; dourado na última (prêmio de quem fecha o mês).
+const COR_V={g:'190,10,20',ac:'#ff2a33',fx:['#c4000c','#ff3b46','#c4000c']},COR_O={g:'200,140,20',ac:'#ffcf5c',fx:['#8a5a08','#ffcf5c','#8a5a08']};
+// ajuste à mão por foto (s escala, x esquerda, top topo da cabeça na foto). raw = desenha sem tratar.
 const QUADROS=[
- [/dayane-romao-hero/,{s:1.3,l:94,top:101,h:[515,290],st:1,ex:0}],
- [/douglas-22c93f9d-hero/,{s:1.12,l:-22,top:139,h:[480,340],st:.2,ss:80}],
- [/joao-antonio-4f615e34-hero/,{s:1.15,l:30,top:122,h:[480,330],st:.5}],
- [/giovanne-af640ffc-hero/,{s:1.2,l:32,top:196,h:[260,420],st:0,dy:95}],
- [/yarlo-6794c9c3-hero/,{s:1,l:204,top:120,h:[480,400],st:0,dy:45}],
- [/1238e5ab-121d-45d2-b19f-291769d5ceb9-9019ddc7-hero/,{s:1.5,l:-241,top:220,h:[616,360],st:1}],
- [/otavio-ramos-hero/,{s:1.157,l:19,top:116,h:[590,330],st:.3,dy:40,ss:84,ny:.93}],// ny: encolhe a altura do nome para o acento não encostar no título
- [/erick2-hero/,{s:1.08,l:0,top:16,raw:1}],// foto do Erick: não mexer
- [/luis-hero/,{s:.86,l:341,top:0,raw:1,dy:10}]];// foto do Caçador: não mexer
+ [/otavio-ramos-hero/,{raw:1,s:.983,x:265,top:113}],
+ [/giovanne-af640ffc-hero/,{ex:1.55}],// foto escura: clareia
+ [/erick2-hero/,{raw:1}],// foto do Erick: não mexer
+ [/luis-hero/,{raw:1}]];// foto do Caçador: não mexer
 // semana do mês de segunda a domingo; começo de mês com menos de 4 dias junta com a semana seguinte
 function semanaMes(dia){const y=+dia.slice(0,4),m=+dia.slice(5,7),d=+dia.slice(8,10),w=new Date(y,m-1,1).getDay();let f=w===0?1:8-w;if(f<4)f+=7;return d<=f?1:Math.min(4,1+Math.ceil((d-f)/7))}
 function txtSp(x,t,px,py,sp,align){// texto com espaçamento entre letras
@@ -31,14 +24,15 @@ function borra(src,w,h,sig){// desfoque por caixas, 3 passadas
   for(let y=0;y<h;y++){const o=y*w;let s=a[o]*r;for(let i=0;i<=r;i++)s+=a[o+Math.min(i,w-1)];for(let i=0;i<w;i++){b[o+i]=s/n;s+=a[o+Math.min(i+r+1,w-1)]-a[o+Math.max(i-r,0)]}}
   for(let i=0;i<w;i++){let s=b[i]*r;for(let y=0;y<=r;y++)s+=b[i+Math.min(y,h-1)*w];for(let y=0;y<h;y++){a[i+y*w]=s/n;s+=b[i+Math.min(y+r+1,h-1)*w]-b[i+Math.max(y-r,0)*w]}}}
  return a}
-function quadroAuto(ft){// acha a pessoa, centraliza e encosta na borda o lado que veio cortado
+function quadroAuto(ft,fix){// acha a pessoa: topo da cabeça em 210, foto grande até o pé do cartaz, rosto à direita do brasão
  const k=240/Math.max(ft.width,ft.height),w=Math.round(ft.width*k),h=Math.round(ft.height*k),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(ft,0,0,w,h);
  const d=x.getImageData(0,0,w,h).data,op=(i,y)=>d[(y*w+i)*4+3]>90;let x0=w,x1=0,y0=h;
  for(let y=0;y<h;y++){let n=0;for(let i=0;i<w;i++)if(op(i,y)){n++;if(i<x0)x0=i;if(i>x1)x1=i}if(n>3&&y<y0)y0=y}
  if(x1<=x0)return null;let sx=0,n=0;for(let y=y0;y<y0+h*.16&&y<h;y++)for(let i=0;i<w;i++)if(op(i,y)){sx+=i;n++}
- const reto=q=>{let m=0;for(let y=0;y<h*.8;y++)if(op(q,y))m++;return m>h*.07},E=reto(Math.min(x0+1,w-1)),D=reto(Math.max(x1-1,0)),X0=x0/k,X1=(x1+1)/k,bw=X1-X0;
- let s=Math.min(1000/bw,1.35*900/ft.width);if(E&&D)s=1090/bw;const l=E&&D?540-(X0+X1)/2*s:E?-4-X0*s:D?1084-X1*s:540-(X0+X1)/2*s;
- return {s,l,top:y0/k,h:[n?sx/n/k:ft.width/2,y0/k+230],st:.4,dy:40,ss:84}}
+ const reto=q=>{let m=0;for(let y=0;y<h*.8;y++)if(op(q,y))m++;return m>h*.07},D=reto(Math.max(x1-1,0)),X0=x0/k,X1=(x1+1)/k,top=y0/k,fx=n?sx/n/k:(X0+X1)/2;
+ let s=1300/(ft.height-top);s=Math.min(s,1000/(X1-X0),1.8);if(fix&&fix.s)s=fix.s;
+ let xx=D?1084-X1*s:700-fx*s;xx=Math.min(xx,1080-X1*s+40);
+ return Object.assign({s,x:xx,top,h:[fx,top+230],st:.4,dy:-140},fix||{})}
 function trataFoto(ft,Q,S){// tratamento de cinema: só luz, cor e contorno; rosto e corpo ficam como são
  const s=Q.s,H0=Math.min(ft.height,Math.ceil(Q.top+(1010-(Q.dy||0))/s)),w=Math.round(ft.width*s),h=Math.round(H0*s),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
  x.imageSmoothingQuality='high';x.drawImage(ft,0,0,ft.width,H0,0,0,w,h);if(Q.raw)return c;
@@ -52,7 +46,7 @@ function trataFoto(ft,Q,S){// tratamento de cinema: só luz, cor e contorno; ros
  for(let i=0,j=0,q=0;i<N;i++,j+=4,q+=3){if(!b1[i])continue;const L0=(.3*d[j]+.59*d[j+1]+.11*d[j+2])/255,dt=b1[i]>.98?(Y[i]-y3[i])*.35+(Y[i]-y2[i])*.15*Math.min(1,r2[i]*r2[i]):0;
   for(let k=0;k<3;k++){const v=cl(L0+(d[j+k]/255-L0)*.78+dt)*255,a=v|0,f=v-a;C[q+k]=tom[a]*(1-f)+tom[Math.min(255,a+1)]*f}
   if(b1[i]>.9&&i<lim*w){hist[(.3*C[q]+.59*C[q+1]+.11*C[q+2])*255|0]++;nh++}}
- let ac=0,p=0;while(p<255&&(ac+=hist[p])<nh*.92)p++;const ex=Q.ex===0?1:Math.max(.85,Math.min(1.7,.66/Math.max(.05,p/255)));
+ let ac=0,p=0;while(p<255&&(ac+=hist[p])<nh*.92)p++;const ex=Q.ex>0?Q.ex:Q.ex===0?1:Math.max(.85,Math.min(1.7,.66/Math.max(.05,p/255)));
  const [hx,hy]=Q.h,st=Q.st,T=S.tint,R=S.rim;
  for(let y=0,i=0;y<h;y++){const sy=y/s,er=Math.max(.2,Math.min(1,1.15-(sy-100)/1100));for(let X=0;X<w;X++,i++){const j=i*4,q=i*3;if(!b1[i]){d[j+3]=0;continue}const sx=X/s;
   const dd=Math.sqrt(((sx-hx)/330)**2+((sy-hy)/400)**2);let l=Math.max(.42,Math.min(1.1,1.1-.5*Math.max(0,Math.min(1.3,dd-.45))));l=1-(1-l)*(.35+.65*st);
@@ -65,45 +59,37 @@ async function gerarTreino(T,i){
  await Promise.all([document.fonts.load('80px Anton','AÇÃO'),document.fonts.load('bold 40px Fira','AÇÃO')]);
  const img=s=>new Promise((ok,no)=>{const k=new Image();if(/^https?:/.test(String(s)))k.crossOrigin='anonymous';k.onload=()=>ok(k);k.onerror=no;k.src=k.crossOrigin?s+(String(s).includes('?')?'&':'?')+'cors=1':s});
  const CP=!!T.banner,hero=/-hero\.(webp|png)$/i.test(String(T.foto||''));
- const [bg,esc,f0]=await Promise.all([img(CP?T.banner:'bg.jpg'),img('../assets/img/logo-opt.webp').catch(()=>img('logo.png')),hero?img(T.foto).catch(()=>null):null]);
- const dia=T.lista[i],M=+dia.slice(5,7),sem=semanaMes(dia),S=SEMANAS[sem-1],AC=S.ac,BR='#09090b',W=1080,H=1920;
- let Q=null,ft=null;if(f0){const m=QUADROS.find(q=>q[0].test(T.foto));Q=m?m[1]:quadroAuto(f0);if(Q)ft=trataFoto(f0,Q,S)}
+ const [bg,esc,f0]=await Promise.all([img(CP?T.banner:'bg.jpg').catch(()=>img('bg.jpg')),img('../assets/img/logo-opt.webp').catch(()=>img('logo.png')),hero?img(T.foto).catch(()=>null):null]);
+ const dia=T.lista[i],M=+dia.slice(5,7),sem=semanaMes(dia),C=sem===4?COR_O:COR_V,AC=C.ac,W=1080,H=1920;
+ let Q=null,ft=null;if(f0){const m=QUADROS.find(q=>q[0].test(T.foto));Q=m&&m[1].x!=null?m[1]:quadroAuto(f0,m&&m[1]);if(Q)ft=trataFoto(f0,Object.assign({},Q,{dy:Q.dy==null?-140:Q.dy}),{tint:[230,224,220],rim:[0,0,0]})}
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.textBaseline='alphabetic';let g;
- const lin=(x0,y0,x1,y1,st,a,b,c,d)=>{const q=x.createLinearGradient(x0,y0,x1,y1);st.forEach(s=>q.addColorStop(s[0],s[1]));x.fillStyle=q;x.fillRect(a,b,c,d)};
  const som=(c,b)=>{x.shadowColor=c;x.shadowBlur=b},semSom=()=>{x.shadowColor='transparent';x.shadowBlur=0};
- // fundo: luz da cor da semana + arena (competidor: banner do cinturão)
- x.fillStyle=BR;x.fillRect(0,0,W,H);
- x.save();x.translate(640,800);x.scale(800,900);g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgb(${S.g1})`);g.addColorStop(.42,`rgba(${S.g2},.9)`);g.addColorStop(1,'rgba(9,9,11,1)');x.fillStyle=g;x.fillRect(-1,-1.2,2.2,3);x.restore();
- if(CP){const bh=900,bw=bg.width*bh/bg.height,bx=215-bw*.527,by=610,c=document.createElement('canvas');c.width=W;c.height=bh;const k=c.getContext('2d');k.drawImage(bg,bx,0,bw,bh);
-  k.globalCompositeOperation='color';k.globalAlpha=.45;k.fillStyle=`rgb(${S.g1})`;k.fillRect(0,0,W,bh);k.globalCompositeOperation='source-over';k.globalAlpha=1;k.fillStyle='rgba(9,9,11,.12)';k.fillRect(0,0,W,bh);
-  k.globalCompositeOperation='destination-in';let q=k.createLinearGradient(0,0,0,bh);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.16,'#000');q.addColorStop(1,'#000');k.fillStyle=q;k.fillRect(0,0,W,bh);
-  q=k.createLinearGradient(0,0,W,0);q.addColorStop(0,'#000');q.addColorStop(.4,'#000');q.addColorStop(Math.min(1,(bx+bw)/W-.01),'rgba(0,0,0,0)');q.addColorStop(1,'rgba(0,0,0,0)');k.fillStyle=q;k.fillRect(0,0,W,bh);x.drawImage(c,0,by)}
- else{const c=document.createElement('canvas');c.width=W;c.height=1330;const k=c.getContext('2d');k.drawImage(bg,-900,0,2900,1330);const I=k.getImageData(0,0,W,1330),d=I.data;for(let j=0;j<d.length;j+=4){const v=((.3*d[j]+.59*d[j+1]+.11*d[j+2]-128)*1.5+128)*1.05;d[j]=d[j+1]=d[j+2]=v}k.putImageData(I,0,0);x.globalCompositeOperation='soft-light';x.drawImage(c,0,0);x.globalCompositeOperation='source-over'}
- const dx=.9272*860.3,dy=.3746*860.3;lin(540-dx,960-dy,540+dx,960+dy,[[0,'rgba(255,255,255,0)'],[.3,'rgba(255,255,255,0)'],[.302,'rgba(255,255,255,.11)'],[.43,'rgba(255,255,255,.01)'],[.432,'rgba(255,255,255,0)'],[.62,'rgba(255,255,255,0)'],[.622,'rgba(255,255,255,.09)'],[.72,'rgba(255,255,255,0)'],[1,'rgba(255,255,255,0)']],0,0,W,H);
- lin(0,0,0,430,[[0,'rgba(9,9,11,.92)'],[.35,'rgba(9,9,11,.92)'],[1,'rgba(9,9,11,0)']],0,0,W,430);
- // nome gigante atrás do atleta (competidor: apelido)
- const ap=String(T.apelido||'').toUpperCase().replace(/^O\s+/,''),[n1,n2]=CP&&ap?[ap,'']:nomePartes(T.nome);
- x.font='330px Anton';const nw=x.measureText(n1).width,kx=Math.min(1.75,970/nw);x.save();const ny=(Q&&Q.ny)||1;x.translate(540-nw*kx/2,716*(1-ny));x.scale(kx,ny);g=x.createLinearGradient(0,430,0,720);S.nome.forEach(s=>g.addColorStop(s[0],s[1]));x.fillStyle=g;x.fillText(n1,0,716);x.restore();
- // atleta, ou o brasão para quem ainda não tem foto
- if(ft){som('rgba(0,0,0,.7)',70);x.drawImage(ft,Q.l,530+(Q.dy||0)-Q.top*Q.s);semSom()}
- else{som('rgba(255,40,50,.6)',110);x.drawImage(esc,192,661,696,696);semSom()}
- lin(0,H,0,1120,[[0,BR],[.52,BR],[.66,'rgba(9,9,11,.86)'],[1,'rgba(9,9,11,0)']],0,1120,W,800);
- x.save();x.translate(540,1920);x.scale(760,260);g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(${S.g1},.42)`);g.addColorStop(1,`rgba(${S.g1},0)`);x.fillStyle=g;x.fillRect(-1,-1,2,1);x.restore();
- // topo: brasão e título (abaixo da faixa que o Instagram cobre)
- const tx=ft?262:60;if(ft){som('rgba(255,40,50,.75)',50);x.drawImage(esc,44,184,206,206);semSom()}
- x.font='82px Anton';x.fillStyle='#fff';x.fillText('RAIO-X DO',tx,275);x.fillStyle=AC;x.fillText('ATLETA',tx,364);
- if(CP){x.textAlign='right';x.font='54px Anton';x.fillStyle='#fff';x.fillText(String(T.nome||'').toUpperCase(),1020,275);x.textAlign='left';x.font='bold 23px Fira';x.fillStyle=AC;txtSp(x,'EQUIPE DE COMPETIÇÃO',1020,318,3,'right')}
- else if(n2){let fs=(Q&&Q.ss)||96;const mx=!ft?205:Q&&Q.ss?270:420;x.font=fs+'px Anton';while(x.measureText(n2).width+n2.length*3>mx&&fs>48){fs-=4;x.font=fs+'px Anton'}som('rgba(0,0,0,.7)',44);x.fillStyle='#fff';txtSp(x,n2,58,742+fs*1.0237,fs>90?5:2);semSom()}
- // selo só para quem cumpriu todos os treinos combinados
- const selo=i+1>=T.meta?'META BATIDA':T.selo||'';
- if(selo){x.font='bold 32px Fira';let w=0;for(const ch of selo)w+=x.measureText(ch).width+3;const bw=w+88,by=1192;x.beginPath();x.moveTo(74,by);x.lineTo(60+bw,by);x.lineTo(46+bw,by+62);x.lineTo(60,by+62);x.closePath();g=x.createLinearGradient(60,0,60+bw,0);g.addColorStop(0,'#fff0b8');g.addColorStop(.5,'#ffcf5c');g.addColorStop(1,'#c98f1e');som('rgba(255,200,80,.6)',30);x.fillStyle=g;x.fill();semSom();
-  x.fillStyle='#1a1204';x.beginPath();for(let k=0;k<10;k++){const r=k%2?6.5:15,a=-Math.PI/2+k*Math.PI/5;x.lineTo(104+r*Math.cos(a),by+32+r*Math.sin(a))}x.closePath();x.fill();txtSp(x,selo,130,by+43,3)}
- // treino concluído + gráfico do camp
- x.font='126px Anton';som('#000',50);x.fillStyle='#fff';x.fillText('TREINO ',58,1401);const tw=x.measureText('TREINO ').width;x.fillStyle=AC;x.fillText('CONCLUÍDO',58+tw,1401);semSom();
- x.font='bold 32px Fira';x.fillStyle='#fff';txtSp(x,CP?'CAMP DO COMPETIDOR':'CAMP DE '+MESES_N[M-1],60,1507,CP?5:7);
- x.textAlign='right';x.font='92px Anton';x.fillStyle=AC;x.fillText(sem*25+'%',1020,1517);x.textAlign='left';
- const cw=(960-36)/4;FASES.forEach((f,j)=>{const cx=60+j*(cw+12),on=j<sem;x.beginPath();x.moveTo(cx+3,1538);x.lineTo(cx+cw+3,1538);x.lineTo(cx+cw-3,1558);x.lineTo(cx-3,1558);x.closePath();if(on)som(AC,40);x.fillStyle=on?AC:'rgba(255,255,255,.2)';x.fill();semSom();
-  x.font='bold 25px Fira';x.fillStyle=on?'#fff':'rgba(255,255,255,.42)';txtSp(x,f,cx,1596,1.5)});
- if(CP&&T.luta){const n=Math.round((new Date(T.luta+'T12:00:00')-new Date(dia+'T12:00:00'))/864e5);if(n>0){x.font='bold 30px Fira';x.fillStyle='#fff';txtSp(x,(n===1?'FALTA 1 DIA':'FALTAM '+n+' DIAS')+' PARA A LUTA',60,1662,4)}}
+ x.fillStyle='#0a0a0c';x.fillRect(0,0,W,H);
+ // fundo: arena em preto e branco (competidor: banner do cinturão)
+ {const bh=1360,c=document.createElement('canvas');c.width=W;c.height=bh;const k=c.getContext('2d');const r=Math.max(W/bg.width,bh/bg.height),bw=bg.width*r,bhh=bg.height*r;k.drawImage(bg,(W-bw)/2,(bh-bhh)*.3,bw,bhh);
+  const I=k.getImageData(0,0,W,bh),d=I.data;for(let j=0;j<d.length;j+=4){const L=.3*d[j]+.59*d[j+1]+.11*d[j+2];if(CP){for(let q=0;q<3;q++)d[j+q]=d[j+q]*.5}else{const v=((L*.5-128)*1.2+128);d[j]=d[j+1]=d[j+2]=v}}k.putImageData(I,0,0);x.drawImage(c,0,0)}
+ // brilho da cor + escurecido em cima e embaixo
+ x.save();x.translate(800,700);x.scale(720,900);g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(${C.g},.85)`);g.addColorStop(.6,`rgba(${C.g},.28)`);g.addColorStop(1,`rgba(${C.g},0)`);x.fillStyle=g;x.fillRect(-2,-2,4,4);x.restore();
+ g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(10,10,12,.75)');g.addColorStop(.22,'rgba(10,10,12,0)');g.addColorStop(.48,'rgba(10,10,12,0)');g.addColorStop(.73,'#0a0a0c');x.fillStyle=g;x.fillRect(0,0,W,H);
+ // brasão atrás do atleta
+ x.globalAlpha=.78;som(`rgba(${C.g},.8)`,60);if(ft)x.drawImage(esc,-30,250,660,660);else x.drawImage(esc,170,250,740,740);semSom();x.globalAlpha=1;
+ // atleta: sombra preta em volta, some suave embaixo
+ if(ft){const y=210-Q.top*Q.s,c=document.createElement('canvas');c.width=W;c.height=H;const k=c.getContext('2d');k.drawImage(ft,Q.x,y);k.globalCompositeOperation='destination-in';
+  const fe=Math.min(1360,y+ft.height);g=k.createLinearGradient(0,fe-300,0,fe);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');k.fillStyle=g;k.fillRect(0,0,W,fe);
+  som('rgba(0,0,0,.85)',40);x.drawImage(c,0,0);som('rgba(0,0,0,.95)',4);x.drawImage(c,0,0);semSom()}
+ // textos
+ x.font='bold 36px Fira';x.fillStyle=AC;som('#000',14);txtSp(x,'RAIO-X DO ATLETA',60,1115,11);
+ let p=String(T.nome||'ATLETA').trim().toUpperCase().split(/\s+/).filter(t=>!/^(DE|DA|DO|DAS|DOS|E)$/.test(t));const nm=p.length>2?p[0]+' '+p[p.length-1]:p.join(' ');
+ let fs=168;x.font=fs+'px Anton';while(x.measureText(nm).width>960&&fs>90){fs-=4;x.font=fs+'px Anton'}som('#000',44);x.fillStyle='#fff';x.fillText(nm,58,1310);semSom();
+ // faixa
+ x.save();x.translate(540,1428);x.rotate(-2*Math.PI/180);som(`rgba(${C.g},.65)`,60);g=x.createLinearGradient(-580,0,580,0);g.addColorStop(0,C.fx[0]);g.addColorStop(.5,C.fx[1]);g.addColorStop(1,C.fx[2]);x.fillStyle=g;x.fillRect(-580,-56,1160,112);semSom();
+ x.fillStyle='rgba(255,255,255,.35)';x.fillRect(-580,-56,1160,3);x.fillRect(-580,53,1160,3);
+ x.font='60px Anton';let cx=-500;for(const w of ['EVOLUÇÃO','DISCIPLINA','PRESENÇA']){x.fillStyle='#fff';som('rgba(0,0,0,.45)',8);x.fillText(w,cx,22);semSom();cx+=x.measureText(w).width+44;x.save();x.translate(cx,0);x.rotate(Math.PI/4);x.fillStyle='#0a0a0c';x.fillRect(-11,-11,22,22);x.restore();cx+=44}
+ x.restore();
+ x.font='88px Anton';x.fillStyle='#fff';x.fillText('TREINO CONCLUÍDO',58,1612);x.textAlign='right';x.font='112px Anton';x.fillStyle=AC;x.fillText(sem*25+'%',1022,1622);x.textAlign='left';
+ const cw=(960-36)/4;for(let j=0;j<4;j++){const bx=60+j*(cw+12),on=j<sem;x.beginPath();x.moveTo(bx+3,1646);x.lineTo(bx+cw+3,1646);x.lineTo(bx+cw-3,1668);x.lineTo(bx-3,1668);x.closePath();if(on)som(AC,30);x.fillStyle=on?AC:'rgba(255,255,255,.17)';x.fill();semSom()}
+ x.font='bold 30px Fira';x.fillStyle='rgba(255,255,255,.85)';txtSp(x,CP?'CAMP DO COMPETIDOR':'CAMP DE '+MESES_N[M-1],60,1730,7);
+ if(CP&&T.luta){const n=Math.round((new Date(T.luta+'T12:00:00')-new Date(dia+'T12:00:00'))/864e5);if(n>0){x.fillStyle=AC;txtSp(x,n===1?'FALTA 1 DIA':'FALTAM '+n+' DIAS',1020,1730,4,'right')}}
+ const selo=i+1>=T.meta?'META BATIDA':T.selo||'';if(selo){x.font='bold 30px Fira';x.fillStyle=COR_O.ac;som('rgba(255,200,80,.6)',20);txtSp(x,'★ '+selo,60,1790,5);semSom()}
  return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('imagem')),'image/png'));
 }
