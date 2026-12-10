@@ -90,7 +90,7 @@ input[type=range]{width:100%;accent-color:var(--r);margin-top:6px}
 </style></head>
 <body>
 <div class="wrap" id="v"><div class="load">Carregando...</div></div>
-<script src="arte-treino.js?v=20261207b"></script>
+<script src="arte-treino.js?v=20261210a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
 const URLSB='https://nvwmxcgxmevvnlhvzvza.supabase.co',KEY='sb_publishable_lxgptApQpbleuj7jexhATA_Dzos_aYv',EMAIL='anjogelado16@gmail.com';
@@ -151,8 +151,8 @@ async function dadosArte(a,lista){const s=SALAS.find(x=>x.id===a.sala_id)||{},jj
   turma:jj?'JIU-JITSU · FAIXA '+String((s.conteudo||{}).faixa||'').toUpperCase():(pl.includes('personal')?'PERSONAL FIGHT · MUAY THAI':'MUAY THAI')};
  D.foto=a.foto_card||a.foto||'';
  if(a.sala_id==='competidor'){// competidor: banner do cinturão
-  const {data:c}=await sb.from('camp_comp').select('apelido,banner,categoria').eq('aluno_id',a.id).maybeSingle();
-  if(c&&c.banner){D.banner=c.banner;D.apelido=c.apelido||''}
+  const {data:c}=await sb.from('camp_comp').select('apelido,banner,categoria,luta').eq('aluno_id',a.id).maybeSingle();
+  if(c&&c.banner){D.banner=c.banner;D.apelido=c.apelido||'';D.luta=c.luta||''}
   D.turma='MUAY THAI'+(c&&c.categoria?' · '+String(c.categoria).toUpperCase():'')+' · SEMI-PRO'}
  return D}
 async function presencasMes(dia,ids){let q=sb.from('camp_presencas').select('aluno_id,dia,status').gte('dia',dia.slice(0,8)+'01').lte('dia',fimMes(dia)).in('status',['p','r']).order('dia');

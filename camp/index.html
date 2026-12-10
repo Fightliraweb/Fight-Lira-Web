@@ -186,7 +186,7 @@ textarea.field{min-height:90px;resize:none;font-size:16px;margin-top:10px}
 
 <div id="modal" class="hide"></div>
 
-<script src="arte-treino.js?v=20261207b"></script>
+<script src="arte-treino.js?v=20261210a"></script>
 <script>
 const $=s=>document.querySelector(s);
 const enc=new TextEncoder();
@@ -446,44 +446,13 @@ async function abrirComp(s){const m=$('#modal');m.classList.remove('hide');
  try{blobAtual=await gerarComp(D.comp,s)}catch(e){console.error(e);m.innerHTML=`<div class="in"><h3>Não deu para gerar</h3><div class="t">Tente de novo em instantes.</div><button class="btn ghost" onclick="fechar()">FECHAR</button></div>`;return}
  const u=URL.createObjectURL(blobAtual);
  m.innerHTML=`<div class="in burst"><div class="k">CAMP DO COMPETIDOR</div><h3>Treino concluído</h3><img src="${u}" alt="" style="box-shadow:0 0 40px rgba(0,0,0,.6)">
+ <div class="t" style="text-align:center;margin-top:12px">No story, marque <b>@lira_personal7</b> para a gente repostar.</div>
  <button class="btn" onclick="compartilhar('camp-fight-lira-competidor.png')">POSTAR NOS STORIES</button>
  <a class="btn ghost" href="${u}" download="camp-fight-lira-competidor.png" style="text-decoration:none">GUARDAR A IMAGEM</a>
  <button class="btn ghost" onclick="fechar()">FECHAR</button></div>`}
-async function gerarComp(C,s){
- await Promise.all([document.fonts.load('80px Anton'),document.fonts.load('bold 40px Fira'),document.fonts.load('40px Fira')]);
- const img=u=>new Promise((ok,no)=>{const k=new Image();if(/^https?:/.test(String(u)))k.crossOrigin='anonymous';k.onload=()=>ok(k);k.onerror=no;k.src=k.crossOrigin?u+(String(u).includes('?')?'&':'?')+'cors=1':u});
- const [bn,at,logo]=await Promise.all([img(C.banner||'bg.jpg'),img(D.foto),img('logo.png')]);
- const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d');const AC='#e3242b',BR='#0b0b0d',L=80,R=1000;
- const dias=Math.round((cD(C.luta)-cD(s))/864e5),S=cSemana(C,s),T=cTreino(C,s),ns=(C.semanas||[]).length;
- const nTr=cPostaveis(C).filter(d=>d<=s).length;
- // fundo: banner do cinturão com cor de arena
- x.fillStyle=BR;x.fillRect(0,0,1080,1920);
- // zona segura do story: 270 a 1620 (o Instagram cobre o topo e a barra de resposta)
- const sc=1250/bn.height,bw=bn.width*sc;x.filter='brightness(.6) saturate(1.2) contrast(1.1)';x.drawImage(bn,270-bw*.527,170,bw,1250);x.filter='none';
- let g=x.createLinearGradient(0,0,1080,0);g.addColorStop(0,'rgba(11,11,13,.2)');g.addColorStop(.55,'rgba(11,11,13,.12)');g.addColorStop(1,'rgba(130,6,12,.6)');x.fillStyle=g;x.fillRect(0,0,1080,1420);
- g=x.createLinearGradient(0,170,0,1420);g.addColorStop(0,BR);g.addColorStop(.2,'rgba(11,11,13,.15)');g.addColorStop(.72,'rgba(11,11,13,.15)');g.addColorStop(1,BR);x.fillStyle=g;x.fillRect(0,170,1080,1251);
- g=x.createRadialGradient(540,1920,10,540,1920,700);g.addColorStop(0,'rgba(227,36,43,.22)');g.addColorStop(1,'rgba(227,36,43,0)');x.fillStyle=g;x.fillRect(0,1300,1080,620);
- x.fillStyle=AC;x.fillRect(0,0,1080,10);
- const ap=String(C.apelido||'').toUpperCase().replace(/^O\s+/,'');x.textAlign='center';let fs=270;x.font=fs+'px Anton';
- g=x.createLinearGradient(0,420,0,690);g.addColorStop(0,'rgba(250,250,250,.95)');g.addColorStop(.6,'rgba(150,150,150,.8)');g.addColorStop(1,'rgba(70,70,70,.55)');x.fillStyle=g;
- while(x.measureText(ap).width>1010&&fs>120){fs-=10;x.font=fs+'px Anton'}x.fillText(ap,540,680);
- const ah=900,aw=at.width*ah/at.height;x.save();x.shadowColor='rgba(224,20,31,.8)';x.shadowBlur=45;x.drawImage(at,775-aw/2,1330-ah,aw,ah);x.restore();
- g=x.createLinearGradient(0,1130,0,1330);g.addColorStop(0,'rgba(11,11,13,0)');g.addColorStop(1,BR);x.fillStyle=g;x.fillRect(0,1130,1080,201);x.fillStyle=BR;x.fillRect(0,1330,1080,70);
- x.textAlign='left';x.textBaseline='alphabetic';x.drawImage(logo,L,282,84,84);x.fillStyle='#fff';x.font='bold 30px Fira';txtSp(x,'CAMP FIGHT LIRA',L+104,322,8);
- x.font='bold 23px Fira';x.fillStyle='#e8b04a';txtSp(x,'EQUIPE DE COMPETIÇÃO',L+104,358,5);
- const rec=cRecorde(C),rh=(C.regs||[]).find(r=>r.d===s&&r.v&&r.v===rec);
- if(rh){x.font='bold 28px Fira';const tx='★ NOVO RECORDE · 10 VOLTAS EM '+mmss(rec);let w=0;for(const ch of tx)w+=x.measureText(ch).width+2;rr(x,L,1150,w+44,60,12);x.fillStyle='rgba(20,14,4,.9)';x.fill();x.strokeStyle='#e8b04a';x.lineWidth=3;x.stroke();x.fillStyle='#f3c46a';txtSp(x,tx,L+22,1191,2)}
- x.fillStyle=AC;x.font='bold 28px Fira';txtSp(x,String(C.apelido||'').toUpperCase(),L,1290,8);
- let nf=104;const nm=String(D.nomeCompleto||'').toUpperCase();x.font=nf+'px Anton';while(x.measureText(nm).width>590&&nf>56){nf-=4;x.font=nf+'px Anton'}x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=24;x.fillText(nm,L,1300+nf);x.shadowBlur=0;
- x.textAlign='right';x.font='bold 26px Fira';x.fillStyle='#fff';txtSp(x,'FALTAM',R,1262,8,'right');
- x.font='210px Anton';x.fillStyle='#fff';x.shadowColor='rgba(224,20,31,.55)';x.shadowBlur=40;x.fillText(dias>0?String(dias):'HOJE',R,1450);x.shadowBlur=0;
- x.font='bold 26px Fira';x.fillStyle=AC;txtSp(x,(dias===1?'DIA':'DIAS')+' PARA A ESTREIA',R,1492,4,'right');x.textAlign='left';
- const y0=1470;rr(x,L,y0-40,6,96,3);x.fillStyle=AC;x.fill();
- x.font='bold 32px Fira';x.fillStyle='#fff';txtSp(x,'TREINO CONCLUÍDO',L+26,y0,4);
- x.font='bold 30px Fira';x.fillStyle=AC;txtSp(x,(T&&T.nome?T.nome:'CAMP')+' · FASE '+S.fase.toUpperCase(),L+26,y0+46,3);
- x.font='26px Fira';x.fillStyle='rgba(255,255,255,.78)';txtSp(x,'SEMANA '+S.n+' DE '+ns+' · '+nTr+'º TREINO DO CAMP · ESTREIA '+cBr(C.luta)+' · '+String(C.categoria||'').toUpperCase(),L,1586,2);
- x.font='bold 26px Fira';x.fillStyle='rgba(255,255,255,.55)';x.textAlign='center';txtSp(x,'@lira_personal7',540,1640,6,'center');x.textAlign='left';
- return new Promise(ok=>cv.toBlob(ok,'image/png'))}
+async function gerarComp(C,s){// mesmo cartaz da turma, com a foto e o banner do competidor
+ const P=C.pres||{},lista=Object.keys(P).filter(d=>(P[d]==='p'||P[d]==='r')&&d.slice(0,7)===s.slice(0,7)).sort(),rec=cRecorde(C),rh=(C.regs||[]).find(r=>r.d===s&&r.v&&r.v===rec);
+ return gerarTreino({lista,meta:Math.max(1,+D.aulasMes||16),nome:D.nomeCompleto||'',foto:D.foto||'',banner:C.banner||'bg.jpg',apelido:C.apelido||'',luta:C.luta||'',selo:rh?'NOVO RECORDE':''},lista.indexOf(s))}
 
 function renderComp(v){const C=D.comp;navL({hoje:'Hoje',missao:'Plano',evolucao:'Evolução',recados:'Recados'});
  const pf=D.foto?cHero(C):`<div class="prof"><div class="nm">${esc(D.nomeCompleto)}</div><div class="inf">${esc(D.plano||'')}</div></div>`;
@@ -805,6 +774,7 @@ async function abrirTreino(i){const T=fonteTreino();if(!T)return;const m=$('#mod
  try{blobAtual=await gerarTreino(T,i)}catch(e){m.innerHTML=`<div class="in"><h3>Não deu para gerar</h3><div class="t">Tente de novo em instantes.</div><button class="btn ghost" onclick="fechar()">FECHAR</button></div>`;return}
  const u=URL.createObjectURL(blobAtual);
  m.innerHTML=`<div class="in burst"><div class="k">RAIO-X DO ATLETA</div><h3>Treino concluído</h3><img src="${u}" alt="" style="box-shadow:0 0 40px rgba(0,0,0,.6)">
+ <div class="t" style="text-align:center;margin-top:12px">No story, marque <b>@lira_personal7</b> para a gente repostar.</div>
  <button class="btn" onclick="compartilhar('camp-fight-lira-treino.png')">POSTAR NOS STORIES</button>
  <a class="btn ghost" href="${u}" download="camp-fight-lira-treino.png" style="text-decoration:none">GUARDAR A IMAGEM</a>
  <button class="btn ghost" onclick="fechar()">FECHAR</button></div>`}
