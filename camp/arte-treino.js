@@ -15,6 +15,7 @@ const QUADROS=[
  [/giovanne-af640ffc-hero/,{s:1.2,l:32,top:196,h:[260,420],st:0,dy:95}],
  [/yarlo-6794c9c3-hero/,{s:1,l:204,top:120,h:[480,400],st:0,dy:45}],
  [/1238e5ab-121d-45d2-b19f-291769d5ceb9-9019ddc7-hero/,{s:1.5,l:-241,top:220,h:[616,360],st:1}],
+ [/otavio-ramos-hero/,{s:1.157,l:19,top:116,h:[590,330],st:.3,dy:40,ss:84,ny:.93}],// ny: encolhe a altura do nome para o acento não encostar no título
  [/erick2-hero/,{s:1.08,l:0,top:16,raw:1}],// foto do Erick: não mexer
  [/luis-hero/,{s:.86,l:341,top:0,raw:1,dy:10}]];// foto do Caçador: não mexer
 // semana do mês de segunda a domingo; começo de mês com menos de 4 dias junta com a semana seguinte
@@ -82,7 +83,7 @@ async function gerarTreino(T,i){
  lin(0,0,0,430,[[0,'rgba(9,9,11,.92)'],[.35,'rgba(9,9,11,.92)'],[1,'rgba(9,9,11,0)']],0,0,W,430);
  // nome gigante atrás do atleta (competidor: apelido)
  const ap=String(T.apelido||'').toUpperCase().replace(/^O\s+/,''),[n1,n2]=CP&&ap?[ap,'']:nomePartes(T.nome);
- x.font='330px Anton';const nw=x.measureText(n1).width,kx=Math.min(1.75,970/nw);x.save();x.translate(540-nw*kx/2,0);x.scale(kx,1);g=x.createLinearGradient(0,430,0,720);S.nome.forEach(s=>g.addColorStop(s[0],s[1]));x.fillStyle=g;x.fillText(n1,0,716);x.restore();
+ x.font='330px Anton';const nw=x.measureText(n1).width,kx=Math.min(1.75,970/nw);x.save();const ny=(Q&&Q.ny)||1;x.translate(540-nw*kx/2,716*(1-ny));x.scale(kx,ny);g=x.createLinearGradient(0,430,0,720);S.nome.forEach(s=>g.addColorStop(s[0],s[1]));x.fillStyle=g;x.fillText(n1,0,716);x.restore();
  // atleta, ou o brasão para quem ainda não tem foto
  if(ft){som('rgba(0,0,0,.7)',70);x.drawImage(ft,Q.l,530+(Q.dy||0)-Q.top*Q.s);semSom()}
  else{som('rgba(255,40,50,.6)',110);x.drawImage(esc,192,661,696,696);semSom()}

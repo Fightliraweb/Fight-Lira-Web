@@ -186,7 +186,7 @@ textarea.field{min-height:90px;resize:none;font-size:16px;margin-top:10px}
 
 <div id="modal" class="hide"></div>
 
-<script src="arte-treino.js?v=20261210a"></script>
+<script src="arte-treino.js?v=20261210b"></script>
 <script>
 const $=s=>document.querySelector(s);
 const enc=new TextEncoder();
@@ -264,7 +264,7 @@ function perfilHero(fo,nome,sub){fo=fotoHero(fo)?fo:'';const sem=!fo;const nm=St
  <img src="${sem?SIL:esc(fo)}" alt="" style="position:absolute;right:-6%;bottom:96px;height:400px;max-width:none;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent);filter:drop-shadow(0 0 2px rgba(255,60,70,.9)) drop-shadow(0 0 22px rgba(224,20,31,.55))">
  ${sem?`<div style="position:absolute;right:-6%;bottom:290px;width:300px;text-align:center;font-family:Anton;font-size:22px;letter-spacing:2px;color:rgba(255,255,255,.85);text-shadow:0 2px 12px #000">${podeFoto()?'SUA FOTO AQUI':'SEM FOTO'}</div>`:''}
  <div style="position:absolute;left:0;right:0;bottom:0;padding:0 20px 8px">
-  <div style="font-size:12px;font-weight:700;letter-spacing:4px;color:var(--r)">CAMP FIGHT LIRA</div>
+  <div style="font-size:12px;font-weight:700;letter-spacing:4px;color:var(--r);margin-bottom:${/[À-Ý]/.test(nm)?9:0}px">CAMP FIGHT LIRA</div>
   <div style="font-family:Anton;font-size:${nm.length>14?40:46}px;line-height:1.05;white-space:nowrap;text-shadow:0 2px 20px #000">${esc(nm)}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><span style="background:rgba(10,10,12,.7);border:1px solid rgba(232,176,74,.6);color:var(--g);font-weight:700;font-size:11px;letter-spacing:2px;padding:6px 10px;border-radius:6px">${esc(sub)}</span>${sem?btnFotoHero(true):btnFotoHero()}</div></div></div>${sem&&podeFoto()?`<div style="margin:4px 0 6px;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(232,176,74,.7);background:rgba(232,176,74,.1);font-size:14px;line-height:1.45;color:#f3c46a"><b>Coloque a sua foto de atleta.</b> O app tira o fundo e deixa grande, igual à dos atletas da equipe.</div>`:''}`}
 function perfil(){return perfilHero(D.foto)}
