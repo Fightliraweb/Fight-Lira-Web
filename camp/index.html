@@ -887,9 +887,26 @@ function pagAbrir(){const p=pagInfo();if(!p)return;const m=$('#modal');m.classLi
  <textarea class="field pixc" readonly onclick="this.select()">${esc(PIXATUAL)}</textarea>
  <button class="btn" onclick="pagCopiar(PIXATUAL,'Código Pix copiado. Cole no app do banco.')">COPIAR CÓDIGO PIX</button>
  <div class="t" style="margin-top:12px">Ou use a chave Pix (e-mail): <b style="color:#f2f2f2">${PIX_CHAVE}</b> · <span class="gold" style="cursor:pointer;font-weight:700" onclick="pagCopiar(PIX_CHAVE,'Chave Pix copiada.')">COPIAR</span></div>
- <div class="lab" style="margin-top:20px">2 · Mande o comprovante</div>
- <button class="btn gold" onclick="pagComprovante()">MANDAR COMPROVANTE PARA O PROFESSOR</button>
+ <div class="lab" style="margin-top:20px">2 · Envie o comprovante</div>
+ <input type="file" id="compf" accept="image/*,application/pdf" style="display:none" onchange="pagEnviar(this.files[0])">
+ <button class="btn gold" id="bcomp" onclick="$('#compf').click()">ENVIAR COMPROVANTE</button>
+ <div class="t" style="text-align:center;margin-top:8px">Tire um print do Pix e escolha a imagem. Só o professor vê.</div>
+ <div class="t" style="text-align:center;margin-top:8px"><span class="gold" style="cursor:pointer;font-weight:700" onclick="pagComprovante()">Não conseguiu? Mande pelo WhatsApp</span></div>
  <button class="btn ghost" onclick="fechar()">FECHAR</button></div>`}
+
+const COMP_FN='https://nvwmxcgxmevvnlhvzvza.supabase.co/functions/v1/camp-comprovante';
+async function compPrep(f){if(f.type==='application/pdf'||((f.type==='image/png'||f.type==='image/jpeg'||f.type==='image/webp')&&f.size<=2.5e6))return f;
+ const url=URL.createObjectURL(f);try{const im=await new Promise((ok,er)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=er;i.src=url});
+  const k=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))}finally{URL.revokeObjectURL(url)}}
+async function pagEnviar(f){if(!f)return;const b=$('#bcomp');b.textContent='ENVIANDO...';b.disabled=true;
+ try{const blob=await compPrep(f);if(!blob||blob.size>6e6)throw new Error('tamanho');
+  const r=await fetch(COMP_FN,{method:'POST',headers:{apikey:SBK,'x-camp-token':TOK},body:blob});const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.ok)throw new Error(j.erro||'rede');
+  try{const d=await rpc('camp_dados',{p_token:TOK});if(d.dados){setD(d.dados);ULT=JSON.stringify(d.dados)}}catch(e){}
+  $('#modal').classList.add('hide');render();toast('Comprovante enviado. O professor confere e libera.')}
+ catch(e){b.textContent='ENVIAR COMPROVANTE';b.disabled=false;toast(e.message==='sessao'?'Sua entrada expirou. Saia e entre de novo.':e.message==='formato'?'Envie uma imagem (print) ou PDF.':e.message==='tamanho'?'Arquivo muito grande. Mande um print.':'Não foi. Tente de novo ou mande pelo WhatsApp.')}
+ finally{const i=$('#compf');if(i)i.value=''}}
 async function pagCopiar(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(x){}a.remove()}toast(msg)}
 async function pagComprovante(){const p=pagInfo();if(!p)return;const F=D.ficha||D,w=String(F.whatsapp||D.whatsapp||'5535999101762').replace(/\D/g,'');
  const txt=`Professor, segue o comprovante da mensalidade de ${p.mes} — ${F.nomeCompleto||D.nomeCompleto||''}`;
