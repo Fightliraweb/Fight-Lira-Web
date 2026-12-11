@@ -123,12 +123,14 @@ async function carregar(){const [s,a]=await Promise.all([sb.from('camp_salas').s
  if(s.error||a.error){toast('Sem acesso. Entre de novo.','er');await sb.auth.signOut();telaLogin();throw 0}SALAS=s.data;TODOS=a.data;ALUNOS=a.data.filter(x=>x.ativo);BLOQ=a.data.filter(x=>!x.ativo)}
 let TODOS=[],BLOQ=[];
 async function home(){V().innerHTML=topo()+'<div class="load">Carregando...</div>';await carregar();
- const {data:obs}=await sb.from('camp_observacoes').select('id').eq('lida',false);const nObs=(obs||[]).length;
+ const [{data:obs},{data:pgs}]=await Promise.all([sb.from('camp_observacoes').select('id').eq('lida',false),sb.from('camp_pagamentos').select('aluno_id,pago,avisou_em').eq('mes',mes1())]);const nObs=(obs||[]).length;
+ const PG={};(pgs||[]).forEach(x=>PG[x.aluno_id]=x);const nPago=ALUNOS.filter(a=>!a.isento&&PG[a.id]&&PG[a.id].pago).length,nCob=ALUNOS.filter(a=>!a.isento).length,nComp=ALUNOS.filter(a=>!a.isento&&PG[a.id]&&PG[a.id].avisou_em&&!PG[a.id].pago).length;
  const mts=SALAS.filter(s=>s.tipo==='mt'),jj=SALAS.filter(s=>s.tipo==='jj');
  const al=sid=>ALUNOS.filter(a=>a.sala_id===sid);
  const avatar=a=>`<div class="av" style="${a&&a.foto?`background-image:url('${esc(foto(a.foto))}')`:''}">${a&&a.foto?'':esc((a?a.nome:'?')[0])}</div>`;
  V().innerHTML=topo()+`<h2>HOJE · <span>${br(hoje())}</span></h2><div class="sub">Toque no aluno para lançar presença, nota, peso, teste e recado.</div>
  <button class="btn gold" onclick="telaArtes()">ARTES DO TREINO · TODOS OS PRESENTES</button>
+ <div class="card item" onclick="telaMens()" style="${nComp?'border-color:var(--g)':''}"><div class="av" style="border-color:var(--g)">R$</div><div><b>Mensalidades · ${nomeMes()}${nComp?`<span class="badge">${nComp}</span>`:''}</b><span>${nPago} de ${nCob} pagos${nComp?' · '+nComp+' mandou comprovante':''}</span></div><div class="go">ABRIR ›</div></div>
  ${nObs?`<div class="card item" onclick="telaObs()"><div class="av" style="border-color:var(--g)">✍</div><div><b>Observações dos alunos<span class="badge">${nObs}</span></b><span>Toque para ler</span></div><div class="go">LER ›</div></div>`:''}
  ${mts.map(mt=>`<div class="lab" style="margin-top:22px">${esc(mt.grupo)}</div>
  ${al(mt.id).map(a=>`<div class="card item" onclick="telaPersonal('${a.id}')">${avatar(a)}<div><b>${esc(a.nome_completo||a.nome)}${novo(a)}</b><span>${a.aulas_mes/4}x por semana${a.camp_data?' · camp até '+br(a.camp_data):''}${a.pin_hash?'':' · ainda não criou a senha'}</span></div><div class="go">ABRIR ›</div></div>`).join('')}
@@ -193,6 +195,29 @@ async function enviarArtes(idx){const L=(idx?idx.map(j=>ARTES[j]):ARTES).filter(
  try{if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs,text:txt});return}}catch(e){if(e.name==='AbortError')return}
  L.forEach((x,j)=>setTimeout(()=>{const k=document.createElement('a');k.href=x.u;k.download=x.f.name;document.body.appendChild(k);k.click();k.remove()},j*400));
  toast(L.length>1?'Imagens salvas. Mande no grupo pela galeria.':'Imagem salva. Mande pela galeria.')}
+
+
+// ===== MENSALIDADES (no app do aluno vale a partir de jan/2027: vence dia 10, dia 11 trava postar, dia 15 trava a sala) =====
+const nomeMes=()=>{const n=new Date(mes1()+'T12:00:00').toLocaleDateString('pt-BR',{month:'long'});return n[0].toUpperCase()+n.slice(1)};
+const VPAD={muaythai:110,'j-branca':110,'j-azul':110,'j-roxa':110,'j-marrom':110,'j-cinza':65,'j-amarela':65,'j-laranja':65,'j-verde':65};
+const reais=v=>v?'R$ '+Number(v).toFixed(2).replace('.',','):'sem valor';
+async function telaMens(){reabrir=telaMens;V().innerHTML=topo('home()')+'<div class="load">Carregando...</div>';await carregar();
+ const {data}=await sb.from('camp_pagamentos').select('*').eq('mes',mes1());const PG={};(data||[]).forEach(x=>PG[x.aluno_id]=x);
+ const gr=a=>{const s=SALAS.find(x=>x.id===a.sala_id);return s?(s.tipo==='jj'?s.titulo.replace('Sala de Guerra ','Jiu-Jitsu · '):s.grupo):''};
+ const st=a=>a.isento?3:PG[a.id]&&PG[a.id].pago?2:PG[a.id]&&PG[a.id].avisou_em?0:1;
+ const L=ALUNOS.slice().sort((a,b)=>st(a)-st(b)||String(a.nome_completo||a.nome).localeCompare(b.nome_completo||b.nome));
+ const tag=[['MANDOU COMPROVANTE','var(--g)'],['PENDENTE','#ff6b74'],['PAGO ✓','#7ef0a6'],['ISENTO','#888']];
+ const dia=+hoje().slice(8,10),antes=hoje()<'2027-01-01';
+ V().innerHTML=topo('home()')+`<h2>MENSALIDADES · <span>${nomeMes().toUpperCase()}</span></h2>
+ <div class="sub">${antes?'No app do aluno a cobrança começa em janeiro. Aqui você já pode ir marcando.':dia<5?'Recebimento do dia 5 ao dia 10.':dia<=10?'Recebendo até dia 10.':dia<15?'Quem está pendente já não consegue postar treino. Dia 15 a sala trava.':'Quem está pendente está com a sala travada.'} Marcou PAGO, libera na hora.</div>
+ ${L.map(a=>{const k=st(a),v=a.mensalidade||VPAD[a.sala_id];return `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-size:17px">${esc(a.nome_completo||a.nome)}</b><div class="mini">${esc(gr(a))} · ${reais(v)}${PG[a.id]&&PG[a.id].avisou_em&&k===0?' · avisou '+new Date(PG[a.id].avisou_em).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):''}</div></div><b style="font-size:12px;letter-spacing:1px;color:${tag[k][1]};white-space:nowrap">${tag[k][0]}</b></div>
+ ${k===3?'':k===2?`<button class="btn ghost" style="margin-top:10px;padding:11px;font-size:14px" onclick="marcarPago('${a.id}',false)">DESFAZER PAGO</button>`:`<button class="btn" style="margin-top:10px;padding:13px;font-size:16px" onclick="marcarPago('${a.id}',true)">✓ MARCAR PAGO</button>`}
+ <details style="margin-top:8px"><summary class="mini" style="cursor:pointer">Valor e isenção</summary><div style="display:flex;gap:8px;margin-top:8px"><input class="field" id="mv-${a.id}" inputmode="decimal" placeholder="Valor R$" value="${a.mensalidade?String(a.mensalidade).replace('.',','):''}" style="margin:0"><button class="btn ghost" style="margin:0;width:auto;padding:0 16px;font-size:14px" onclick="salvarValor('${a.id}')">SALVAR</button></div>
+ <button class="btn ghost" style="padding:11px;font-size:14px" onclick="isentar('${a.id}',${!a.isento})">${a.isento?'VOLTAR A COBRAR':'ISENTAR (instrutor, bolsista)'}</button></details></div>`}).join('')}`;scrollTo(0,0)}
+async function marcarPago(id,v){await ok(sb.from('camp_pagamentos').upsert({aluno_id:id,mes:mes1(),pago:v,pago_em:v?new Date().toISOString():null}),v?'Pago. O aluno já está liberado.':'Desfeito');telaMens()}
+async function salvarValor(id){const t=$('#mv-'+id).value.trim().replace(/[^\d,.]/g,'').replace(',','.'),n=t?Number(t):null;if(t&&!(n>0&&n<5000)){toast('Valor inválido.','er');return}
+ await ok(sb.from('camp_alunos').update({mensalidade:n}).eq('id',id),'Valor salvo');telaMens()}
+async function isentar(id,v){await ok(sb.from('camp_alunos').update({isento:v}).eq('id',id),v?'Isento: não aparece cobrança para ele':'Volta a ser cobrado');telaMens()}
 
 // ===== PRESENÇA (comum) =====
 async function blocoPresenca(a){const {data}=await sb.from('camp_presencas').select('dia,status').eq('aluno_id',a.id).gte('dia',mes1()).order('dia');

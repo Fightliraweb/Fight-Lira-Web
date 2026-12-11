@@ -126,6 +126,9 @@ textarea.field{min-height:90px;resize:none;font-size:16px;margin-top:10px}
 .next{margin-top:18px;border-radius:18px;padding:15px 16px;background:linear-gradient(120deg,rgba(224,20,31,.28),rgba(224,20,31,.06));border:1.5px solid rgba(224,20,31,.8);box-shadow:0 0 30px rgba(224,20,31,.25);display:flex;gap:12px;align-items:center;cursor:pointer}
 .next .n{font-family:Anton;font-size:23px;line-height:1.1;margin-top:3px}
 .lab.r{color:#ff6b74}
+.pag{border-color:rgba(232,176,74,.55)}.pag.tr{border:1.5px solid rgba(224,20,31,.85);background:linear-gradient(140deg,rgba(224,20,31,.22),rgba(224,20,31,.04));box-shadow:0 0 30px rgba(224,20,31,.22)}
+.pagb{margin-top:26px;text-align:center;padding:26px 20px;border-radius:22px;border:1.5px solid rgba(224,20,31,.85);background:linear-gradient(160deg,rgba(224,20,31,.25),rgba(10,10,12,.9));box-shadow:0 0 40px rgba(224,20,31,.3)}.pagb .nm{font-family:Anton;font-size:34px;line-height:1.1;margin-top:8px}
+.pixc{font-size:12px!important;min-height:76px!important;word-break:break-all;color:#bbb}
 .arr{margin-left:auto;width:36px;height:36px;flex:none;border-radius:50%;background:var(--r);display:grid;place-items:center;font-weight:900;box-shadow:0 0 14px rgba(224,20,31,.6)}
 .foco{margin-top:10px;border-radius:18px;padding:13px 16px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);display:flex;justify-content:space-between;align-items:center;gap:10px}
 .foco b{font-size:16px}
@@ -438,11 +441,11 @@ function cTreinoCard(C){const h=cHoje(C),T=cTreino(C,h);
  ${resto>0?`<button class="btn ghost" style="margin-top:12px;font-size:15px;padding:13px" onclick="cAberto=!cAberto;render()">${cAberto?'RECOLHER TREINO':'VER TREINO COMPLETO · +'+resto+' BLOCOS'}</button>`:''}
  ${T.obs&&cAberto?`<div class="t" style="margin-top:10px">${esc(T.obs)}</div>`:''}</div>`}
 function cPostaveis(C){const P=C.pres||{};return Object.keys(P).filter(s=>(P[s]==='p'||P[s]==='r')&&s>=C.inicio&&s<C.luta).sort()}
-function cShareCard(C){if(ADMIN&&!D.comp)return '';const L=cPostaveis(C);if(!L.length)return '';const n=L.length;
+function cShareCard(C){if(ADMIN&&!D.comp)return '';if(pagTrava())return pagLockCard();const L=cPostaveis(C);if(!L.length)return '';const n=L.length;
  return `<div class="card done"><div class="lab gold">Compartilhar treino</div><div class="t" style="margin-top:4px">Cada treino vira uma arte do seu camp para o story. Marque a Fight Lira.</div>
  <button class="btn" onclick="abrirComp('${L[n-1]}')">COMPARTILHAR TREINO DE ${cBr(L[n-1])}</button>
  ${n>1?`<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px">${L.slice(0,-1).reverse().map(d=>`<span class="chip" style="margin-top:0;cursor:pointer" onclick="abrirComp('${d}')">${cBr(d)}</span>`).join('')}</div>`:''}</div>`}
-async function abrirComp(s){const m=$('#modal');m.classList.remove('hide');
+async function abrirComp(s){if(pagTrava()){pagAbrir();return}const m=$('#modal');m.classList.remove('hide');
  m.innerHTML=`<div class="in"><div class="k">CAMP DO COMPETIDOR</div><h3>Treino ${cBr(s)}</h3><div class="t">Gerando sua arte...</div></div>`;
  try{blobAtual=await gerarComp(D.comp,s)}catch(e){console.error(e);m.innerHTML=`<div class="in"><h3>Não deu para gerar</h3><div class="t">Tente de novo em instantes.</div><button class="btn ghost" onclick="fechar()">FECHAR</button></div>`;return}
  const u=URL.createObjectURL(blobAtual);
@@ -457,7 +460,7 @@ async function gerarComp(C,s){// mesmo cartaz da turma, com a foto e o banner do
 
 function renderComp(v){const C=D.comp;navL({hoje:'Hoje',missao:'Plano',evolucao:'Evolução',recados:'Recados'});
  const pf=D.foto?cHero(C):`<div class="prof"><div class="nm">${esc(D.nomeCompleto)}</div><div class="inf">${esc(D.plano||'')}</div></div>`;
- if(tab==='hoje')v.innerHTML=topo()+pf+cContagem(C)+cTreinoCard(C)+cCansaco(C)+cShareCard(C)+cTecnica(C)+cCards(C)+cPeso(C);
+ if(tab==='hoje')v.innerHTML=topo()+pf+pagCard()+cContagem(C)+cTreinoCard(C)+cCansaco(C)+cShareCard(C)+cTecnica(C)+cCards(C)+cPeso(C);
  if(tab==='missao')v.innerHTML=topo()+sec('PLANO DO','CAMP',(C.semanas||[]).length+' semanas')+cPlano(C);
  if(tab==='evolucao')v.innerHTML=topo()+sec('MINHA','EVOLUÇÃO','camp')+cCards(C)+cVoltasGraf(C)+cCansGraf(C)+cPeso(C)+cPresLista(C)+(D.programa?sec('RAIO-X DO','ATLETA','')+raioX():'');
  if(tab==='recados')v.innerHTML=topo()+sec('RECADO DO','PROFESSOR',esc(D.recado.data||''))+recado()+obsCard();
@@ -501,7 +504,7 @@ function mtProx(){const P=D.programa;if(!P)return null;const nt=mtNotas();
 function mtGrupoNotas(c){const P=D.programa,nt=mtNotas();return c.golpes.flatMap(g=>P.contextos.map(([x])=>nt(`mt:${g.id}:${x}`)))}
 function mtHome(){const P=D.programa,nt=mtNotas(),todas=P?P.categorias.flatMap(c=>mtGrupoNotas(c)):[],C=contaBol(todas),sub=P?subiram():0,M=D.missao,T=fonteTreino(),seq=sequencia();
  const foco=`<div class="foco"><div>${D.foco?`<div class="lab gold">Foco da semana</div><b>${esc(D.foco)}</b>`:`<div class="lab">Mês de ${esc(D.mes||'')}</div><b>${presentes()} de ${D.aulasMes} treinos</b>`}</div><div style="text-align:right"><div class="lab">Sequência</div><b style="font-family:Anton;font-weight:400;font-size:22px;color:var(--g)">${seq} treino${seq===1?'':'s'}</b></div></div>`;
- return topo()+perfil()+faixaPal()+nextCard(mtProx())+foco+contagem()+`<div class="bgrid">`+
+ return topo()+perfil()+faixaPal()+pagCard()+nextCard(mtProx())+foco+contagem()+`<div class="bgrid">`+
  bt({t:'presenca',i:'cal',v:presentes(),ve:'DE '+D.aulasMes,n:'Presença',extra:miniBar(D)})+
  bt({t:'tec',i:'alvo',v:C[3],ve:'VERDES',n:'Técnicas',s:(C[1]+C[2])?(C[1]+C[2])+' para melhorar':(todas.some(Boolean)?'Tudo verde':'Em avaliação')})+
  bt({t:'missao',i:'flag',v:M&&M.titulo?Math.round((M.cumprida?1:M.progresso||0)*100)+'%':null,ve:'FEITO',n:'Missão do mês',s:M&&M.titulo?esc(M.titulo):'Foco no Raio-X'})+
@@ -547,7 +550,7 @@ function jjHome(){const F=D.ficha,C=jjCats(),its=C.flatMap(c=>c.its),total=jjTot
  const ini=(F.nomeCompleto||D.nomeCompleto||'?').trim()[0].toUpperCase();
  const hero=perfilHero(F.foto||'',F.nomeCompleto||D.nomeCompleto,'JIU-JITSU · FAIXA '+String(D.faixa||'').toUpperCase());
  const foco=`<div class="foco"><div>${cic?`<div class="lab gold">Foco da semana</div><b>${esc(cic.pos)}</b>`:`<div class="lab">${esc(D.sala)}</div><b>${esc(D.rumo||'')}</b>`}</div><div style="text-align:right"><div class="lab">Aulas na faixa</div><b style="font-family:Anton;font-weight:400;font-size:22px;color:var(--g)">${at}${aul?' de '+aul:''}</b></div></div>`;
- return topo()+hero+faixaPal()+nextCard(jjProx())+foco+`<div class="bgrid">`+
+ return topo()+hero+faixaPal()+pagCard()+nextCard(jjProx())+foco+`<div class="bgrid">`+
  bt({t:'presenca',i:'cal',v:pres,ve:F.aulasMes?'DE '+F.aulasMes:'NO MÊS',n:'Presença',extra:F.aulasMes?miniBar(F):''})+
  bt({t:'tec',i:'alvo',v:pct+'%',ve:'DA PROVA',n:'Técnicas',s:k[1]?k[1]+' vermelha'+(k[1]>1?'s':'')+' na luta':'Prova e luta'})+
  bt({t:'missao',i:'flag',v:cic?(w+1)+'/8':null,ve:'SEMANA',n:'Ciclo da semana',s:cic?esc(cic.pos):''})+
@@ -566,7 +569,8 @@ function jjGrupo(ci){const C=jjCats(),c=C[+ci];if(!c)return jjTec();const pts=c.
  <div class="card" style="border-color:rgba(224,20,31,.6)"><div class="lab r">O que fazer</div><div style="font-size:15px;margin-top:6px;line-height:1.4">Toque na técnica para ver o vídeo e a linha do tempo. Bolinha vermelha: pergunte ao professor o que falta no próximo treino.</div></div>`}
 
 // ---- telas
-function render(){
+function render(){render0();pagPos()}
+function render0(){
   const v=$('#view');
   if(D.tipo==='jj'){renderJJ(v);return}
   if(D.tipo==='mt'){v.innerHTML=topo()+`<div class="prof" style="margin-top:40px"><img src="logo.png" style="width:110px;filter:drop-shadow(0 0 30px rgba(224,20,31,.5))"><div class="nm" style="margin-top:14px">${esc(D.sala||'Muay Thai')}</div><div class="inf">Escolha seu nome e entre com a sua senha</div></div>`+quemSou();document.querySelector('.nav').classList.add('hide');return}
@@ -764,13 +768,13 @@ function fonteTreino(){const jj=D.tipo==='jj';const F=jj?D.ficha:D;if(!F)return 
  const pl=String(F.plano||D.plano||'').toLowerCase();
  const turma=jj?'JIU-JITSU · FAIXA '+String(D.faixa||'').toUpperCase():(pl.includes('personal')?'PERSONAL FIGHT · MUAY THAI':'MUAY THAI');
  return {lista,meta:Math.max(1,+F.aulasMes||1),nome:F.nomeCompleto||D.nomeCompleto||'',turma,mod:jj?'jj':'mt',foto:(D.ficha&&(D.ficha.fotoCard||D.ficha.foto))||D.fotoCard||D.foto||''}}
-function treinosCard(){const T=fonteTreino();if(!T||!T.lista.length)return '';
+function treinosCard(){if(pagTrava())return pagLockCard();const T=fonteTreino();if(!T||!T.lista.length)return '';
  const fmt=d=>d.slice(8,10)+'/'+d.slice(5,7),n=T.lista.length;
  return `<div class="card"><div class="lab">Compartilhar treino</div>
  <div class="t" style="margin-top:4px">Cada treino vira um Raio-X do Atleta para o seu story.</div>
  <button class="btn" onclick="abrirTreino(${n-1})">COMPARTILHAR TREINO DE ${fmt(T.lista[n-1])}</button>
  ${n>1?`<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px">${T.lista.slice(0,-1).map((d,i)=>`<span class="chip" style="margin-top:0;cursor:pointer" onclick="abrirTreino(${i})">${fmt(d)}</span>`).join('')}</div>`:''}</div>`}
-async function abrirTreino(i){const T=fonteTreino();if(!T)return;const m=$('#modal');m.classList.remove('hide');
+async function abrirTreino(i){if(pagTrava()){pagAbrir();return}const T=fonteTreino();if(!T)return;const m=$('#modal');m.classList.remove('hide');
  m.innerHTML=`<div class="in"><div class="k">RAIO-X DO ATLETA</div><h3>Treino ${String(T.lista[i]).slice(8,10)}/${String(T.lista[i]).slice(5,7)}</h3><div class="t">Gerando sua arte...</div></div>`;
  try{blobAtual=await gerarTreino(T,i)}catch(e){m.innerHTML=`<div class="in"><h3>Não deu para gerar</h3><div class="t">Tente de novo em instantes.</div><button class="btn ghost" onclick="fechar()">FECHAR</button></div>`;return}
  const u=URL.createObjectURL(blobAtual);
@@ -781,7 +785,7 @@ async function abrirTreino(i){const T=fonteTreino();if(!T)return;const m=$('#mod
  <button class="btn ghost" onclick="fechar()">FECHAR</button></div>`}
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 let blobAtual=null,conqAtual=null;
-async function conquista(c){
+async function conquista(c){if(pagTrava()){pagAbrir();return}
   conqAtual=c;const m=$('#modal');m.classList.remove('hide');
   m.innerHTML=`<div class="in burst"><div class="k">CONQUISTA</div><h3>${esc(c.titulo)}</h3><div class="t">${esc(c.sub||'')}${c.data?' · '+esc(c.data):''}</div>
   <div class="t" style="margin-top:10px;opacity:.7">Para postar, use o Raio-X do Atleta na tela Hoje.</div>
@@ -857,6 +861,42 @@ async function fotoSalvar(){const b=$('#fsalvar');b.textContent='SALVANDO...';b.
   ULT=null;fechar();toast('Foto salva. Ficou pronta no seu perfil e no Raio-X.');setTimeout(()=>{try{atualizar()}catch(e){}},800)}
  catch(e){console.error(e);fotoErro('Não consegui salvar. Confira a internet e tente de novo.')}}
 function fechar(){$('#modal').classList.add('hide');render()}
+// ===== Mensalidade · regra do professor (vale a partir de jan/2027): vence dia 10, dia 11 trava postar, dia 15 trava a sala; libera quando o professor marca PAGO
+const PIX_CHAVE='lira.muaythai@hotmail.com';let PAGHID=false,PIXATUAL='';
+function pagInfo(){if(ADMIN||!D)return null;const F=D.ficha||D;return (F&&F.pagamento)||null}
+function pagTrava(){const p=pagInfo();return !!p&&(p.status==='pendente'||p.status==='bloqueado')}
+const reais=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
+function crc16(t){let c=0xFFFF;for(let i=0;i<t.length;i++){c^=t.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021):(c<<1);c&=0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
+function pixCode(valor){const f=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+ let p=f('00','01')+f('26',f('00','br.gov.bcb.pix')+f('01',PIX_CHAVE))+f('52','0000')+f('53','986')+(valor?f('54',Number(valor).toFixed(2)):'')+f('58','BR')+f('59','FIGHT LIRA')+f('60','ALPINOPOLIS')+f('62',f('05','***'))+'6304';
+ return p+crc16(p)}
+function pagCard(){const p=pagInfo();if(!p||p.status==='pago'||(p.status==='pendente'&&!p.avisou))return '';const tr=p.status!=='aviso';
+ const tit=p.avisou?'Comprovante enviado':(tr?'Mensalidade de '+p.mes+' pendente':'Mensalidade de '+p.mes);
+ const sub=p.avisou?'Assim que o professor confirmar, o postar treino libera.':(tr?'O postar treino está travado. Dia 15 a Sala de Guerra trava.':'Vence dia '+p.vence+'.');
+ return `<div class="card pag${tr&&!p.avisou?' tr':''}"><div class="lab ${tr?'r':'gold'}">Mensalidade</div><div class="mis">${esc(tit)}</div><div class="t" style="margin-top:4px">${esc(sub)}</div>${p.avisou?'':`<button class="btn" style="margin-top:14px" onclick="pagAbrir()">PAGAR MENSALIDADE</button>`}</div>`}
+function pagLockCard(){const p=pagInfo();return `<div class="card pag tr"><div class="lab r">Postar treino travado</div><div class="mis">Regularize ${esc(p.mes)} para liberar</div><div class="t" style="margin-top:4px">${p.avisou?'Comprovante enviado. Assim que o professor confirmar, libera na hora.':'Seus treinos estão guardados. Pagou, libera na hora.'}</div>${p.avisou?'':`<button class="btn" style="margin-top:14px" onclick="pagAbrir()">PAGAR MENSALIDADE</button>`}</div>`}
+function pagPos(){const p=pagInfo(),nav=document.querySelector('.nav'),v=$('#view');
+ if(!p||p.status!=='bloqueado'){if(PAGHID){PAGHID=false;nav.classList.remove('hide')}
+  if(p&&p.status==='pendente'&&!p.avisou&&tab==='hoje'){const t=v.querySelector('.top');if(t)t.insertAdjacentHTML('afterend',`<div class="next" style="margin:4px 0 12px" onclick="pagAbrir()"><div><div class="lab r">Mensalidade pendente</div><div class="n">${esc(p.mes)} venceu dia ${esc(p.vence)} · postar treino travado</div></div><div class="arr">→</div></div>`)}return}
+ PAGHID=true;nav.classList.add('hide');
+ v.innerHTML=topo()+`<div class="pagb"><div class="lab r">Sala de Guerra travada</div><div class="nm">Sua evolução está te esperando</div><div class="t" style="margin-top:10px;color:#ddd">A mensalidade de ${esc(p.mes)} venceu dia ${esc(p.vence)}. Pagou, tudo volta na hora: presença, Raio-X e postar treino.</div><button class="btn" onclick="pagAbrir()">PAGAR MENSALIDADE</button></div>`+
+ `<div aria-hidden="true" style="margin-top:18px;filter:blur(8px) grayscale(.35);opacity:.45;pointer-events:none;user-select:none;max-height:1000px;overflow:hidden">${v.innerHTML}</div>`}
+function pagAbrir(){const p=pagInfo();if(!p)return;const m=$('#modal');m.classList.remove('hide');PIXATUAL=pixCode(p.valor);
+ m.innerHTML=`<div class="in" style="text-align:left"><div class="k" style="text-align:center">MENSALIDADE · ${esc(String(p.mes).toUpperCase())}</div><h3 style="text-align:center">${p.valor?reais(p.valor):'Pix da Fight Lira'}</h3>${p.valor?'':'<div class="t" style="text-align:center">Digite no banco o valor combinado com o professor.</div>'}
+ <div class="lab" style="margin-top:18px">1 · Pague no app do seu banco</div><div class="t">Pix copia e cola:</div>
+ <textarea class="field pixc" readonly onclick="this.select()">${esc(PIXATUAL)}</textarea>
+ <button class="btn" onclick="pagCopiar(PIXATUAL,'Código Pix copiado. Cole no app do banco.')">COPIAR CÓDIGO PIX</button>
+ <div class="t" style="margin-top:12px">Ou use a chave Pix (e-mail): <b style="color:#f2f2f2">${PIX_CHAVE}</b> · <span class="gold" style="cursor:pointer;font-weight:700" onclick="pagCopiar(PIX_CHAVE,'Chave Pix copiada.')">COPIAR</span></div>
+ <div class="lab" style="margin-top:20px">2 · Mande o comprovante</div>
+ <button class="btn gold" onclick="pagComprovante()">MANDAR COMPROVANTE PARA O PROFESSOR</button>
+ <button class="btn ghost" onclick="fechar()">FECHAR</button></div>`}
+async function pagCopiar(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(x){}a.remove()}toast(msg)}
+async function pagComprovante(){const p=pagInfo();if(!p)return;const F=D.ficha||D,w=String(F.whatsapp||D.whatsapp||'5535999101762').replace(/\D/g,'');
+ const txt=`Professor, segue o comprovante da mensalidade de ${p.mes} — ${F.nomeCompleto||D.nomeCompleto||''}`;
+ window.open('https://wa.me/'+w+'?text='+encodeURIComponent(txt),'_blank');
+ try{const r=await rpc('camp_pag_avisei',{p_token:TOK});if(r.dados){setD(r.dados);ULT=JSON.stringify(r.dados)}}catch(e){}
+ $('#modal').classList.add('hide');render();toast('Anexe o comprovante na conversa. O professor confirma e libera.')}
+
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 </script>
 </body></html>
