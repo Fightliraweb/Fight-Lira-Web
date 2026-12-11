@@ -55,6 +55,14 @@ function trataFoto(ft,Q,S){// tratamento de cinema: só luz, cor e contorno; ros
   for(let k=0;k<3;k++){let v=cl(((k?k===1?c1:c2:c0)*.78+.22*lum*T[k]/255*1.25)*l);v=1-(1-v)*(1-cl(e1*R[k]/255));v=1-(1-v)*(1-cl(e2*R[k]/255));d[j+k]=cl(v+g)*255}
   d[j+3]=b1[i]*255}}
  x.putImageData(I,0,0);return c}
+// v5 (10/12/2026): faixa do jiu-jitsu na arte (cor real, ponteira preta; na faixa preta, ponteira vermelha).
+const COR_FX={branca:['#e9e9e9','#ffffff','#cfcfcf','#111'],azul:['#123f86','#2a78e0','#123f86','#111'],roxa:['#4a1878','#8a3fd0','#4a1878','#111'],marrom:['#4a2a14','#8a5530','#4a2a14','#111'],preta:['#0c0c0e','#2a2a2e','#0c0c0e','#d0101a'],cinza:['#6a6a6a','#a5a5a5','#6a6a6a','#111'],amarela:['#b89400','#f2cf1a','#b89400','#111'],laranja:['#b2540c','#f08a2a','#b2540c','#111'],verde:['#1c6e30','#36b257','#1c6e30','#111']};
+function desenhaFaixa(x,f,X,Y,W,H){const c=COR_FX[f];if(!c)return;x.save();
+ x.shadowColor='rgba(0,0,0,.9)';x.shadowBlur=24;let g=x.createLinearGradient(0,Y,0,Y+H);g.addColorStop(0,c[1]);g.addColorStop(.5,c[0]);g.addColorStop(1,c[2]);x.fillStyle=g;x.fillRect(X,Y,W,H);x.shadowBlur=0;x.shadowColor='transparent';
+ x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=2.5;x.strokeRect(X+1,Y+1,W-2,H-2);
+ x.strokeStyle=f==='branca'?'rgba(0,0,0,.18)':'rgba(255,255,255,.13)';x.lineWidth=1.5;x.setLineDash([7,5]);for(const k of [.3,.5,.7]){x.beginPath();x.moveTo(X+8,Y+H*k);x.lineTo(X+W-8,Y+H*k);x.stroke()}x.setLineDash([]);
+ const tx=X+W*.72,tw=W*.2;g=x.createLinearGradient(0,Y,0,Y+H);g.addColorStop(0,f==='preta'?'#ff2a33':'#2a2a2e');g.addColorStop(.5,c[3]);g.addColorStop(1,f==='preta'?'#8a0008':'#000');x.fillStyle=g;x.fillRect(tx,Y,tw,H);
+ x.restore()}
 async function gerarTreino(T,i){
  await Promise.all([document.fonts.load('80px Anton','AÇÃO'),document.fonts.load('bold 40px Fira','AÇÃO')]);
  const img=s=>new Promise((ok,no)=>{const k=new Image();if(/^https?:/.test(String(s)))k.crossOrigin='anonymous';k.onload=()=>ok(k);k.onerror=no;k.src=k.crossOrigin?s+(String(s).includes('?')?'&':'?')+'cors=1':s});
@@ -79,6 +87,8 @@ async function gerarTreino(T,i){
   som('rgba(0,0,0,.85)',40);x.drawImage(c,0,0);som('rgba(0,0,0,.95)',4);x.drawImage(c,0,0);semSom()}
  // textos
  x.font='bold 36px Fira';x.fillStyle=AC;som('#000',14);txtSp(x,'RAIO-X DO ATLETA',60,1115,11);
+ const FX=T.faixa||(T.mod==='jj'?((String(T.turma||'').match(/FAIXA\s+(\S+)/i)||[])[1]||'').toLowerCase():'');
+ if(COR_FX[FX]){x.font='bold 30px Fira';x.fillStyle='#fff';som('#000',14);txtSp(x,'FAIXA '+FX.toUpperCase(),1020,1050,8,'right');semSom();desenhaFaixa(x,FX,580,1068,440,58)}
  let p=String(T.nome||'ATLETA').trim().toUpperCase().split(/\s+/).filter(t=>!/^(DE|DA|DO|DAS|DOS|E)$/.test(t));const nm=p.length>2?p[0]+' '+p[p.length-1]:p.join(' ');
  let fs=168;x.font=fs+'px Anton';while(x.measureText(nm).width>960&&fs>90){fs-=4;x.font=fs+'px Anton'}som('#000',44);x.fillStyle='#fff';x.fillText(nm,58,1310);semSom();
  // faixa
