@@ -881,8 +881,13 @@ function pagPos(){const p=pagInfo(),nav=document.querySelector('.nav'),v=$('#vie
  PAGHID=true;nav.classList.add('hide');
  v.innerHTML=topo()+`<div class="pagb"><div class="lab r">Sala de Guerra travada</div><div class="nm">Sua evolução está te esperando</div><div class="t" style="margin-top:10px;color:#ddd">A mensalidade de ${esc(p.mes)} venceu dia ${esc(p.vence)}. Pagou, tudo volta na hora: presença, Raio-X e postar treino.</div><button class="btn" onclick="pagAbrir()">PAGAR MENSALIDADE</button></div>`+
  `<div aria-hidden="true" style="margin-top:18px;filter:blur(8px) grayscale(.35);opacity:.45;pointer-events:none;user-select:none;max-height:1000px;overflow:hidden">${v.innerHTML}</div>`}
-function pagAbrir(){const p=pagInfo();if(!p)return;const m=$('#modal');m.classList.remove('hide');PIXATUAL=pixCode(p.valor);
- m.innerHTML=`<div class="in" style="text-align:left"><div class="k" style="text-align:center">MENSALIDADE · ${esc(String(p.mes).toUpperCase())}</div><h3 style="text-align:center">${p.valor?reais(p.valor):'Pix da Fight Lira'}</h3>${p.valor?'':'<div class="t" style="text-align:center">Digite no banco o valor combinado com o professor.</div>'}
+function pagAbrir(){const p=pagInfo();if(!p)return;const m=$('#modal');m.classList.remove('hide');
+ if(p.escolha&&!p.vezes&&p.precos){m.innerHTML=`<div class="in"><div class="k">MENSALIDADE · ${esc(String(p.mes).toUpperCase())}</div><h3>Quantas vezes por semana?</h3><div class="t">Escolha o seu plano de ${esc(p.mes)}. Ele vale pelo mês todo e define a sua barra de presença.</div>
+ <div style="display:flex;gap:10px;margin-top:16px">${[2,3].map(n=>`<button class="btn ${n===3?'':'ghost'}" style="margin:0;flex:1;padding:16px 8px" onclick="pagEscolher(${n},this)"><div style="font-size:22px">${n}x</div><div style="font-size:14px;opacity:.85;margin-top:4px">${reais(p.precos[n])}</div><div style="font-size:11px;opacity:.7;margin-top:2px">${n*4} treinos no mês</div></button>`).join('')}</div>
+ <div class="t" style="margin-top:12px">Treinou além do combinado? Conta como treino extra.</div>
+ <button class="btn ghost" onclick="fechar()">FECHAR</button></div>`;return}
+ PIXATUAL=pixCode(p.valor);
+ m.innerHTML=`<div class="in" style="text-align:left"><div class="k" style="text-align:center">MENSALIDADE · ${esc(String(p.mes).toUpperCase())}</div><h3 style="text-align:center">${p.valor?reais(p.valor):'Pix da Fight Lira'}</h3>${p.vezes?`<div class="t" style="text-align:center">Plano de ${esc(p.mes)}: ${p.vezes}x por semana</div>`:''}${p.valor?'':'<div class="t" style="text-align:center">Digite no banco o valor combinado com o professor.</div>'}
  <div class="lab" style="margin-top:18px">1 · Pague no app do seu banco</div><div class="t">Pix copia e cola:</div>
  <textarea class="field pixc" readonly onclick="this.select()">${esc(PIXATUAL)}</textarea>
  <button class="btn" onclick="pagCopiar(PIXATUAL,'Código Pix copiado. Cole no app do banco.')">COPIAR CÓDIGO PIX</button>
@@ -907,6 +912,12 @@ async function pagEnviar(f){if(!f)return;const b=$('#bcomp');b.textContent='ENVI
   $('#modal').classList.add('hide');render();toast('Comprovante enviado. O professor confere e libera.')}
  catch(e){b.textContent='ENVIAR COMPROVANTE';b.disabled=false;toast(e.message==='sessao'?'Sua entrada expirou. Saia e entre de novo.':e.message==='formato'?'Envie uma imagem (print) ou PDF.':e.message==='tamanho'?'Arquivo muito grande. Mande um print.':'Não foi. Tente de novo ou mande pelo WhatsApp.')}
  finally{const i=$('#compf');if(i)i.value=''}}
+async function pagEscolher(n,b){b.disabled=true;
+ try{const r=await rpc('camp_pag_escolher',{p_token:TOK,p_vezes:n});
+  if(r.erro==='sessao')throw new Error('sessao');
+  if(r.dados){setD(r.dados);ULT=JSON.stringify(r.dados)}else{const d=await rpc('camp_dados',{p_token:TOK});if(d.dados){setD(d.dados);ULT=JSON.stringify(d.dados)}}
+  render();pagAbrir()}
+ catch(e){b.disabled=false;toast(e.message==='sessao'?'Sua entrada expirou. Saia e entre de novo.':'Não foi. Tente de novo.')}}
 async function pagCopiar(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(x){}a.remove()}toast(msg)}
 async function pagComprovante(){const p=pagInfo();if(!p)return;const F=D.ficha||D,w=String(F.whatsapp||D.whatsapp||'5535999101762').replace(/\D/g,'');
  const txt=`Professor, segue o comprovante da mensalidade de ${p.mes} — ${F.nomeCompleto||D.nomeCompleto||''}`;
