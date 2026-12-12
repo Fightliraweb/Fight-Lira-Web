@@ -895,7 +895,7 @@ function pagAbrir(){const p=pagInfo();if(!p)return;const m=$('#modal');m.classLi
  <div class="lab" style="margin-top:20px">2 · Envie o comprovante</div>
  <input type="file" id="compf" accept="image/*,application/pdf" style="display:none" onchange="pagEnviar(this.files[0])">
  <button class="btn gold" id="bcomp" onclick="$('#compf').click()">ENVIAR COMPROVANTE</button>
- <div class="t" style="text-align:center;margin-top:8px">Tire um print do Pix e escolha a imagem. Só o professor vê.</div>
+ <div class="t" style="text-align:center;margin-top:8px">Tire um print do Pix e escolha a imagem. Enviou, libera na hora.</div>
  <div class="t" style="text-align:center;margin-top:8px"><span class="gold" style="cursor:pointer;font-weight:700" onclick="pagComprovante()">Não conseguiu? Mande pelo WhatsApp</span></div>
  <button class="btn ghost" onclick="fechar()">FECHAR</button></div>`}
 
@@ -909,9 +909,12 @@ async function pagEnviar(f){if(!f)return;const b=$('#bcomp');b.textContent='ENVI
   const r=await fetch(COMP_FN,{method:'POST',headers:{apikey:SBK,'x-camp-token':TOK},body:blob});const j=await r.json().catch(()=>({}));
   if(!r.ok||!j.ok)throw new Error(j.erro||'rede');
   try{const d=await rpc('camp_dados',{p_token:TOK});if(d.dados){setD(d.dados);ULT=JSON.stringify(d.dados)}}catch(e){}
-  $('#modal').classList.add('hide');render();toast('Comprovante enviado. O professor confere e libera.')}
+  pagFrase()}
  catch(e){b.textContent='ENVIAR COMPROVANTE';b.disabled=false;toast(e.message==='sessao'?'Sua entrada expirou. Saia e entre de novo.':e.message==='formato'?'Envie uma imagem (print) ou PDF.':e.message==='tamanho'?'Arquivo muito grande. Mande um print.':'Não foi. Tente de novo ou mande pelo WhatsApp.')}
  finally{const i=$('#compf');if(i)i.value=''}}
+const FRASES_PAG=['Compromisso renovado. Quem decide antes não negocia com a preguiça depois.','Você não precisa de vontade todo dia. Precisa de um horário que não se discute.','Mais um mês de processo. O resultado é consequência de quem aparece.','Seu adversário mais difícil não está no ringue. Está na desculpa de amanhã.','Controle o que é seu: presença, atenção e esforço. O resto vem.','Cada treino confirma quem você decidiu ser.','Confiança não se pede. Se constrói repetindo o que é difícil.','Técnica se aprende no tatame. Constância se aprende fora dele, e você acabou de provar a sua.','Quem treina com regularidade não espera estar pronto. Fica pronto.','Na Fight Lira, evolução não é sorte. É frequência.'];
+function pagFrase(){render();const m=$('#modal'),f=FRASES_PAG[Math.floor(Math.random()*FRASES_PAG.length)];m.classList.remove('hide');
+ m.innerHTML=`<div class="in"><div class="k">MENSALIDADE CONFIRMADA ✓</div><h3>Sala de Guerra liberada</h3><div class="mis" style="margin:18px 0 6px;font-size:20px;line-height:1.35">${esc(f)}</div><div class="t" style="margin-top:10px">Fight Lira</div><button class="btn" onclick="fechar()">BORA TREINAR</button></div>`}
 async function pagEscolher(n,b){b.disabled=true;
  try{const r=await rpc('camp_pag_escolher',{p_token:TOK,p_vezes:n});
   if(r.erro==='sessao')throw new Error('sessao');
