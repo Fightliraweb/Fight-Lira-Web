@@ -60,6 +60,6 @@ async function ver(r){await assina(Object.values(r.arquivos));const d=r.dados,vi
  <section><h3>Pagamento</h3><select class="campo" id="s" aria-label="Pagamento">${STATUS.map(s=>`<option${s===r.pagamento?' selected':''}>${s}</option>`).join('')}</select><p class="erro" id="sm"></p></section>
  <a class="b" target="_blank" rel="noopener" href="https://wa.me/55${tel}">Chamar no WhatsApp</a>${blocos}${resto?`<section><h3>Outros</h3><dl>${resto}</dl></section>`:''}`;
  const F=document.querySelectorAll('.fotos a');['foto_frente','foto_perfil'].forEach((k,i)=>{const u=URLS[r.arquivos[k]];if(u){F[i].href=u;F[i].style.backgroundImage=`url("${u}")`}});document.querySelectorAll('[data-doc]').forEach(a=>a.href=URLS[r.arquivos[a.dataset.doc]]||'#');
- $('#v').onclick=lista;$('#s').onchange=async e=>{const v=e.target.value,{data,error}=await sb.from('dfl4_inscricoes').update({pagamento:v}).eq('id',r.id).select('id');if(error||!data.length){e.target.value=r.pagamento;$('#sm').textContent='Não salvou. Tente de novo.'}else{r.pagamento=v;$('#sm').textContent='Salvo.'}};scrollTo(0,0)}
+ $('#v').onclick=lista;$('#s').onchange=async e=>{const v=e.target.value,{data,error}=await sb.from('dfl4_inscricoes').update({pagamento:v}).eq('id',r.id).select('id');if(error||!data.length){e.target.value=r.pagamento;$('#sm').textContent='Não salvou. Tente de novo.';$('#sm').style.color=''}else{r.pagamento=v;$('#sm').textContent='Salvo.';$('#sm').style.color='#7ef0a6'}};scrollTo(0,0)}
 sb.auth.getSession().then(({data})=>data.session?lista():login());
 }</script></body></html>
