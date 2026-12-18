@@ -100,7 +100,13 @@ textarea.field{min-height:90px;resize:none;font-size:16px;margin-top:10px}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(14,14,16,.96);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
 .nav button{background:none;border:0;text-align:center;font-size:12px;color:#777;width:25%;cursor:pointer;position:relative}
 .nav svg{width:24px;height:24px;display:block;margin:0 auto 4px;stroke:currentColor;fill:none;stroke-width:2}
-.nav .on{color:var(--r)}
+.nav .on{color:#fff;font-weight:700}
+.nav button{z-index:1;transition:color .25s}.nav .dz{position:absolute;top:5px;bottom:calc(3px + env(safe-area-inset-bottom));border-radius:14px;background:var(--r);box-shadow:0 0 22px rgba(224,20,31,.55)}
+.btn.vai,.btn.pronto{position:relative;overflow:hidden;isolation:isolate;color:#fff}.btn.vai{background:#5a431a}.btn.vai:before{content:"";position:absolute;inset:0;z-index:-1;background:#b98322;transform:scaleX(var(--p,0));transform-origin:left;transition:transform .2s linear}
+.btn.pronto{background:#149447;box-shadow:none}
+.bt .agua{position:absolute;inset:0;width:100%;height:100%}.bt.copo .ico{position:relative;transition:stroke .4s}.bt.copo .val em{color:#ddd}.bt.copo strong{text-shadow:0 2px 8px rgba(0,0,0,.6)}.bt.copo .mini{background:#0a0a0c;border-radius:6px;padding:4px}
+.bt.copo.alto .ico{stroke:#fff;filter:none}.bt.copo.cheio{border-color:var(--g);box-shadow:0 6px 0 #6b4a12,0 0 34px rgba(232,176,74,.45)}.bt.copo.cheio .ico{stroke:#1a1205}.bt.copo.cheio .val,.bt.copo.cheio .val em{color:#1a1205}
+@media(prefers-reduced-motion:reduce){.nav .dz{transition:none!important}}
 .dot{position:absolute;top:0;right:30%;width:9px;height:9px;border-radius:50%;background:var(--g)}
 /* modal conquista */
 #modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
@@ -475,15 +481,36 @@ const ICO={home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',bars:'<path d="M3 20
  faixa:'<path d="M2 9h20v6H2zM9 15l-2 7M15 15l2 7M10 9v6M14 9v6"/>'};
 const ico=(k,c)=>`<svg class="${c||'ico'}" viewBox="0 0 24 24">${ICO[k]}</svg>`;
 const TABPAI={grupo:'tec',presenca:'hoje',missao:'hoje',evol:'hoje'};
-let NAVK='';
+let NAVK='',NAVANT=null;
+// menu: a frente do vermelho corre na frente, o resto vem atrás
+function navDesliza(){const n=document.querySelector('.nav'),i=n.querySelector('.dz'),b=n.querySelector('.on');if(!i||!b||!n.clientWidth)return;const l=b.offsetLeft,r=n.clientWidth-l-b.offsetWidth,d=NAVANT==null?0:l-NAVANT,f='.18s cubic-bezier(.2,.8,.3,1)',t='.42s cubic-bezier(.3,1.35,.5,1)';
+ i.style.transition=!d?'none':d>0?`right ${f},left ${t}`:`left ${f},right ${t}`;i.style.left=l+'px';i.style.right=r+'px';NAVANT=null}
+addEventListener('resize',()=>{NAVANT=null;navDesliza()});
+// presença enche como um copo: sobe, balança e para
+let COPON=0,COPOR=0;
+function copoAnima(){cancelAnimationFrame(COPOR);const q=document.querySelector('.bt.copo'),cv=q&&q.querySelector('.agua');if(!cv)return;const c=cv.getContext('2d'),alvo=+q.dataset.n||0,ouro=alvo>=1,w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,2);if(!w||!c)return;cv.width=Math.round(w*d);cv.height=Math.round(h*d);c.setTransform(d,0,0,d,0,0);
+ let n=COPON,v=0,inc=0,vi=0,onda=0,t=0,ult=0;
+ const topoY=(x,y0,fs)=>y0+inc*(x/w-.5)*h+Math.sin(x/w*7+t*7+fs)*onda+Math.sin(x/w*12-t*5+fs)*onda*.4;
+ const pinta=()=>{c.clearRect(0,0,w,h);if(n<.005&&alvo===0)return;const y0=h-h*Math.max(0,n);
+  const corpo=(y,fs,cor)=>{c.beginPath();c.moveTo(0,h);for(let x=0;x<=w+3;x+=3)c.lineTo(x,topoY(x,y,fs));c.lineTo(w,h);c.closePath();c.fillStyle=cor;c.fill()};
+  corpo(y0-5,1.9,ouro?'#8a6420':'#6d0910');const g=c.createLinearGradient(0,y0,0,h);g.addColorStop(0,ouro?'#d79d35':'#d3121d');g.addColorStop(1,ouro?'#7d5512':'#5d060c');corpo(y0,0,g);
+  c.beginPath();for(let x=0;x<=w+3;x+=3)c.lineTo(x,topoY(x,y0,0)+1);c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=2;c.stroke()};
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||Math.abs(alvo-n)<.001){n=COPON=alvo;pinta();return}
+ onda=7;vi=1.5;const passo=now=>{const dt=ult?Math.min(.033,(now-ult)/1000):.016;ult=now;t+=dt;v+=((alvo-n)*26-v*6.2)*dt;n+=v*dt;vi+=(-inc*70-vi*2.6)*dt;inc+=vi*dt;onda*=Math.exp(-1.15*dt);COPON=Math.min(alvo,n);
+  if(Math.abs(alvo-n)+Math.abs(v)+Math.abs(inc)+Math.abs(vi)<.004&&onda<.12){n=COPON=alvo;inc=0;onda=0;pinta();return}pinta();COPOR=requestAnimationFrame(passo)};COPOR=requestAnimationFrame(passo)}
+// botão que vira progresso: a % é estimada, segura em 92 e só fecha quando o envio é confirmado
+function progBotao(b){const ini=b.textContent;let p=0;b.disabled=true;b.classList.add('vai');const pinta=()=>{b.style.setProperty('--p',p/100);b.textContent='ENVIANDO '+Math.round(p)+'%'};pinta();const id=setInterval(()=>{p+=(92-p)*.035;pinta()},120);
+ return {ok(){clearInterval(id);b.style.setProperty('--p',1);b.classList.remove('vai');b.classList.add('pronto');b.textContent='PRONTO ✓';return new Promise(r=>setTimeout(r,750))},para(){clearInterval(id);b.classList.remove('vai','pronto');b.style.removeProperty('--p');b.textContent=ini;b.disabled=false}}}
+
 function setNav(L){const n=document.querySelector('.nav'),k=JSON.stringify(L);
- if(NAVK!==k){NAVK=k;n.innerHTML=L.map(([t,l,i])=>`<button data-t="${t}">${ico(i,'')}${l}</button>`).join('');n.querySelectorAll('button').forEach(b=>b.onclick=()=>ir(b.dataset.t))}
+ if(NAVK!==k){NAVK=k;n.innerHTML='<i class="dz"></i>'+L.map(([t,l,i])=>`<button data-t="${t}">${ico(i,'')}${l}</button>`).join('');n.querySelectorAll('button').forEach(b=>b.onclick=()=>ir(b.dataset.t))}
+ const a0=n.querySelector('.on');NAVANT=a0&&n.clientWidth?a0.offsetLeft:null;
  const base=String(tab).split(':')[0],pai=L.some(x=>x[0]===base)?base:(TABPAI[base]||'hoje');n.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===pai))}
 function ir(t){tab=t;render();scrollTo(0,0)}
 function aperta(el,t){el.classList.add('on');setTimeout(()=>ir(t),170)}
 const NAV_ALUNO=[['hoje','Início','home'],['tec','Técnicas','bars'],['avisos','Avisos','msg'],['postar','Postar','share']];
 function faixaPal(){const w=['PRESENÇA','TÉCNICA','EVOLUÇÃO','DISCIPLINA'],s=w.concat(w).map(x=>`<span>${x}</span>`).join('');return `<div class="words" aria-hidden="true"><div class="wt">${s}${s}</div></div>`}
-function bt(o){return `<div class="bt${o.wide?' wide':''}" onclick="aperta(this,'${o.t}')">${o.ring!=null?ringG(o.ring):ico(o.i)}${o.badge?`<span class="bd${o.rd?' rd':''}">${o.badge}</span>`:''}${o.v!=null?`<div class="val"${o.vc?` style="color:${o.vc}"`:''}>${o.v}<em>${o.ve||''}</em></div>`:''}<div class="tx"><strong${String(o.n).length>26?' style="font-size:16px"':String(o.n).length>15?' style="font-size:19px"':''}>${o.n}</strong>${o.extra||''}${o.s?`<small>${o.s}</small>`:''}</div></div>`}
+function bt(o){return `<div class="bt${o.wide?' wide':''}${o.copo!=null?' copo'+(o.copo>=1?' cheio':o.copo>.7?' alto':''):''}"${o.copo!=null?` data-n="${o.copo}"`:''} onclick="aperta(this,'${o.t}')">${o.copo!=null?'<canvas class="agua" aria-hidden="true"></canvas>':''}${o.ring!=null?ringG(o.ring):ico(o.i)}${o.badge?`<span class="bd${o.rd?' rd':''}">${o.badge}</span>`:''}${o.v!=null?`<div class="val"${o.vc?` style="color:${o.vc}"`:''}>${o.v}<em>${o.ve||''}</em></div>`:''}<div class="tx"><strong${String(o.n).length>26?' style="font-size:16px"':String(o.n).length>15?' style="font-size:19px"':''}>${o.n}</strong>${o.extra||''}${o.s?`<small>${o.s}</small>`:''}</div></div>`}
 function ringG(p){if(p==null)return `<div class="ringg" style="background:#2a2a2e"><b style="color:#777">—</b></div>`;const c=p>=70?'#22c55e':p>=40?'#e8b04a':'#ff3a44';return `<div class="ringg" style="background:conic-gradient(${c} 0 ${p}%,#2a2a2e ${p}%)"><b>${p}%</b></div>`}
 function miniBar(F){let h='';for(let i=0;i<(F.aulasMes||0);i++){const v=(F.presencas||[])[i];h+=`<i class="${v||''}"></i>`}return `<div class="mini">${h}</div>`}
 function bolsN(c){return `<div class="bols"><span>${bol(3)} ${c[3]}</span><span>${bol(2)} ${c[2]}</span><span>${bol(1)} ${c[1]}</span></div>`}
@@ -505,7 +532,7 @@ function mtGrupoNotas(c){const P=D.programa,nt=mtNotas();return c.golpes.flatMap
 function mtHome(){const P=D.programa,nt=mtNotas(),todas=P?P.categorias.flatMap(c=>mtGrupoNotas(c)):[],C=contaBol(todas),sub=P?subiram():0,M=D.missao,T=fonteTreino(),seq=sequencia();
  const foco=`<div class="foco"><div>${D.foco?`<div class="lab gold">Foco da semana</div><b>${esc(D.foco)}</b>`:`<div class="lab">Mês de ${esc(D.mes||'')}</div><b>${presentes()} de ${D.aulasMes} treinos</b>`}</div><div style="text-align:right"><div class="lab">Sequência</div><b style="font-family:Anton;font-weight:400;font-size:22px;color:var(--g)">${seq} treino${seq===1?'':'s'}</b></div></div>`;
  return topo()+perfil()+faixaPal()+pagCard()+nextCard(mtProx())+foco+contagem()+`<div class="bgrid">`+
- bt({t:'presenca',i:'cal',v:presentes(),ve:'DE '+D.aulasMes,n:'Presença',extra:miniBar(D)})+
+ bt({t:'presenca',i:'cal',copo:D.aulasMes?presentes()/D.aulasMes:null,v:presentes(),ve:'DE '+D.aulasMes,n:D.aulasMes&&presentes()>=D.aulasMes?'Mês 100%':'Presença',extra:miniBar(D)})+
  bt({t:'tec',i:'alvo',v:C[3],ve:'VERDES',n:'Técnicas',s:(C[1]+C[2])?(C[1]+C[2])+' para melhorar':(todas.some(Boolean)?'Tudo verde':'Em avaliação')})+
  bt({t:'missao',i:'flag',v:M&&M.titulo?Math.round((M.cumprida?1:M.progresso||0)*100)+'%':null,ve:'FEITO',n:'Missão do mês',s:M&&M.titulo?esc(M.titulo):'Foco no Raio-X'})+
  bt({t:'avisos',i:'mic',badge:recadoNovo()?'NOVO':'',n:'Recado do professor',s:D.recado&&D.recado.audio?'Áudio da semana':'Do professor'})+
@@ -551,7 +578,7 @@ function jjHome(){const F=D.ficha,C=jjCats(),its=C.flatMap(c=>c.its),total=jjTot
  const hero=perfilHero(F.foto||'',F.nomeCompleto||D.nomeCompleto,'JIU-JITSU · FAIXA '+String(D.faixa||'').toUpperCase());
  const foco=`<div class="foco"><div>${cic?`<div class="lab gold">Foco da semana</div><b>${esc(cic.pos)}</b>`:`<div class="lab">${esc(D.sala)}</div><b>${esc(D.rumo||'')}</b>`}</div><div style="text-align:right"><div class="lab">Aulas na faixa</div><b style="font-family:Anton;font-weight:400;font-size:22px;color:var(--g)">${at}${aul?' de '+aul:''}</b></div></div>`;
  return topo()+hero+faixaPal()+pagCard()+nextCard(jjProx())+foco+`<div class="bgrid">`+
- bt({t:'presenca',i:'cal',v:pres,ve:F.aulasMes?'DE '+F.aulasMes:'NO MÊS',n:'Presença',extra:F.aulasMes?miniBar(F):''})+
+ bt({t:'presenca',i:'cal',copo:F.aulasMes?Math.min(1,pres/F.aulasMes):null,v:pres,ve:F.aulasMes?'DE '+F.aulasMes:'NO MÊS',n:F.aulasMes&&pres>=F.aulasMes?'Mês 100%':'Presença',extra:F.aulasMes?miniBar(F):''})+
  bt({t:'tec',i:'alvo',v:pct+'%',ve:'DA PROVA',n:'Técnicas',s:k[1]?k[1]+' vermelha'+(k[1]>1?'s':'')+' na luta':'Prova e luta'})+
  bt({t:'missao',i:'flag',v:cic?(w+1)+'/8':null,ve:'SEMANA',n:'Ciclo da semana',s:cic?esc(cic.pos):''})+
  bt({t:'avisos',i:'mic',badge:recadoNovo()?'NOVO':'',n:'Recado do professor',s:D.recado&&D.recado.audio?'Áudio da semana':'Do professor'})+
@@ -569,7 +596,7 @@ function jjGrupo(ci){const C=jjCats(),c=C[+ci];if(!c)return jjTec();const pts=c.
  <div class="card" style="border-color:rgba(224,20,31,.6)"><div class="lab r">O que fazer</div><div style="font-size:15px;margin-top:6px;line-height:1.4">Toque na técnica para ver o vídeo e a linha do tempo. Bolinha vermelha: pergunte ao professor o que falta no próximo treino.</div></div>`}
 
 // ---- telas
-function render(){render0();pagPos()}
+function render(){render0();pagPos();try{navDesliza();copoAnima()}catch(e){}}
 function render0(){
   const v=$('#view');
   if(D.tipo==='jj'){renderJJ(v);return}
@@ -904,13 +931,13 @@ async function compPrep(f){if(f.type==='application/pdf'||((f.type==='image/png'
  const url=URL.createObjectURL(f);try{const im=await new Promise((ok,er)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=er;i.src=url});
   const k=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))}finally{URL.revokeObjectURL(url)}}
-async function pagEnviar(f){if(!f)return;const b=$('#bcomp');b.textContent='ENVIANDO...';b.disabled=true;
+async function pagEnviar(f){if(!f)return;const b=$('#bcomp'),pg=progBotao(b);
  try{const blob=await compPrep(f);if(!blob||blob.size>6e6)throw new Error('tamanho');
   const r=await fetch(COMP_FN,{method:'POST',headers:{apikey:SBK,'x-camp-token':TOK},body:blob});const j=await r.json().catch(()=>({}));
   if(!r.ok||!j.ok)throw new Error(j.erro||'rede');
   try{const d=await rpc('camp_dados',{p_token:TOK});if(d.dados){setD(d.dados);ULT=JSON.stringify(d.dados)}}catch(e){}
-  pagFrase()}
- catch(e){b.textContent='ENVIAR COMPROVANTE';b.disabled=false;toast(e.message==='sessao'?'Sua entrada expirou. Saia e entre de novo.':e.message==='formato'?'Envie uma imagem (print) ou PDF.':e.message==='tamanho'?'Arquivo muito grande. Mande um print.':'Não foi. Tente de novo ou mande pelo WhatsApp.')}
+  await pg.ok();pagFrase()}
+ catch(e){pg.para();toast(e.message==='sessao'?'Sua entrada expirou. Saia e entre de novo.':e.message==='formato'?'Envie uma imagem (print) ou PDF.':e.message==='tamanho'?'Arquivo muito grande. Mande um print.':'Não foi. Tente de novo ou mande pelo WhatsApp.')}
  finally{const i=$('#compf');if(i)i.value=''}}
 const FRASES_PAG=['Compromisso renovado. Quem decide antes não negocia com a preguiça depois.','Você não precisa de vontade todo dia. Precisa de um horário que não se discute.','Mais um mês de processo. O resultado é consequência de quem aparece.','Seu adversário mais difícil não está no ringue. Está na desculpa de amanhã.','Controle o que é seu: presença, atenção e esforço. O resto vem.','Cada treino confirma quem você decidiu ser.','Confiança não se pede. Se constrói repetindo o que é difícil.','Técnica se aprende no tatame. Constância se aprende fora dele, e você acabou de provar a sua.','Quem treina com regularidade não espera estar pronto. Fica pronto.','Na Fight Lira, evolução não é sorte. É frequência.'];
 function pagFrase(){render();const m=$('#modal'),f=FRASES_PAG[Math.floor(Math.random()*FRASES_PAG.length)];m.classList.remove('hide');

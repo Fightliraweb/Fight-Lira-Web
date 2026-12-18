@@ -134,6 +134,8 @@
   .btn.pri:active{transform:scale(.98);background:var(--red-d)}
   .btn.sec{flex:0 0 96px;background:transparent;color:var(--white);border:1px solid var(--line2)}
   .btn[disabled]{opacity:.55;pointer-events:none}
+  .btn.vai,.btn.pronto{opacity:1;position:relative;overflow:hidden;isolation:isolate;box-shadow:none}.btn.vai{background:#3a1015}.btn.vai::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--red);transform:scaleX(var(--p,0));transform-origin:left;transition:transform .2s linear}
+  .btn.pronto{background:#149447}
 
   /* DONE */
   .done{text-align:center;padding:40px 6px}
@@ -142,7 +144,8 @@
   .done h2{font-size:24px}
   .proto{font:700 26px var(--mono);color:var(--red);margin:16px 0;letter-spacing:.1em}
   .done p{color:#cfd5dd;line-height:1.6;font-size:14px;margin-bottom:10px}
-  .overlay{position:fixed;inset:0;background:rgba(8,10,14,.92);z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;font:600 13px var(--mono);letter-spacing:.14em}
+  .overlay>*{display:none}
+  .overlay{position:fixed;inset:0;background:transparent;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;font:600 13px var(--mono);letter-spacing:.14em}
   .overlay.on{display:flex}
   .spin{width:46px;height:46px;border:3px solid var(--line2);border-top-color:var(--red);border-radius:50%;animation:sp 0.8s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
@@ -493,7 +496,13 @@ function resumo(){ficha();const c=f.querySelector('input[name=categoria]:checked
   $("#resumo").innerHTML='<div class="cartel-h">SUA FICHA</div>'+ln('Atleta',f.nome.value||'—')+(f.apelido.value.trim()?ln('Nome de luta',f.apelido.value.trim()):'')+ln('Idade',i==null?'—':`${i} anos · ${divisao(i)}`)+ln('Modalidade',(f.querySelector('input[name=modalidade]:checked')||{}).value||'—')+ln('Sexo',(f.querySelector('input[name=sexo]:checked')||{}).value||'—')+ln('Equipe',eq||'—')
    +ln('Peso de luta',f.peso.value?`${String(f.peso.value).replace('.',',')} kg${c?' · cat. '+c.value:''}`:'—')+ln('Altura',f.altura.value?`${f.altura.value} cm`:'—')+ln('Cartel',L===null?'—':L===0?'Estreante':`${semiSim()?'Semi-pro':nivel(L)} · ${L} lutas · ${f.vitorias.value}V ${f.derrotas.value}D`)
    +ln('Instagram',f.ig_atleta.value?'@'+f.ig_atleta.value:'—')+'<p class="cs" style="margin-top:10px">Algo errado? Corrija lá em cima; este resumo atualiza sozinho.</p>'}
-$("#next").onclick=()=>{resumo();if(!validarTudo())return;enviar()};
+// se um arquivo ainda está sendo lido, espera terminar: a inscrição sempre vai completa
+const lendoAnexo=()=>$$('.drop,.filebox').some(b=>b.style.opacity==='0.6');
+async function esperaAnexos(){if(!lendoAnexo())return;const b=$("#next"),t=b.textContent;b.disabled=true;b.textContent='LENDO SEU ARQUIVO…';while(lendoAnexo())await new Promise(r=>setTimeout(r,200));b.disabled=false;b.textContent=t}
+// botão que vira progresso: a % é estimada, segura em 92 e só fecha quando o envio é confirmado
+function progBotao(b){const ini=b.textContent;let p=0;b.disabled=true;b.classList.add('vai');const pinta=()=>{b.style.setProperty('--p',p/100);b.textContent='ENVIANDO '+Math.round(p)+'%'};pinta();const id=setInterval(()=>{p+=(92-p)*.035;pinta()},120);
+ return {ok(){clearInterval(id);b.style.setProperty('--p',1);b.classList.remove('vai');b.classList.add('pronto');b.textContent='PRONTO ✓';return new Promise(r=>setTimeout(r,750))},para(){clearInterval(id);b.classList.remove('vai','pronto');b.style.removeProperty('--p');b.textContent=ini;b.disabled=false}}}
+$("#next").onclick=async()=>{await esperaAnexos();resumo();if(!validarTudo())return;enviar()};
 resumo();f.addEventListener('input',()=>setTimeout(resumo,0));f.addEventListener('change',()=>setTimeout(resumo,0));
 // tira o vermelho do campo assim que a pessoa corrige
 function avisoAtual(){const av=$("#aviso");if(!av.classList.contains('bad'))return;const n=[...f.querySelectorAll('.field.bad,.check.bad')].filter(e=>e.offsetParent!==null).length;if(!n){av.textContent='Tudo certo. Toque em ENVIAR INSCRIÇÃO.';av.classList.remove('bad')}else av.textContent='Falta'+(n>1?'m '+n+' itens':' 1 item')+' (marcados em vermelho).'}
@@ -526,7 +535,7 @@ function porWhats(d){const t=['DFL 4 — FICHA DE INSCRIÇÃO','Atleta: '+d.nome
   location.href='https://wa.me/'+CONFIG.WHATS_ORG+'?text='+encodeURIComponent(t)}
 async function enviar(){
   if(f.website.value)return; // anti-robô
-  const btn=$("#next");btn.disabled=true;$("#ov").classList.add('on');
+  const btn=$("#next"),pg=progBotao(btn);$("#ov").classList.add('on');
   const d={};new FormData(f).forEach((v,k)=>{if(!(v instanceof File))d[k]=v});
   CHECKS.forEach(([n])=>d[n]=f[n].checked?"SIM":"NÃO");d.c_riscos=d.c_termo;d.c_atestado=d.c_termo;d.email="";
   if(menor()&&!d.emerg_nome){d.emerg_nome=d.resp_nome+" (responsável)";d.emerg_tel=d.resp_tel}
@@ -538,14 +547,14 @@ async function enviar(){
   d.idade_no_evento=idade();d.menor=menor()?"SIM":"NÃO";d.termo_versao=CONFIG.TERMO_VERSAO;d.dispositivo=(d.c_semi_fallback==='SIM'?'[SEMI-PRO: ACEITA AMADOR AVANÇADO] ':'')+navigator.userAgent;d.enviado_em_local=new Date().toString();
   d.arquivos=files;
   try{
-    if(!CONFIG.ENDPOINT){porWhats(d);return}
+    if(!CONFIG.ENDPOINT){pg.para();porWhats(d);return}
     const r=await fetch(CONFIG.ENDPOINT,{method:'POST',body:JSON.stringify(d)});
     const j=await r.json(); if(!j.ok)throw new Error(j.erro||'Falha no envio');
-    $("#ov").classList.remove('on');f.style.display='none';
+    await pg.ok();$("#ov").classList.remove('on');f.style.display='none';
     $("#proto").textContent='#'+j.protocolo;try{localStorage.removeItem(DRAFT)}catch(e){}
     $("#wasave").href='https://wa.me/55'+d.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent('DFL 4 — minha inscrição\nProtocolo: '+j.protocolo+'\nAtleta: '+d.nome+'\nModalidade: '+d.modalidade+' '+d.sexo.toLowerCase()+'\nEquipe: '+d.equipe+'\nCategoria: '+d.categoria+' kg');$("#done").style.display='block';window.scrollTo(0,0);
   }catch(e){
-    $("#ov").classList.remove('on');btn.disabled=false;
+    $("#ov").classList.remove('on');pg.para();
     if(confirm('Não conseguimos enviar agora (verifique sua internet). Tentar de novo?\n\nSe persistir, toque em Cancelar para falar com a organização.'))enviar();
     else location.href='https://wa.me/'+CONFIG.WHATS_ORG+'?text='+encodeURIComponent('Olá! Tive problema ao enviar a inscrição do DFL 4.');
   }
