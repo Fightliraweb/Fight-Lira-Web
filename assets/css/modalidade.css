@@ -1,0 +1,25 @@
+/* Páginas de modalidade (Muay Thai e Jiu-Jitsu) — 18/12/2026 */
+.mod .section-head{margin-bottom:26px}
+.mod-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.mod-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.mod-card{position:relative;display:flex;flex-direction:column;padding:24px;border-radius:var(--radius);border:1px solid var(--line);background:linear-gradient(160deg,#1a1212,#0b0b0b);overflow:hidden}
+.mod-card:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#ff4a55,var(--red-dark))}
+.mod-card small{font:700 12px/1.3 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#ff5a62}
+.mod-card h3{font-family:Anton,sans-serif;font-weight:400;font-size:32px;line-height:1;text-transform:uppercase;margin:10px 0}
+.mod-card p{margin:0;color:#c9c9c9;font-weight:600;font-size:16px;line-height:1.5}
+.mod-card ul{list-style:none;margin:14px 0 20px;padding:0;display:grid;gap:8px}
+.mod-card li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid var(--line);font-weight:800}
+.mod-card li b{font-family:Anton,sans-serif;font-weight:400;font-size:24px;white-space:nowrap}
+.mod-card .btn{width:100%;margin-top:auto}
+.mod-prof{display:flex;align-items:center;gap:18px;padding:16px;border-radius:var(--radius);border:1px solid var(--line);background:#101010}
+.mod-prof img{width:96px;height:112px;flex:none;object-fit:cover;object-position:top;border-radius:14px}
+.mod-prof h3{font-family:Anton,sans-serif;font-weight:400;font-size:28px;line-height:1;text-transform:uppercase;margin:0 0 8px}
+.mod-prof p{margin:0;color:#c9c9c9;font-weight:600;font-size:15px;line-height:1.45}
+.mod-faq{display:grid;gap:10px;max-width:860px}
+.mod-faq details{border:1px solid var(--line);border-radius:16px;background:#101010}
+.mod-faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 20px;font-weight:800;font-size:17px;line-height:1.35}
+.mod-faq summary::-webkit-details-marker{display:none}
+.mod-faq summary:after{content:'+';color:#ff4a55;font-size:26px;line-height:1}
+.mod-faq details[open] summary:after{content:'–'}
+.mod-faq p{margin:0;padding:0 20px 20px;color:#c9c9c9;font-weight:600;font-size:16px;line-height:1.55}
+@media(max-width:640px){.mod .section{padding-top:52px;padding-bottom:52px}.mod-cta .btn{width:100%;min-height:52px}}

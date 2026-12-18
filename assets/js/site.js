@@ -3,7 +3,7 @@
 const PAGINA = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
 const PAGINAS_DFL = ['dfl.html','dfl1.html','dfl3.html','dfl-valquirias.html','inscricoes.html','seminarios.html','projeto-social.html','acoes-sociais.html'];
 const EH_DFL = PAGINAS_DFL.includes(PAGINA) || PAGINA.startsWith('seminario');
-const WA_AULA = 'https://wa.me/553599101762?text=' + encodeURIComponent('Olá! Quero agendar minha aula experimental gratuita na Fight Lira.');
+const WA_AULA = 'https://wa.me/553599101762?text=' + encodeURIComponent('Olá! Quero agendar minha aula experimental na Fight Lira.');
 const INSCR = 'proximos-eventos/inscricoes-dfl-valquirias-2/';
 
 (function estiloMenu(){
@@ -41,11 +41,12 @@ if (EH_DFL) {
     <a href="projeto-social.html">Social</a>
     <a href="dfl.html#patrocinadores">Patrocinadores</a>
     <a href="index.html">← Fight Lira</a>
-    <a class="nav-cta" href="${INSCR}">Inscrever atleta</a>`;
+    <a class="nav-cta" href="dfl.html#eventos">Inscrever atleta</a>`;
   if (mobileMenu) mobileMenu.innerHTML = `
     <button class="mobile-close" aria-label="Fechar menu">×</button>
     <a href="dfl.html#eventos">Eventos</a>
-    <a href="${INSCR}">Inscrições</a>
+    <a href="${INSCR}">Ficha Valkírias 2</a>
+    <a href="proximos-eventos/inscricoes-dfl-4/">Ficha DFL 4</a>
     <a href="${INSCR}atletas.html">Atletas confirmadas</a>
     <a href="seminarios.html">Seminários</a>
     <a href="projeto-social.html">Projeto Social</a>
@@ -108,9 +109,9 @@ if (EH_DFL) {
              'jiujitsu.html':['Jiu-Jitsu','Venha fazer uma aula de Jiu-Jitsu. A primeira é por nossa conta.'],
              'professores.html':['','Conheça a equipe no tatame. A primeira aula é por nossa conta.']}[PAGINA];
   const foot=document.querySelector('footer');
-  if(MOD&&foot){const wa='https://wa.me/553599101762?text='+encodeURIComponent('Olá! Quero agendar minha aula experimental gratuita'+(MOD[0]?' de '+MOD[0]:'')+'.');
+  if(MOD&&foot){const wa='https://wa.me/553599101762?text='+encodeURIComponent('Olá! Quero agendar minha aula experimental'+(MOD[0]?' de '+MOD[0]:'')+'.');
     const sec=document.createElement('section');sec.className='proximo-passo';
-    sec.innerHTML=`<small>Próximo passo</small><h2>Aula experimental grátis</h2><p>${MOD[1]}</p>
+    sec.innerHTML=`<small>Próximo passo</small><h2>Agende sua aula experimental</h2><p>${MOD[1]}</p>
     <div class="buttons"><a class="btn primary" href="${wa}" target="_blank" rel="noopener">Agendar pelo WhatsApp</a><a class="btn" href="index.html#horarios">Ver horários</a></div>`;
     foot.before(sec)}
 })();
