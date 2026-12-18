@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="description" content="Área fechada da organização do DFL.">
+<title>DFL 4 · Organização</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--o:#e8b64a;--bg:#080A0E;--p:#12161d;--l:#2b3440;--m:#a4abb5;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(120% 380px at 50% 0,rgba(232,182,74,.16),transparent 70%),var(--bg);color:#F1F4F8;font:16px/1.45 Inter,system-ui,sans-serif;min-height:100vh}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+main{max-width:620px;margin:0 auto;padding:22px 16px 60px}
+h1{font:700 32px/1 var(--mono);letter-spacing:-.02em}h1 b{color:var(--o)}h2{font:700 24px/1.15 var(--mono)}
+.sub{color:var(--m);font-size:15px;margin-top:6px}
+.campo{width:100%;background:var(--p);border:1px solid var(--l);padding:14px;font-size:16px;margin-top:10px;outline:none;border-radius:0}.campo:focus{border-color:var(--o)}
+.b{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;background:var(--o);color:#17120a;font:700 15px var(--mono);margin-top:12px;text-decoration:none;text-align:center;padding:10px}
+.b.v{background:transparent;color:#F1F4F8;border:1px solid var(--l)}
+.num{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}.num div{background:var(--p);border:1px solid var(--l);padding:12px}.num b{display:block;font:700 28px var(--mono)}.num span{font-size:13px;color:var(--m)}
+.at{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--p);border:1px solid var(--l);padding:10px;margin-top:10px}
+.at i{width:62px;height:78px;flex:none;background:#1d232d center 20%/cover}
+.at div{min-width:0;flex:1}.at b{display:block;font-size:17px;overflow-wrap:anywhere}.at span{display:block;color:var(--m);font-size:14px}
+.tag{display:inline-block!important;font:700 12px var(--mono)!important;padding:3px 7px;margin-top:5px;color:#17120a!important;background:#8F959E}.tag.c{background:#3fbf6f}.tag.a{background:var(--o)}.tag.r{background:#ff5a62}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.fotos a{display:block;aspect-ratio:3/4;background:#1d232d center/cover;border:1px solid var(--l)}
+section{margin-top:22px}h3{font:700 15px var(--mono);color:var(--o);margin-bottom:6px}
+dl div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #1f2630}dt{color:var(--m);font-size:15px;flex:none;max-width:48%}dd{text-align:right;font-weight:600;font-size:15px;overflow-wrap:anywhere;min-width:0}
+.av{background:rgba(255,90,98,.12);border:1px solid #ff5a62;padding:12px;margin-top:14px;font-size:15px}
+.erro{color:#ff8b92;margin-top:10px;min-height:22px}
+</style></head><body><main id="m"><p class="sub">Carregando...</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>{
+const sb=supabase.createClient('https://nvwmxcgxmevvnlhvzvza.supabase.co','sb_publishable_lxgptApQpbleuj7jexhATA_Dzos_aYv',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'camp-prof'}});
+const M=document.getElementById('m'),$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const STATUS=['Aguardando pagamento','A conferir','Confirmado','Recusado','Devolvido'],COR={Confirmado:'c','A conferir':'a',Recusado:'r',Devolvido:'r'};
+const GRUPOS=[['Luta',{modalidade:'Modalidade',sexo:'Sexo',categoria:'Categoria (kg)',peso:'Peso de luta (kg)',altura:'Altura (cm)',idade_esportiva:'Idade esportiva',divisao:'Divisão',lutas:'Lutas',vitorias:'Vitórias',derrotas:'Derrotas',semipro:'Quer Semi-pro',c_semi_fallback:'Sem rival no Semi-pro, aceita amador avançado',c_vizinha:'Aceita categoria vizinha',c_reserva:'Aceita reserva'}],
+['Contato',{whatsapp:'WhatsApp',equipe:'Equipe',equipe_nova_flag:'Equipe nova',treinador:'Treinador',cidade:'Cidade',uf:'Estado',ig_atleta:'Instagram',ig_treinador:'Instagram da equipe',emerg_nome:'Emergência',emerg_tel:'Telefone de emergência'}],
+['Dados pessoais',{nome:'Nome completo',apelido:'Nome de luta',nascimento:'Nascimento',menor:'Menor de idade',saude:'Saúde (sigiloso)',resp_nome:'Responsável',resp_parentesco:'Parentesco',resp_tel:'Telefone do responsável'}],
+['Termo',{assinatura:'Assinatura',assinatura_resp:'Assinatura do responsável',c_termo:'Aceitou o termo',c_reembolso:'Aceitou o reembolso',c_imagem:'Autorizou imagem',c_collab:'Aceitou collab',termo_versao:'Versão do termo',enviado_em_local:'Enviado em'}]];
+const OCULTO=['equipe_nova','c_riscos','c_atestado','c_segue','idade_no_evento','nivel','email','dispositivo'],DOCS={comprovante:'Comprovante',atestado:'Atestado médico',autorizacao:'Autorização do responsável'};
+let L=[],URLS={};
+const quando=s=>new Date(s).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+function login(msg){M.innerHTML=`<h1>DFL <b>4</b></h1><p class="sub">Área da organização. Use o mesmo acesso do painel do professor.</p><form id="f"><input class="campo" id="em" type="email" autocomplete="username" placeholder="E-mail" required><input class="campo" id="pw" type="password" autocomplete="current-password" placeholder="Senha" required><button class="b">Entrar</button><p class="erro">${esc(msg||'')}</p></form>`;
+ $('#f').onsubmit=async e=>{e.preventDefault();$('.b').textContent='Entrando...';const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});error?login('E-mail ou senha não conferem.'):lista()}}
+async function assina(ps){const falta=ps.filter(p=>p&&!URLS[p]);if(falta.length){const {data}=await sb.storage.from('dfl4-inscricoes').createSignedUrls(falta,3600);(data||[]).forEach(x=>{if(x.signedUrl)URLS[x.path]=x.signedUrl})}}
+const tag=r=>`<span class="tag ${COR[r.pagamento]||''}">${esc(r.pagamento)}</span>${r.duplicada?' <span class="tag r">Possível repetida</span>':''}`;
+async function lista(){const {data,error}=await sb.from('dfl4_inscricoes').select('*').order('id',{ascending:false});if(error){M.innerHTML='<h1>DFL <b>4</b></h1><p class="av">Não consegui carregar. Confira a internet.</p><button class="b" onclick="location.reload()">Tentar de novo</button>';return}
+ L=data;await assina(L.map(r=>r.arquivos.foto_frente));const n=s=>L.filter(r=>r.pagamento===s).length;
+ M.innerHTML=`<h1>DFL <b>4</b></h1><p class="sub">Inscrições recebidas</p><div class="num"><div><b>${L.length}</b><span>inscritos</span></div><div><b>${n('A conferir')}</b><span>a conferir</span></div><div><b>${n('Confirmado')}</b><span>confirmados</span></div></div>
+ ${L.length>5?'<input class="campo" id="q" placeholder="Buscar atleta ou equipe" aria-label="Buscar">':''}<div id="l"></div><button class="b v" id="at">Atualizar</button>`;
+ const pinta=()=>{const q=($('#q')?.value||'').toLowerCase();$('#l').innerHTML=L.filter(r=>(r.nome+' '+(r.dados.equipe||'')).toLowerCase().includes(q)).map(r=>`<button class="at" data-id="${r.id}"><i></i><div><b>${esc(r.nome)}</b><span>${esc(r.dados.modalidade)} · ${esc(r.dados.categoria)} kg · ${esc(r.dados.sexo)}</span><span>${esc(r.dados.equipe)} · ${quando(r.criado_em)}</span>${tag(r)}</div></button>`).join('')||'<p class="sub" style="margin-top:18px">Nenhuma inscrição ainda. Quando chegar, aparece aqui com fotos e arquivos.</p>';
+  document.querySelectorAll('.at').forEach(b=>{const r=L.find(x=>x.id==b.dataset.id),u=URLS[r.arquivos.foto_frente];if(u)b.querySelector('i').style.backgroundImage=`url("${u}")`;b.onclick=()=>ver(r)})};
+ pinta();if($('#q'))$('#q').oninput=pinta;$('#at').onclick=lista}
+async function ver(r){await assina(Object.values(r.arquivos));const d=r.dados,vistos=new Set(OCULTO),tel=String(d.whatsapp||'').replace(/\D/g,'');
+ const linhas=G=>Object.entries(G).map(([k,t])=>{vistos.add(k);const v=d[k];return v===''||v==null?'':`<div><dt>${t}</dt><dd>${esc(k==='enviado_em_local'?quando(r.criado_em):k.startsWith('ig_')?'@'+v:v)}</dd></div>`}).join('');
+ const blocos=GRUPOS.map(([t,G])=>{const x=linhas(G);return x?`<section><h3>${t}</h3><dl>${x}</dl></section>`:''}).join(''),resto=Object.entries(d).filter(([k,v])=>!vistos.has(k)&&v!=='').map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+ M.innerHTML=`<button class="b v" id="v" style="margin:0 0 18px">Voltar para a lista</button><h2>${esc(r.nome)}</h2><p class="sub">${esc(r.protocolo)} · ${quando(r.criado_em)}</p>${r.duplicada?'<p class="av">Já existe outra inscrição com o mesmo nome, nascimento e modalidade.</p>':''}
+ <div class="fotos"><a target="_blank" rel="noopener" aria-label="Foto de frente"></a><a target="_blank" rel="noopener" aria-label="Foto de perfil"></a></div>
+ <section><h3>Arquivos</h3>${Object.entries(DOCS).map(([k,t])=>r.arquivos[k]?`<a class="b v" target="_blank" rel="noopener" data-doc="${k}">Abrir: ${t}</a>`:`<p class="sub">${t}: não enviado</p>`).join('')}</section>
+ <section><h3>Pagamento</h3><select class="campo" id="s" aria-label="Pagamento">${STATUS.map(s=>`<option${s===r.pagamento?' selected':''}>${s}</option>`).join('')}</select><p class="erro" id="sm"></p></section>
+ <a class="b" target="_blank" rel="noopener" href="https://wa.me/55${tel}">Chamar no WhatsApp</a>${blocos}${resto?`<section><h3>Outros</h3><dl>${resto}</dl></section>`:''}`;
+ const F=document.querySelectorAll('.fotos a');['foto_frente','foto_perfil'].forEach((k,i)=>{const u=URLS[r.arquivos[k]];if(u){F[i].href=u;F[i].style.backgroundImage=`url("${u}")`}});document.querySelectorAll('[data-doc]').forEach(a=>a.href=URLS[r.arquivos[a.dataset.doc]]||'#');
+ $('#v').onclick=lista;$('#s').onchange=async e=>{const v=e.target.value,{data,error}=await sb.from('dfl4_inscricoes').update({pagamento:v}).eq('id',r.id).select('id');if(error||!data.length){e.target.value=r.pagamento;$('#sm').textContent='Não salvou. Tente de novo.'}else{r.pagamento=v;$('#sm').textContent='Salvo.'}};scrollTo(0,0)}
+sb.auth.getSession().then(({data})=>data.session?lista():login());
+}</script></body></html>
