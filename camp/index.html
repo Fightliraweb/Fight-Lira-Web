@@ -197,6 +197,7 @@ textarea.field{min-height:90px;resize:none;font-size:16px;margin-top:10px}
 
 <script src="instalar.js?v=1"></script>
 <script src="arte-treino.js?v=20261210d"></script>
+<script src="flyer.js?v=1"></script>
 <script>
 const $=s=>document.querySelector(s);
 const enc=new TextEncoder();
@@ -466,7 +467,7 @@ async function gerarComp(C,s){// mesmo cartaz da turma, com a foto e o banner do
 
 function renderComp(v){const C=D.comp;navL({hoje:'Hoje',missao:'Plano',evolucao:'Evolução',recados:'Recados'});
  const pf=D.foto?cHero(C):`<div class="prof"><div class="nm">${esc(D.nomeCompleto)}</div><div class="inf">${esc(D.plano||'')}</div></div>`;
- if(tab==='hoje')v.innerHTML=topo()+pf+pagCard()+cContagem(C)+cTreinoCard(C)+cCansaco(C)+cShareCard(C)+cTecnica(C)+cCards(C)+cPeso(C);
+ if(tab==='hoje')v.innerHTML=topo()+pf+pagCard()+flyerCard()+cContagem(C)+cTreinoCard(C)+cCansaco(C)+cShareCard(C)+cTecnica(C)+cCards(C)+cPeso(C);
  if(tab==='missao')v.innerHTML=topo()+sec('PLANO DO','CAMP',(C.semanas||[]).length+' semanas')+cPlano(C);
  if(tab==='evolucao')v.innerHTML=topo()+sec('MINHA','EVOLUÇÃO','camp')+cCards(C)+cVoltasGraf(C)+cCansGraf(C)+cPeso(C)+cPresLista(C)+(D.programa?sec('RAIO-X DO','ATLETA','')+raioX():'');
  if(tab==='recados')v.innerHTML=topo()+sec('RECADO DO','PROFESSOR',esc(D.recado.data||''))+recado()+obsCard();
@@ -531,7 +532,7 @@ function mtProx(){const P=D.programa;if(!P)return null;const nt=mtNotas();
 function mtGrupoNotas(c){const P=D.programa,nt=mtNotas();return c.golpes.flatMap(g=>P.contextos.map(([x])=>nt(`mt:${g.id}:${x}`)))}
 function mtHome(){const P=D.programa,nt=mtNotas(),todas=P?P.categorias.flatMap(c=>mtGrupoNotas(c)):[],C=contaBol(todas),sub=P?subiram():0,M=D.missao,T=fonteTreino(),seq=sequencia();
  const foco=`<div class="foco"><div>${D.foco?`<div class="lab gold">Foco da semana</div><b>${esc(D.foco)}</b>`:`<div class="lab">Mês de ${esc(D.mes||'')}</div><b>${presentes()} de ${D.aulasMes} treinos</b>`}</div><div style="text-align:right"><div class="lab">Sequência</div><b style="font-family:Anton;font-weight:400;font-size:22px;color:var(--g)">${seq} treino${seq===1?'':'s'}</b></div></div>`;
- return topo()+perfil()+faixaPal()+pagCard()+nextCard(mtProx())+foco+contagem()+`<div class="bgrid">`+
+ return topo()+perfil()+faixaPal()+pagCard()+flyerCard()+nextCard(mtProx())+foco+contagem()+`<div class="bgrid">`+
  bt({t:'presenca',i:'cal',copo:D.aulasMes?presentes()/D.aulasMes:null,v:presentes(),ve:'DE '+D.aulasMes,n:D.aulasMes&&presentes()>=D.aulasMes?'Mês 100%':'Presença',extra:miniBar(D)})+
  bt({t:'tec',i:'alvo',v:C[3],ve:'VERDES',n:'Técnicas',s:(C[1]+C[2])?(C[1]+C[2])+' para melhorar':(todas.some(Boolean)?'Tudo verde':'Em avaliação')})+
  bt({t:'missao',i:'flag',v:M&&M.titulo?Math.round((M.cumprida?1:M.progresso||0)*100)+'%':null,ve:'FEITO',n:'Missão do mês',s:M&&M.titulo?esc(M.titulo):'Foco no Raio-X'})+
@@ -577,7 +578,7 @@ function jjHome(){const F=D.ficha,C=jjCats(),its=C.flatMap(c=>c.its),total=jjTot
  const ini=(F.nomeCompleto||D.nomeCompleto||'?').trim()[0].toUpperCase();
  const hero=perfilHero(F.foto||'',F.nomeCompleto||D.nomeCompleto,'JIU-JITSU · FAIXA '+String(D.faixa||'').toUpperCase());
  const foco=`<div class="foco"><div>${cic?`<div class="lab gold">Foco da semana</div><b>${esc(cic.pos)}</b>`:`<div class="lab">${esc(D.sala)}</div><b>${esc(D.rumo||'')}</b>`}</div><div style="text-align:right"><div class="lab">Aulas na faixa</div><b style="font-family:Anton;font-weight:400;font-size:22px;color:var(--g)">${at}${aul?' de '+aul:''}</b></div></div>`;
- return topo()+hero+faixaPal()+pagCard()+nextCard(jjProx())+foco+`<div class="bgrid">`+
+ return topo()+hero+faixaPal()+pagCard()+flyerCard()+nextCard(jjProx())+foco+`<div class="bgrid">`+
  bt({t:'presenca',i:'cal',copo:F.aulasMes?Math.min(1,pres/F.aulasMes):null,v:pres,ve:F.aulasMes?'DE '+F.aulasMes:'NO MÊS',n:F.aulasMes&&pres>=F.aulasMes?'Mês 100%':'Presença',extra:F.aulasMes?miniBar(F):''})+
  bt({t:'tec',i:'alvo',v:pct+'%',ve:'DA PROVA',n:'Técnicas',s:k[1]?k[1]+' vermelha'+(k[1]>1?'s':'')+' na luta':'Prova e luta'})+
  bt({t:'missao',i:'flag',v:cic?(w+1)+'/8':null,ve:'SEMANA',n:'Ciclo da semana',s:cic?esc(cic.pos):''})+
@@ -819,7 +820,7 @@ async function conquista(c){if(pagTrava()){pagAbrir();return}
   <button class="btn ghost" onclick="fechar()">FECHAR</button></div>`;
   const v=vistas();if(!v.includes(c.id)){v.push(c.id);store.set('camp-vistas-'+ID+AID(),v)}
 }
-async function compartilhar(nm){const f=new File([blobAtual],nm||'camp-fight-lira-conquista.png',{type:'image/png'});
+async function compartilhar(nm){const f=new File([blobAtual],nm||'camp-fight-lira-conquista.png',{type:blobAtual.type||'image/png'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'Camp Fight Lira 🥊 @lira_personal7'});return}}catch(e){if(e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blobAtual);a.download=f.name;a.click();toast('Imagem salva. Abra o Instagram e poste nos stories.')}
 // ===== FOTO DO ALUNO: o próprio aluno coloca/troca, recorte automático sem fundo =====
