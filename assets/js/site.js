@@ -24,7 +24,7 @@ const INSCR = 'proximos-eventos/inscricoes-dfl-valquirias-2/';
   .brand-dfl small{font:700 9px 'JetBrains Mono',monospace;letter-spacing:.2em;color:var(--muted);white-space:nowrap}
   .nav-links a{white-space:nowrap}
   @media(max-width:1240px){.brand-dfl small{display:none}}
-  @media(max-width:640px){.dfl-bar{font-size:9.5px;letter-spacing:.16em;gap:8px}.dfl-bar b{font-size:15px}}`;
+  @media(max-width:640px){.dfl-bar{font-size:12px;letter-spacing:.08em;gap:8px}.dfl-bar b{font-size:15px}}`;
   document.head.appendChild(st);
 })();
 
