@@ -54,8 +54,8 @@ if (EH_DFL) {
     <a class="m-volta" href="index.html">← Academia Fight Lira</a>`;
 } else {
   if (desktopMenu) desktopMenu.innerHTML = `
-    <a href="index.html">Início</a>
     <a href="index.html#horarios">Horários</a>
+    <a href="personal-fight.html">Personal Fight</a>
     <a href="muaythai.html">Muay Thai</a>
     <a href="jiujitsu.html">Jiu-Jitsu</a>
     <a href="professores.html">Professores</a>
@@ -66,6 +66,7 @@ if (EH_DFL) {
     <button class="mobile-close" aria-label="Fechar menu">×</button>
     <a href="index.html">Início</a>
     <a href="index.html#horarios">Turmas e horários</a>
+    <a href="personal-fight.html">Personal Fight</a>
     <a href="muaythai.html">Muay Thai</a>
     <a href="jiujitsu.html">Jiu-Jitsu</a>
     <a href="index.html#kids">Kids</a>

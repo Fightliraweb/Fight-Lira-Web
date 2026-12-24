@@ -170,3 +170,5 @@ body.fl-vivo{background:
 .fl-g{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#4285f4;font-weight:900;font-size:15px;font-family:Arial,sans-serif}
 .fl-stars{color:#fbbc04;letter-spacing:1px;font-size:14px;text-shadow:0 0 10px rgba(251,188,4,.4)}
 @media(max-width:640px){.fl-google{font-size:12px;gap:8px}.fl-stars{font-size:12px}}
+/* menu com Personal Fight: em tela média usa o botão de menu */
+@media(max-width:1340px){.nav .nav-links{display:none}.nav .menu-btn{display:grid;place-items:center}}
