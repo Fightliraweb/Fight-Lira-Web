@@ -508,7 +508,6 @@ addEventListener('scroll',()=>{const m=$('#mini');if(m&&f.style.display!=='none'
 const digita=e=>e.target.matches('input:not([type=radio]):not([type=checkbox]):not([type=file]),textarea');
 f.addEventListener('focusin',e=>{if(digita(e))document.body.classList.add('digitando')});f.addEventListener('focusout',()=>document.body.classList.remove('digitando'));
 document.fonts&&document.fonts.ready.then(()=>pintaCard());
-if(!TESTE)$('#avisoteste').remove();
 
 function resumo(){ficha();const c=f.querySelector('input[name=categoria]:checked'),i=idade(),L=f.lutas.value===''?null:+f.lutas.value;const eq=f.equipe.value==='__outra'?f.equipe_nova.value:f.equipe.value;
   const ln=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line2)"><span style="color:var(--gray)">${k}</span><b style="color:#fff;text-align:right">${v}</b></div>`;
@@ -554,7 +553,7 @@ async function enviar(){
   d.sexo="Feminino";["c_vizinha","c_reserva"].forEach(n=>d[n]=f[n].checked?"SIM":"NÃO");d.c_collab=f.c_collab.checked?"SIM":"NÃO";d.c_segue=d.c_collab;
   d.idade_esportiva=idade();d.divisao=divisao(idade());
   {const L=+d.lutas||0,sp=semiSim();d.nivel=sp?'Semi-pro':nivel(L);d.semipro=semiOn()?(sp?'SIM':'NÃO'):'';d.c_semi_fallback=sp?(f.c_semi_fallback.checked?'SIM':'NÃO'):'';
-   d.modalidade=(d.modalidade||MODALIDADES[0])+' · '+d.nivel;}
+   d.modalidade=modal()+(sp?' · Semi-pro':' · Amador'); /* o casamento só junta texto igual; estreante e cartel são separados pelo número de lutas */}
   d.idade_no_evento=idade();d.menor=menor()?"SIM":"NÃO";d.termo_versao=CONFIG.TERMO_VERSAO;d.dispositivo=(d.c_semi_fallback==='SIM'?'[SEMI-PRO: ACEITA AMADOR AVANÇADO] ':'')+navigator.userAgent;d.enviado_em_local=new Date().toString();
   d.arquivos=files;
   try{
