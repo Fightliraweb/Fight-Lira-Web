@@ -218,7 +218,7 @@
     <section class="step" data-title="EQUIPE E FICHA">
       <div class="bloco"><i>2</i>de 4 · Equipe e divulgação</div>
       <h2>Equipe e divulgação</h2>
-      <p class="hint">Se a sua equipe está na lista, o treinador e a cidade entram sozinhos.</p>
+      <p class="hint">Se a sua equipe já tem atleta inscrita, é só tocar no nome dela. Se não tem, escreva: ela entra na lista depois da sua inscrição confirmada.</p>
       <div class="field"><label class="l">Equipe <em>*</em></label><select name="equipe" id="equipe" required></select><div class="msg">Selecione sua equipe.</div></div>
       <div class="field" id="novaeq" style="display:none"><label class="l">Nome da sua equipe <em>*</em></label><input type="text" name="equipe_nova" placeholder="Nome oficial, como no brasão"><div class="msg">Informe o nome da equipe.</div></div>
       <div class="eqresumo" id="eqresumo" style="display:none;font-size:14.5px;color:var(--gray);margin:-6px 0 16px"></div>
@@ -351,13 +351,9 @@ const CONFIG = {
   CASAMENTO: "02/02/2027",
   FECHA: "2027-02-10T23:59:59-03:00"
 };
-// Equipes confirmadas (a lista cresce com a série Território Confirmado)
+// Só entra equipe com atleta inscrita. As próximas chegam sozinhas da lista de atletas confirmadas.
 const EQUIPES = [
-  {n:"Fight Lira", c:"Alpinópolis", uf:"MG", t:"David Lira"},
-  {n:"Forja Fight", c:"Serrania", uf:"MG", t:"Aline"},
-  {n:"Máfia Muay Thai", c:"Guaxupé", uf:"MG", t:"Alex"},
-  {n:"Team Panda", c:"Mococa", uf:"SP", t:"Maurício"},
-  {n:"Arena Combate", c:"Machado", uf:"MG", t:"Ronan Rodrigues"}
+  {n:"Equipe Meiry Lemos", c:"Passos", uf:"MG", t:"Meiry Lemos"}
 ];
 function divisao(i){ if(i==null)return null; if(i<=12)return"INFANTIL"; if(i<=15)return"INFANTO-JUVENIL"; if(i<=17)return"JUVENIL"; if(i<=29)return"ADULTO"; if(i<=39)return"ADULTO 2"; if(i<=49)return"MASTER"; return"MASTER 2"; }
 // Modalidades abertas nesta edição. EM_BREVE aparece na ficha, mas não dá para escolher.
@@ -424,9 +420,19 @@ f.nascimento.addEventListener('change',()=>{const m=menor();["#menor","#menor2",
   const i=idade(),b=$("#divbadge");if(i==null){b.style.display='none';return}b.style.display='block';
   b.innerHTML=i<CONFIG.IDADE_MINIMA?`<b>IDADE ${i}</b> · A idade mínima do evento é ${CONFIG.IDADE_MINIMA} anos.`:`Sua divisão: <b>${divisao(i)}</b> · idade esportiva ${i} anos (${CONFIG.ANO_EVENTO} − ano de nascimento)`;});
 // equipes
-$("#equipe").innerHTML='<option value="">Selecione</option>'+EQUIPES.map(e=>`<option>${e.n}</option>`).join('')+'<option value="__outra">Outra equipe</option>';
-$("#equipe").addEventListener('change',e=>{const v=e.target.value;$("#novaeq").style.display=v==="__outra"?"block":"none";const q=EQUIPES.find(x=>x.n===v);if(q){f.treinador.value=q.t;f.cidade.value=q.c;f.uf.value=q.uf}
-  const k=!!q;if(k)[f.treinador,f.cidade,f.uf].forEach(x=>{x.classList.remove('err');x.closest('.field').classList.remove('bad')});$("#treinofld").style.display=k?"none":"block";$("#cidrow").style.display=k?"none":"";const r=$("#eqresumo");r.style.display=k?"block":"none";if(k)r.innerHTML=`✓ Treinador(a) <b style="color:#fff">${q.t}</b> · ${q.c}/${q.uf}`});
+const chaveEq=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\b(equipe|team|ct|academia)\b/g,' ').replace(/\s+/g,' ').trim();
+const acharEq=s=>{const k=chaveEq(s);return k?EQUIPES.find(e=>chaveEq(e.n)===k):null};
+function montaEquipes(v){const s=$("#equipe");s.innerHTML='<option value="">Toque para escolher</option>';
+  EQUIPES.slice().sort((a,b)=>a.n.localeCompare(b.n,'pt-BR')).forEach(e=>s.add(new Option(e.n,e.n)));s.add(new Option('✎ Escrever outra equipe','__outra'));
+  s.value=v||'';if(s.selectedIndex<0)s.value=''}
+montaEquipes();
+let autoEq=null; // o que foi preenchido sozinho sai quando ela troca de equipe
+$("#equipe").addEventListener('change',e=>{const v=e.target.value;$("#novaeq").style.display=v==="__outra"?"block":"none";const q=EQUIPES.find(x=>x.n===v);if(autoEq&&autoEq!==q){if(f.treinador.value===autoEq.t)f.treinador.value='';if(f.cidade.value===autoEq.c){f.cidade.value='';f.uf.value=''}}autoEq=q||null;if(q){f.cidade.value=q.c;f.uf.value=q.uf;if(q.t)f.treinador.value=q.t}
+  const k=!!(q&&q.t);if(k)[f.treinador,f.cidade,f.uf].forEach(x=>{x.classList.remove('err');x.closest('.field').classList.remove('bad')});$("#treinofld").style.display=k?"none":"block";$("#cidrow").style.display=k?"none":"";const r=$("#eqresumo");r.style.display=k?"block":"none";if(k)r.innerHTML=`✓ Treinador(a) <b style="color:#fff">${q.t}</b> · ${q.c}/${q.uf}`});
+// se ela escrever uma equipe que já existe, usa o nome certo: colegas nunca são casadas uma contra a outra
+f.equipe_nova.addEventListener('change',()=>{const q=acharEq(f.equipe_nova.value);if(q){f.equipe_nova.value='';f.equipe.value=q.n;f.equipe.dispatchEvent(new Event('change',{bubbles:true}))}});
+fetch(CONFIG.ENDPOINT+'?acao=confirmadas').then(r=>r.json()).then(j=>{let novo=false;(j.atletas||[]).forEach(a=>{const n=String(a.equipe||'').trim();if(n&&!acharEq(n)){EQUIPES.push({n,c:a.cidade||'',uf:[...f.uf.options].some(o=>o.value===a.uf)?a.uf:'',t:''});novo=true}});
+  if(!novo)return;let v=f.equipe.value;const mudou=!v;if(!v)try{v=JSON.parse(localStorage.getItem(DRAFT)||'{}').equipe}catch(e){}montaEquipes(v);if(mudou&&f.equipe.value){const g=[f.treinador.value,f.cidade.value,f.uf.value];f.equipe.dispatchEvent(new Event('change'));if(g[0])f.treinador.value=g[0];if(g[1])f.cidade.value=g[1];if(g[2])f.uf.value=g[2]}resumo()}).catch(()=>{});
 if(MODALIDADES.length===1)$("#mods").closest('.field').style.display='none';
 
 // peso -> sugere categoria
