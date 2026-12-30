@@ -84,7 +84,7 @@ input[type=range]{width:100%;accent-color:var(--r);margin-top:6px}
 .btn.seg.ap{color:#fff!important}.chip.seg{padding:10px 13px}.chip.f.seg:before{background:#5a060c}
 .load{text-align:center;color:#888;margin-top:60px}
 .bol{width:34px;height:34px;border-radius:50%;display:inline-block;border:2px solid #4a4a50;background:#111;cursor:pointer;flex:none}
-.bol.b1{background:#e0141f;border-color:#ff5a62}.bol.b2{background:linear-gradient(90deg,#e0141f 50%,#22c55e 50%);border-color:#888}.bol.b3{background:#22c55e;border-color:#7ef0a6}
+.bol.b1{background:#e0141f;border-color:#ff5a62}.bol.b2{background:#ffc21f;border-color:#ffe08a}.bol.b3{background:#22c55e;border-color:#7ef0a6}
 .rx{display:grid;grid-auto-flow:column;grid-template-columns:minmax(0,1fr);grid-auto-columns:46px;align-items:center;gap:3px;padding:9px 0;border-bottom:1px solid #222}.rx .bol{justify-self:center}
 .rx.h{padding:0 0 6px;font-size:9px;letter-spacing:.2px;white-space:nowrap;color:#888;font-weight:700;text-align:center}.rx .g{font-size:15px}.rx .g small{display:block;font-size:11px;color:#888}
 .ov{position:fixed;inset:0;background:#0a0a0b;z-index:50;overflow:auto;padding:18px 14px 40px}.ov .in{max-width:460px;margin:0 auto}
@@ -434,7 +434,7 @@ async function telaJJ(id,ab){if(ab)aba=ab;else if(!['hoje','notas','recado','obs
  if(aba==='notas'){const {data}=await sb.from('camp_notas').select('*').eq('aluno_id',a.id);const N={};(data||[]).forEach(n=>N[n.item]=n);
   const total=C.materia.reduce((x,m)=>x+m.qtd,0);let pts=0;
   const pv=(data||[]).filter(n=>!n.item.includes(':'));pts=pv.reduce((x,n)=>x+n.nota,0);
-  h+=`<div class="card"><div class="lab">Prova · ${pts} de ${total*3} pontos (${Math.round(pts/(total*3)*100)}%)</div><div class="mini" style="margin:0">0 não sabe · 1 com ajuda · 2 faz sozinho · <b class="gold" style="color:var(--g)">3 aplica no rola</b>. Toque na nota: salva na hora.</div><div class="mini" style="margin:8px 0 0">A bolinha <b>LUTA</b> é separada da prova: ele encaixa no rola? Vazia → <b style="color:#ff5a62">ruim</b> → regular → <b style="color:#22c55e">bom</b>.</div></div>
+  h+=`<div class="card"><div class="lab">Prova · ${pts} de ${total*3} pontos (${Math.round(pts/(total*3)*100)}%)</div><div class="mini" style="margin:0">0 não sabe · 1 com ajuda · 2 faz sozinho · <b class="gold" style="color:var(--g)">3 aplica no rola</b>. Toque na nota: salva na hora.</div><div class="mini" style="margin:8px 0 0">A bolinha <b>LUTA</b> é separada da prova: ele encaixa no rola? Vazia → <b style="color:#ff5a62">ruim</b> → <b style="color:#ffc21f">regular</b> → <b style="color:#22c55e">bom</b>.</div></div>
   <div class="card">${C.materia.map(m=>`<div class="tec"><div class="nm">${esc(m.cat)}</div>${Array.from({length:m.qtd},(_,i)=>{const k=m.cat+'#'+(i+1),n=N[k];
    return `<div class="slot"><input class="field" placeholder="Técnica ${i+1} (opcional)" value="${esc(n?n.rotulo||'':'')}" onchange="rotulo(${esc(JSON.stringify(a.id))},${esc(JSON.stringify(k))},this.value)">
    <div class="nb">${[0,1,2,3].map(v=>`<button class="${n&&n.nota===v?'on'+v:''}" onclick="nota(${esc(JSON.stringify(a.id))},${esc(JSON.stringify(k))},${v},this)">${v}</button>`).join('')}</div></div>
@@ -450,7 +450,7 @@ async function rotulo(id,item,val){const {data}=await sb.from('camp_notas').sele
  if(!data){toast('Dê a nota para salvar o nome da técnica.');return}await ok(sb.from('camp_notas').update({rotulo:val.trim()||null}).eq('aluno_id',id).eq('item',item),'Nome da técnica salvo')}
 
 // ===== RAIO-X (bolinhas) =====
-const LEG=`<div class="mini" style="margin:0">Toque na bolinha para trocar: vazia → <b style="color:#ff5a62">ruim</b> → regular → <b style="color:#22c55e">bom</b> → vazia. Salva na hora.</div>`;
+const LEG=`<div class="mini" style="margin:0">Toque na bolinha para trocar: vazia → <b style="color:#ff5a62">ruim</b> → <b style="color:#ffc21f">regular</b> → <b style="color:#22c55e">bom</b> → vazia. Salva na hora.</div>`;
 const B=(alunoId,item,rot,n)=>`<span class="bol ${n?'b'+n:''}" data-n="${n||0}" onclick="girar(this,${esc(JSON.stringify(alunoId))},${esc(JSON.stringify(item))},${esc(JSON.stringify(rot))})"></span>`;
 async function girar(el,id,item,rot){const n=((+el.dataset.n||0)+1)%4;el.dataset.n=n;el.className='bol'+(n?' b'+n:'');
  const r=n?await sb.from('camp_notas').upsert({aluno_id:id,item,nota:n,rotulo:rot,updated_at:new Date().toISOString()}):await sb.from('camp_notas').delete().eq('aluno_id',id).eq('item',item);

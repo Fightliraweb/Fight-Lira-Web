@@ -118,7 +118,7 @@ textarea.field{min-height:90px;resize:none;font-size:16px;margin-top:10px}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#1c1c20;border:1px solid #333;padding:12px 18px;border-radius:14px;font-size:14px;z-index:30}
 .bol{width:20px;height:20px;border-radius:50%;display:inline-block;flex:none;border:2px solid #4a4a50;background:transparent}
-.bol.b1{background:#e0141f;border-color:#ff5a62}.bol.b2{background:linear-gradient(90deg,#e0141f 50%,#22c55e 50%);border-color:#777}.bol.b3{background:#22c55e;border-color:#7ef0a6;box-shadow:0 0 10px rgba(34,197,94,.45)}
+.bol.b1{background:#e0141f;border-color:#ff5a62}.bol.b2{background:#ffc21f;border-color:#ffe08a}.bol.b3{background:#22c55e;border-color:#7ef0a6;box-shadow:0 0 10px rgba(34,197,94,.45)}
 .rx{display:grid;grid-auto-flow:column;grid-template-columns:minmax(0,1fr);grid-auto-columns:44px;align-items:center;gap:3px;padding:10px 0;border-bottom:1px solid #222}
 .rx:last-child{border-bottom:0}.rx .bol{justify-self:center}.rx.h{padding:0 0 6px;font-size:9px;letter-spacing:.2px;white-space:nowrap;color:#888;font-weight:700;text-align:center}
 .rx .g{font-size:15px;line-height:1.2}.rx .g small{display:block;font-size:11.5px;color:#888;margin-top:2px}.rx .g i{font-style:normal;color:var(--r);font-size:12px;margin-left:6px}
@@ -167,7 +167,7 @@ textarea.field{min-height:90px;resize:none;font-size:16px;margin-top:10px}
 .tec .bb{margin-left:auto;display:flex;align-items:center;flex:none}.tec .bb>*{width:34px;display:flex;justify-content:center}
 .hd{display:flex;justify-content:flex-end;font-size:9px;font-weight:700;color:#888;letter-spacing:.3px;padding-bottom:6px;border-bottom:1px solid #222}.hd span{width:34px;text-align:center}
 </style>
-<link rel="stylesheet" href="novo.css?v=1"></head>
+<link rel="stylesheet" href="novo.css?v=2"></head>
 <body>
 
 <section id="login">
@@ -959,5 +959,5 @@ async function pagComprovante(){const p=pagInfo();if(!p)return;const F=D.ficha||
 
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 </script>
-<script src="novo.js?v=1"></script>
+<script src="novo.js?v=2"></script>
 </body></html>

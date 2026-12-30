@@ -1,7 +1,7 @@
 // Tela nova do app: primeira tela + Raio-X com o lutador.
-// LIBERADA SÓ PARA OS ALUNOS DA LISTA ABAIXO. Todos os outros continuam no app de sempre.
-const NV_LIBERADOS=['7e68fe85-a478-453d-8cdc-61ffe5823173']; // David Lira
-const nvLigado=()=>!!D&&!D.comp&&D.tipo==='personal'&&NV_LIBERADOS.includes(D.alunoId);
+// Vale para todos do Personal Fight e do Muay Thai (liberado pelo David em 30/12/2026). Competidor e jiu-jitsu têm tela própria.
+const NV_EXEMPLO='7e68fe85-a478-453d-8cdc-61ffe5823173'; // só a sala do David mostra números de exemplo
+const nvLigado=()=>!!D&&!D.comp&&D.tipo==='personal';
 let nvEx={pres:false,notas:false},nvAnt='';
 Object.assign(ICO,{nvcorpo:'<circle cx="12" cy="5" r="2.6"/><path d="M12 9v7M12 10l-6 1-1-5M12 10l6 1 1-5M12 16l-4 6M12 16l4 6"/>',nvevol:'<path d="M3 20h18M5 16l5-5 4 3 6-8"/>',nvaviso:'<path d="M4 5h16v11H9l-5 4z"/>'});
 const NV_NAV=[['hoje','Início','home'],['tec','Raio-X','nvcorpo'],['evol','Evolução','nvevol'],['avisos','Avisos','nvaviso']];
@@ -16,6 +16,7 @@ const NV_NOTAS={mat:[[3,3,3,2],[3,3,3,3],[3,3,2,2],[3,3,2,0],[2,0,0,0],[2,0,0,0]
  defesa:[[3,3,2,2],[2,3,2,2],[2,2,2,1],[1,2,0,0],[0,0,0,0],[0,0,0,0],[2,2,0,0],[2,2,2,2]]};
 function nvExemplo(){nvEx={pres:false,notas:false};if(!nvLigado())return;const P=D.programa;D=Object.assign({},D);
  if(P){D.programa=Object.assign({},P,{contextos:P.contextos.map(([x,t])=>[x,/^saco$/i.test(t)?'Saco de pancada':t]),desempenho:(P.desempenho||[]).map(d=>/^saco$/i.test(d.grupo)?Object.assign({},d,{grupo:'Saco de pancada'}):d)})}
+ if(D.alunoId!==NV_EXEMPLO)return;
  if(!(D.presencas||[]).length){nvEx.pres=true;const h=new Date(),L=[];for(let d=new Date(h.getFullYear(),h.getMonth(),1,12);L.length<8;d.setDate(d.getDate()+1))if([2,4,5].includes(d.getDay()))L.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
   D.presencas=['p','p','f','p','p','p','p','p'];D.presencasDias=L}
  if(P&&!Object.keys(D.notas||{}).length){nvEx.notas=true;const N={};P.categorias.forEach(c=>(NV_NOTAS[c.id]||[]).forEach((v,i)=>{const g=c.golpes[i];if(g)P.contextos.forEach(([x],j)=>{if(v[j])N[`mt:${g.id}:${x}`]={nota:v[j]}})}));D.notas=N;const h=new Date(),dt=d=>String(d).padStart(2,'0')+'/'+String(h.getMonth()+1).padStart(2,'0')+'/'+String(h.getFullYear()).slice(2);D.historico=Object.fromEntries(Object.entries(N).map(([k,v])=>[k,v.nota>1?[[dt(1),v.nota-1],[dt(15),v.nota]]:[[dt(8),1]]]))}}
@@ -28,14 +29,14 @@ const NV_Z=[
  {k:'joelho',n:'Joelho',foco:'joelhada',c:['khao'],lb:[16,459,'start'],pt:[[82,466],[140,466]],hit:[[136,466,34,34],[258,460,34,34]],vb:[180,392,145,150]},
  {k:'chute',n:'Chute',foco:'chute',c:['te','teep'],lb:[374,535,'end'],pt:[[318,541],[290,541],[262,520]],hit:[[106,560,34,66],[262,555,34,60]],vb:[172,478,165,170]},
  {k:'clinch',n:'Clinch',foco:'clinch',c:['clinch'],lb:[374,111,'end'],pt:[[312,118],[250,118],[229,200]],hit:[[222,204,26,18]],vb:[140,112,150,155]}];
-const NV_ST=[['em avaliação','#8f8f96',''],['ruim','#ff4650','r'],['atenção','#ffc21f','y'],['bom','#2fe06a','g']];
+const NV_ST=[['a avaliar','#8f8f96',''],['ruim','#ff4650','r'],['atenção','#ffc21f','y'],['bom','#2fe06a','g']];
 function nvCats(ids){return ((D.programa||{}).categorias||[]).filter(c=>ids.includes(c.id))}
 function nvNota(ns){const a=ns.filter(Boolean);if(!a.length)return 0;const m=a.reduce((x,y)=>x+y,0)/a.length;return m>=2.5?3:m>=1.7?2:1}
 function nvMedia(ns){const a=ns.filter(Boolean);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
 const nvZona=z=>nvNota(nvCats(z.c).flatMap(mtGrupoNotas));
 const nvCtx=t=>/saco/i.test(t)?'no saco de pancada':'na '+String(t).toLowerCase();
 function nvFoco(){const L=NV_Z.map(z=>({z,m:nvMedia(nvCats(z.c).flatMap(mtGrupoNotas))})).filter(x=>x.m!=null).sort((a,b)=>a.m-b.m);
- if(!L.length)return {t:'Em avaliação',s:'As partes do corpo acendem conforme o professor avaliar.',go:null};
+ if(!L.length)return {t:'Em avaliação',s:'As cores acendem a cada avaliação.',go:null};
  const {z,m}=L[0];if(m>=2.5)return {t:'Tudo verde',s:'Mantenha o ritmo e afine na luta.',go:'zona:'+z.k};
  const nt=mtNotas(),E=D.programa.contextos.map(([x,t])=>({t,m:nvMedia(nvCats(z.c).flatMap(c=>c.golpes.map(g=>nt(`mt:${g.id}:${x}`))))})).filter(e=>e.m!=null);
  const lim=m<1.7?1.7:2.5;let falta=E.findIndex((e,i)=>e.m<lim&&i>0&&E[i-1].m>=lim);
