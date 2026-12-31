@@ -249,6 +249,7 @@
       <div class="field" id="catfld" style="display:none"><div class="chips" id="cats"></div><div class="msg">Informe o peso de luta.</div></div>
       <div class="notice" id="casada" style="display:none"><b>Acima de 90 kg:</b> não há chave aberta. Sua inscrição entra como pedido de <b>luta casada</b> e a organização vai falar com seu treinador antes de confirmar o pagamento. Você pode concluir a ficha normalmente.</div>
       
+      <div class="field"><label class="l" for="musica">Música de entrada <span style="color:var(--gray);font-weight:500">(opcional)</span></label><input type="text" name="musica_entrada" id="musica" maxlength="200" placeholder="Nome da música e artista, ou link"><div class="cs" style="margin-top:6px">É a música que toca na sua caminhada até o ringue. Se quiser, escreva o minuto em que ela começa. Ex.: a partir de 0:45.</div></div>
       <div class="field cartel"><div class="cartel-h">AUMENTE SUA CHANCE DE LUTAR</div>
         <p class="cs" style="margin:-4px 0 6px">As lutas são casadas todas juntas em <b style="color:#fff">02/02/2027</b> e reveladas em <b style="color:#fff">03/02</b>. Marque o que você aceita, se não houver adversária na sua chave:</p>
         <label class="check"><input type="checkbox" name="c_vizinha"><span>Aceito lutar contra atleta da <b>categoria vizinha</b> (até 3 kg de diferença), com <b>peso combinado</b> que as duas precisam bater. Só vale com aceite dos dois treinadores.</span></label>
@@ -520,7 +521,7 @@ function resumo(){ficha();const c=f.querySelector('input[name=categoria]:checked
   const ln=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line2)"><span style="color:var(--gray)">${k}</span><b style="color:#fff;text-align:right">${v}</b></div>`;
   $("#resumo").innerHTML='<div class="cartel-h">SUA FICHA</div>'+ln('Atleta',f.nome.value||'—')+(f.apelido.value.trim()?ln('Nome de luta',f.apelido.value.trim()):'')+ln('Idade',i==null?'—':`${i} anos · ${divisao(i)}`)+ln('Equipe',eq||'—')+ln('Modalidade',modal()||'—')
    +ln('Peso de luta',f.peso.value?`${String(f.peso.value).replace('.',',')} kg${c?' · cat. '+c.value:''}`:'—')+ln('Altura',f.altura.value?`${f.altura.value} cm`:'—')+ln('Cartel',L===null?'—':L===0?'Estreante':`${semiSim()?'Semi-pro':nivel(L)} · ${L} lutas · ${f.vitorias.value}V ${f.derrotas.value}D`)
-   +ln('Instagram',f.ig_atleta.value?'@'+f.ig_atleta.value:'—')+'<p class="cs" style="margin-top:10px">Algo errado? Corrija lá em cima; este resumo atualiza sozinho.</p>';pintaCard()}
+   +ln('Instagram',f.ig_atleta.value?'@'+f.ig_atleta.value:'—')+(f.musica_entrada.value.trim()?ln('Música de entrada','<span style="overflow-wrap:anywhere">'+f.musica_entrada.value.trim().replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')+'</span>'):'')+'<p class="cs" style="margin-top:10px">Algo errado? Corrija lá em cima; este resumo atualiza sozinho.</p>';pintaCard()}
 // se um arquivo ainda está sendo lido, espera terminar: a inscrição sempre vai completa
 const lendoAnexo=()=>$$('.drop,.filebox').some(b=>b.style.opacity==='0.6');
 async function esperaAnexos(){if(!lendoAnexo())return;const b=$("#next"),t=b.textContent;b.disabled=true;b.textContent='LENDO SEU ARQUIVO…';while(lendoAnexo())await new Promise(r=>setTimeout(r,200));b.disabled=false;b.textContent=t}
@@ -561,7 +562,7 @@ async function enviar(){
   d.idade_esportiva=idade();d.divisao=divisao(idade());
   {const L=+d.lutas||0,sp=semiSim();d.nivel=sp?'Semi-pro':nivel(L);d.semipro=semiOn()?(sp?'SIM':'NÃO'):'';d.c_semi_fallback=sp?(f.c_semi_fallback.checked?'SIM':'NÃO'):'';
    d.modalidade=modal()+(sp?' · Semi-pro':' · Amador'); /* o casamento só junta texto igual; estreante e cartel são separados pelo número de lutas */}
-  d.idade_no_evento=idade();d.menor=menor()?"SIM":"NÃO";d.termo_versao=CONFIG.TERMO_VERSAO;d.dispositivo=(d.c_semi_fallback==='SIM'?'[SEMI-PRO: ACEITA AMADOR AVANÇADO] ':'')+navigator.userAgent;d.enviado_em_local=new Date().toString();
+  d.idade_no_evento=idade();d.menor=menor()?"SIM":"NÃO";d.termo_versao=CONFIG.TERMO_VERSAO;/* a planilha não tem coluna de música: ela vai no começo da coluna Dispositivo */d.musica_entrada=(d.musica_entrada||'').replace(/\s+/g,' ').trim();d.dispositivo=(d.musica_entrada?'[MÚSICA DE ENTRADA: '+d.musica_entrada+'] ':'')+(d.c_semi_fallback==='SIM'?'[SEMI-PRO: ACEITA AMADOR AVANÇADO] ':'')+navigator.userAgent;d.enviado_em_local=new Date().toString();
   d.arquivos=files;
   try{
     const j=TESTE?await new Promise(ok=>setTimeout(()=>ok({ok:true,protocolo:'TESTE'}),2500)):await (await fetch(CONFIG.ENDPOINT,{method:'POST',body:JSON.stringify(d)})).json(); if(!j.ok)throw new Error(j.erro||'Falha no envio');
