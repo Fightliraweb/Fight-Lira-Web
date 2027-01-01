@@ -152,7 +152,7 @@ function modo(m){try{localStorage.setItem('camp-modo',m);sessionStorage.setItem(
 async function home(){modo('prof');reabrir=()=>home();V().innerHTML=topo()+'<div class="load">Carregando...</div>';await carregar();
  const [{data:obs},{data:pgs}]=await Promise.all([sb.from('camp_observacoes').select('id').eq('lida',false),sb.from('camp_pagamentos').select('aluno_id,pago,avisou_em').eq('mes',mes1())]);const nObs=(obs||[]).length;
  const PG={};(pgs||[]).forEach(x=>PG[x.aluno_id]=x);const nPago=ALUNOS.filter(a=>!a.isento&&PG[a.id]&&PG[a.id].pago).length,nCob=ALUNOS.filter(a=>!a.isento).length,nComp=ALUNOS.filter(a=>!a.isento&&PG[a.id]&&PG[a.id].avisou_em&&!PG[a.id].pago).length;
- const mts=SALAS.filter(s=>s.tipo==='mt'),[AP,PD]=await Promise.all([lerApp(),lerPedidos()]),qA=ALUNOS.filter(a=>APP_SALAS.includes(a.sala_id)&&a.id!==APP_PROF),jj=SALAS.filter(s=>s.tipo==='jj');
+ const mts=SALAS.filter(s=>s.tipo==='mt'),[AP,PD]=await Promise.all([lerApp(),lerPedidos()]),qA=ALUNOS.filter(a=>APP_SALAS.includes(a.sala_id)&&!APP_MEUS.includes(a.id)),jj=SALAS.filter(s=>s.tipo==='jj');
  const al=sid=>ALUNOS.filter(a=>a.sala_id===sid);
  const avatar=a=>`<div class="av" style="${a&&a.foto?`background-image:url('${esc(foto(a.foto))}')`:''}">${a&&a.foto?'':esc((a?a.nome:'?')[0])}</div>`;
  V().innerHTML=topo()+`<h2>HOJE · <span>${br(hoje())}</span></h2><div class="sub">Toque no aluno para lançar presença, nota, peso, teste e recado.</div>
@@ -166,10 +166,11 @@ async function home(){modo('prof');reabrir=()=>home();V().innerHTML=topo()+'<div
  <button class="btn ghost" onclick="novoMT('${mt.id}')">+ NOVO ALUNO · ${esc(mt.grupo)}</button>
  <button class="btn ghost" onclick="telaSala('${mt.id}')">SALA ${esc(mt.grupo)} · recado para todos, bloqueados</button>`).join('')}
  <button class="btn gold" onclick="telaVideosMT()">▶ VÍDEOS DO MUAY THAI</button>
+ <button class="btn gold" onclick="telaVideosMT('boxe')">▶ VÍDEOS DO BOXE</button>
  ${['JIU-JITSU ADULTO','JIU-JITSU KIDS'].map(g=>`<div class="lab" style="margin-top:22px">${g}</div>`+jj.filter(s=>s.grupo===g).map(s=>`<div class="card item" onclick="telaSala('${s.id}')"><div class="fx" style="background:${COR[s.conteudo.faixa]}"></div><div><b>${esc(s.titulo)}</b><span>${al(s.id).length} aluno${al(s.id).length===1?'':'s'}${al(s.id).length?' · '+al(s.id).map(a=>esc(a.nome)+(novo(a)?' (NOVO)':'')).join(', '):''}</span></div><div class="go">ABRIR ›</div></div>`).join('')).join('')}
  <button class="btn ghost" style="margin-top:30px" onclick="sairProf()">SAIR DO MODO PROFESSOR</button>`;scrollTo(0,0)}
 // ===== PEDIDOS DE ACESSO: aluno novo, primeira senha ou troca de senha =====
-const PD_T={personal:'Personal Fight',muaythai:'Muay Thai',jiujitsu:'Jiu-Jitsu'};
+const PD_T={personal:'Personal Fight',muaythai:'Muay Thai',boxe:'Boxe',jiujitsu:'Jiu-Jitsu'};
 async function lerPedidos(){try{const {data,error}=await sb.rpc('camp_prof_pedidos');return error?null:data}catch(e){return null}}
 async function telaPedidos(){reabrir=telaPedidos;V().innerHTML=topo('home()')+'<div class="load">Carregando...</div>';const L=await lerPedidos();
  V().innerHTML=topo('home()')+`<h2>PEDIDOS <span>DE ACESSO</span></h2><div class="sub">Libere só quem você conhece e que pediu agora. A senha é a que o aluno escolheu.</div>`+(!L?'<div class="mini">Não carregou. Confira a internet e abra de novo.</div>':!L.length?'<div class="mini" style="margin-top:20px">Nenhum pedido esperando.</div>':L.map(p=>`<div class="card"><b style="font-size:21px">${esc(p.nome)}</b><div class="mini" style="margin-top:2px">${esc(PD_T[p.turma]||'')}${p.turma==='jiujitsu'?' · '+esc(p.sala):''}${p.vezes?' · '+p.vezes+'x por semana':''} · pediu em ${esc(p.quando)}</div>
@@ -178,14 +179,14 @@ async function telaPedidos(){reabrir=telaPedidos;V().innerHTML=topo('home()')+'<
 async function pedido(id,acao,aluno){document.querySelectorAll('.card .btn').forEach(b=>b.disabled=true);const {data,error}=await sb.rpc('camp_prof_pedido',{p_id:id,p_acao:acao,p_aluno:aluno||null});if(error||!data||data.erro){toast((data&&data.erro)||'Não foi. Tente de novo.','er')}else toast(acao==='recusar'?'✓ Pedido recusado':'✓ Liberado. A sala dele já abre.');telaPedidos()}
 
 // ===== APLICATIVO: quem instalou e quem falta =====
-const APP_SALAS=['personal','muaythai'],APP_PROF='7e68fe85-a478-453d-8cdc-61ffe5823173';
+const APP_SALAS=['personal','muaythai','boxe'],APP_PROF='7e68fe85-a478-453d-8cdc-61ffe5823173',APP_MEUS=[APP_PROF,'b0e0b0e0-0101-4b0e-8b0e-20270101b0e0'];// as duas salas do David
 async function lerApp(){try{const {data,error}=await sb.rpc('camp_prof_app');return error?null:data}catch(e){return null}}
 async function telaApp(){reabrir=telaApp;V().innerHTML=topo('home()')+'<div class="load">Carregando...</div>';await carregar();const AP=await lerApp();
  if(!AP){V().innerHTML=topo('home()')+'<h2>APLICATIVO <span>NO CELULAR</span></h2><div class="sub">Não carregou. Confira a internet e abra de novo.</div>';return}
- const L=ALUNOS.filter(a=>APP_SALAS.includes(a.sala_id)&&a.id!==APP_PROF).map(a=>({a,p:AP[a.id]||{}})),falta=L.filter(x=>!x.p.app),sem=L.filter(x=>x.p.app&&!x.p.aviso),ok2=L.filter(x=>x.p.app&&x.p.aviso);
+ const L=ALUNOS.filter(a=>APP_SALAS.includes(a.sala_id)&&!APP_MEUS.includes(a.id)).map(a=>({a,p:AP[a.id]||{}})),falta=L.filter(x=>!x.p.app),sem=L.filter(x=>x.p.app&&!x.p.aviso),ok2=L.filter(x=>x.p.app&&x.p.aviso);
  const C=(x,t)=>`<div class="card"><b style="font-size:18px">${esc(x.a.nome_completo||x.a.nome)}</b><div class="mini" style="margin-top:2px">${t}${x.p.visto?' · abriu por último em '+x.p.visto:''}</div>${x.p.app?'':`<button class="btn ghost" onclick="libNav('${x.a.id}',${!x.p.navegador})">${x.p.navegador?'TIRAR A LIBERAÇÃO DO NAVEGADOR':'CELULAR NÃO INSTALA · LIBERAR NO NAVEGADOR'}</button>`}</div>`;
  const G=(t,l,f)=>l.length?`<div class="lab" style="margin-top:22px">${t} · ${l.length}</div>`+l.map(x=>C(x,f(x))).join(''):'';
- V().innerHTML=topo('home()')+`<h2>APLICATIVO <span>NO CELULAR</span></h2><div class="sub">${L.length-falta.length} de ${L.length} instalaram. Personal Fight e Muay Thai.</div>
+ V().innerHTML=topo('home()')+`<h2>APLICATIVO <span>NO CELULAR</span></h2><div class="sub">${L.length-falta.length} de ${L.length} instalaram. Personal Fight, Muay Thai e Boxe.</div>
  <button class="btn gold" onclick="copiarLinkApp()">COPIAR O LINK PARA INSTALAR</button>`
  +G('Falta instalar',falta,x=>x.p.navegador?'Liberado no navegador':(x.a.pin_hash?'Ainda não abriu pelo aplicativo':'Ainda não criou a senha'))+G('Instalou, falta ligar o aviso',sem,()=>'Sem aviso, não recebe o dia do teste')+G('Tudo certo',ok2,()=>'Aplicativo e aviso ligados');scrollTo(0,0)}
 async function libNav(id,v){const {data,error}=await sb.rpc('camp_prof_navegador',{p_aluno:id,p_v:v});if(error||!data){toast('Não salvou.','er');return}toast(v?'✓ Liberado no navegador':'✓ Liberação retirada');telaApp()}
@@ -201,7 +202,7 @@ function cardArte(a,L){const ds=L.filter(x=>x.status==='p'||x.status==='r').map(
 function fimMes(d){const y=+d.slice(0,4),m=+d.slice(5,7);return d.slice(0,8)+String(new Date(y,m,0).getDate()).padStart(2,'0')}
 async function dadosArte(a,lista){const s=SALAS.find(x=>x.id===a.sala_id)||{},jj=s.tipo==='jj',pl=String(a.plano||'').toLowerCase();
  const D={lista,meta:Math.max(1,+a.aulas_mes||1),nome:a.nome_completo||a.nome||'',mod:jj?'jj':'mt',
-  turma:jj?'JIU-JITSU · FAIXA '+String((s.conteudo||{}).faixa||'').toUpperCase():(pl.includes('personal')?'PERSONAL FIGHT · MUAY THAI':'MUAY THAI')};
+  turma:jj?'JIU-JITSU · FAIXA '+String((s.conteudo||{}).faixa||'').toUpperCase():(pl==='boxe'?'BOXE':pl.includes('personal')?'PERSONAL FIGHT · MUAY THAI':'MUAY THAI')};
  D.foto=a.foto_card||a.foto||'';
  if(a.sala_id==='competidor'){// competidor: banner do cinturão
   const {data:c}=await sb.from('camp_comp').select('apelido,banner,categoria,luta').eq('aluno_id',a.id).maybeSingle();
@@ -373,8 +374,8 @@ async function salvarTecSemana(id,i){const url=$('#ctv'+i).value.trim();if(url&&
 // ===== PERSONAL =====
 let aba='hoje';
 async function telaPersonal(id,ab){if(ab)aba=ab;reabrir=()=>telaPersonal(id);await carregar();const a=ALUNOS.find(x=>x.id===id);if(!a)return home();
- const COL=a.sala_id==='muaythai',COMP=a.sala_id==='competidor';const abas=COMP?[['hoje','Presença'],['ciclo','Ciclo'],['peso','Peso'],['tecnica','Técnica'],['recado','Recado'],['obs','Observações'],['dados','Cadastro']]:COL?[['hoje','Presença'],['tecnica','Técnica'],['recado','Recado'],['obs','Observações'],['dados','Cadastro']]:[['hoje','Presença'],['tecnica','Técnica'],['peso','Peso'],['teste','Teste'],['missao','Missão'],['camp','Meu camp'],['recado','Recado'],['obs','Observações'],['dados','Cadastro']];if(!abas.some(([k])=>k===aba))aba='hoje';
- let h=topo('aba=\'hoje\';home()')+`<div class="card item" style="cursor:default"><div class="av" style="width:64px;height:64px;${a.foto?`background-image:url('${esc(a.foto)}')`:''}">${a.foto?'':esc(a.nome[0])}</div><div><b style="font-size:19px">${esc(a.nome_completo||a.nome)}</b><span>${a.sala_id==='personal'?'Personal Fight':COMP?'Competidor · '+esc(a.plano||''):'Muay Thai'}${a.dias?' · '+esc(a.dias):''}</span></div></div>
+ const COL=a.sala_id==='muaythai'||a.sala_id==='boxe',COMP=a.sala_id==='competidor';const abas=COMP?[['hoje','Presença'],['ciclo','Ciclo'],['peso','Peso'],['tecnica','Técnica'],['recado','Recado'],['obs','Observações'],['dados','Cadastro']]:COL?[['hoje','Presença'],['tecnica','Técnica'],['recado','Recado'],['obs','Observações'],['dados','Cadastro']]:[['hoje','Presença'],['tecnica','Técnica'],['peso','Peso'],['teste','Teste'],['missao','Missão'],['camp','Meu camp'],['recado','Recado'],['obs','Observações'],['dados','Cadastro']];if(!abas.some(([k])=>k===aba))aba='hoje';
+ let h=topo('aba=\'hoje\';home()')+`<div class="card item" style="cursor:default"><div class="av" style="width:64px;height:64px;${a.foto?`background-image:url('${esc(a.foto)}')`:''}">${a.foto?'':esc(a.nome[0])}</div><div><b style="font-size:19px">${esc(a.nome_completo||a.nome)}</b><span>${a.sala_id==='personal'?'Personal Fight':COMP?'Competidor · '+esc(a.plano||''):a.sala_id==='boxe'?'Boxe':'Muay Thai'}${a.dias?' · '+esc(a.dias):''}</span></div></div>
  <div class="tabs">${abas.map(([k,t])=>`<button class="${aba===k?'on':''}" onclick="telaPersonal('${a.id}','${k}')">${t}</button>`).join('')}</div>`;
  V().innerHTML=h+'<div class="load">...</div>';
  if(aba==='hoje')h+=await blocoPresenca(a);
@@ -449,7 +450,7 @@ let NOVO_SALA=null;function novoMT(sid){NOVO_SALA=sid||(SALAS.find(s=>s.tipo==='
 async function criarMT(){const mt=SALAS.find(s=>s.id===NOVO_SALA)||SALAS.find(s=>s.tipo==='mt'),n=$('#nn').value.trim().split(' ')[0];if(!n){$('#ne').textContent='Escreva o nome.';return}
  const nome=n.replace(/^./,c=>c.toUpperCase());if(TODOS.some(a=>a.sala_id===mt.id&&a.nome.toLowerCase()===nome.toLowerCase())){$('#ne').textContent='Já existe um '+nome+'. Use outro nome (ex.: '+nome+'H).';return}
  const tw=+$('#ntw').value;$('#bn').disabled=true;
- const {data,error}=await sb.from('camp_alunos').insert({sala_id:mt.id,nome,nome_completo:$('#nc').value.trim()||null,plano:mt.id==='personal'?'Personal Fight':'Muay Thai',aulas_mes:tw*4,meta_presenca:tw*4}).select().single();
+ const {data,error}=await sb.from('camp_alunos').insert({sala_id:mt.id,nome,nome_completo:$('#nc').value.trim()||null,plano:mt.id==='personal'?'Personal Fight':mt.id==='boxe'?'Boxe':'Muay Thai',aulas_mes:tw*4,meta_presenca:tw*4}).select().single();
  if(error){$('#bn').disabled=false;$('#ne').textContent='Não salvou.';return}toast('✓ '+nome+' cadastrado');aba='dados';telaPersonal(data.id)}
 
 // ===== JIU-JITSU =====
@@ -499,21 +500,22 @@ const B=(alunoId,item,rot,n)=>`<span class="bol ${n?'b'+n:''}" data-n="${n||0}" 
 async function girar(el,id,item,rot){const n=((+el.dataset.n||0)+1)%4;el.dataset.n=n;el.className='bol'+(n?' b'+n:'');
  const r=n?await sb.from('camp_notas').upsert({aluno_id:id,item,nota:n,rotulo:rot,updated_at:new Date().toISOString()}):await sb.from('camp_notas').delete().eq('aluno_id',id).eq('item',item);
  if(r.error){toast('Não salvou. Confira a internet.','er');return}toast(['✓ Apagado','✓ Ruim','✓ Regular','✓ Bom'][n])}
-let PROG=null;async function programa(){if(!PROG){const {data}=await sb.from('camp_programas').select('conteudo').eq('id','muaythai').single();PROG=data.conteudo}return PROG}
-async function blocoTecnica(a){const P=await programa();const {data}=await sb.from('camp_notas').select('item,nota').eq('aluno_id',a.id).like('item','mt:%');const N={};(data||[]).forEach(n=>N[n.item]=n.nota);
- return `<div class="card">${LEG}</div>`+P.categorias.map(c=>`<div class="card"><div class="lab">${esc(c.nome)} · <span style="color:var(--g)">${esc(c.thai)}</span></div>
+// cada turma com a sua matéria: Boxe usa a dele, as outras usam a de Muay Thai
+let PROG=null;const PROGS={},progDe=sid=>sid==='boxe'?'boxe':'muaythai';async function programa(sid){const k=progDe(sid);if(!PROGS[k]){const {data}=await sb.from('camp_programas').select('conteudo').eq('id',k).single();PROGS[k]=data.conteudo}return PROG=PROGS[k]}
+async function blocoTecnica(a){const P=await programa(a.sala_id);const {data}=await sb.from('camp_notas').select('item,nota').eq('aluno_id',a.id).like('item','mt:%');const N={};(data||[]).forEach(n=>N[n.item]=n.nota);
+ return `<div class="card">${LEG}</div>`+P.categorias.map(c=>`<div class="card"><div class="lab">${esc(c.nome)}${c.thai?` · <span style="color:var(--g)">${esc(c.thai)}</span>`:''}</div>
  <div class="rx h"><span style="text-align:left">Golpe</span>${P.contextos.map(([,t])=>`<span>${esc(t)}</span>`).join('')}</div>
  ${c.golpes.map(g=>`<div class="rx"><div class="g">${esc(g.nome)}${g.thai?`<small>${esc(g.thai)} · nível ${g.nivel}</small>`:`<small>nível ${g.nivel}</small>`}</div>${P.contextos.map(([x])=>B(a.id,`mt:${g.id}:${x}`,g.nome,N[`mt:${g.id}:${x}`])).join('')}</div>`).join('')}</div>`).join('')+
  `<div class="lab" style="margin-top:20px">Desempenho de luta</div><div class="card">${P.desempenho.map(d=>`<div class="lab" style="margin-top:8px">${esc(d.grupo)}</div>${d.itens.map(i=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #222"><span style="font-size:15px">${esc(i.nome)}</span>${B(a.id,`mt:${i.id}:d`,i.nome,N[`mt:${i.id}:d`])}</div>`).join('')}`).join('')}</div>`}
-async function telaVideosMT(){reabrir=telaVideosMT;PROG=null;const P=await programa(),VD=P.videos||{};
- V().innerHTML=topo('home()')+`<h2>VÍDEOS DO <span>MUAY THAI</span></h2><div class="sub">YouTube: grave, marque <b>Não listado</b>, toque em Compartilhar → Copiar link e cole no golpe. Vale para todos os alunos de Muay Thai.</div>`+
- P.categorias.map(c=>`<div class="lab" style="margin-top:20px">${esc(c.nome)} · ${esc(c.thai)}</div><div class="card">${c.golpes.map(g=>`<div class="tec"><div class="nm">${VD[g.id]?'<span style="color:var(--g)">▶</span> ':''}${esc(g.nome)}</div>
+async function telaVideosMT(sid){const k=progDe(sid),bx=k==='boxe';reabrir=()=>telaVideosMT(sid);delete PROGS[k];const P=await programa(k),VD=P.videos||{};
+ V().innerHTML=topo('home()')+`<h2>VÍDEOS DO <span>${bx?'BOXE':'MUAY THAI'}</span></h2><div class="sub">YouTube: grave, marque <b>Não listado</b>, toque em Compartilhar → Copiar link e cole no golpe. Vale para todos os alunos de ${bx?'Boxe':'Muay Thai'}.</div>`+
+ P.categorias.map(c=>`<div class="lab" style="margin-top:20px">${esc(c.nome)}${c.thai?' · '+esc(c.thai):''}</div><div class="card">${c.golpes.map(g=>`<div class="tec"><div class="nm">${VD[g.id]?'<span style="color:var(--g)">▶</span> ':''}${esc(g.nome)}</div>
  <input class="field" style="margin-top:8px;font-size:14px;padding:10px 12px" placeholder="Cole aqui o link do YouTube" inputmode="url" value="${esc((VD[g.id]||{}).url||'')}" id="mv_${g.id}">
- <button class="btn ghost" style="margin-top:8px;padding:11px" onclick="salvarVideoMT('${g.id}',${esc(JSON.stringify(g.nome))},this)">SALVAR VÍDEO</button></div>`).join('')}</div>`).join('');scrollTo(0,0)}
-async function salvarVideoMT(id,nome,btn){const url=$('#mv_'+id).value.trim();if(url&&!/^https?:\/\//.test(url)){toast('Isso não parece um link.','er');return}
- const {data,error}=await sb.from('camp_programas').select('conteudo').eq('id','muaythai').single();if(error){toast('Não salvou.','er');return}
+ <button class="btn ghost" style="margin-top:8px;padding:11px" onclick="salvarVideoMT('${g.id}',${esc(JSON.stringify(g.nome))},this,'${k}')">SALVAR VÍDEO</button></div>`).join('')}</div>`).join('');scrollTo(0,0)}
+async function salvarVideoMT(id,nome,btn,prog){const url=$('#mv_'+id).value.trim();if(url&&!/^https?:\/\//.test(url)){toast('Isso não parece um link.','er');return}
+ const {data,error}=await sb.from('camp_programas').select('conteudo').eq('id',prog).single();if(error){toast('Não salvou.','er');return}
  const C=data.conteudo;C.videos=C.videos||{};if(url)C.videos[id]={url,titulo:nome};else delete C.videos[id];
- await ok(sb.from('camp_programas').update({conteudo:C,updated_at:new Date().toISOString()}).eq('id','muaythai'),url?'Vídeo salvo':'Vídeo removido');PROG=C;
+ await ok(sb.from('camp_programas').update({conteudo:C,updated_at:new Date().toISOString()}).eq('id',prog),url?'Vídeo salvo':'Vídeo removido');PROG=PROGS[prog]=C;
  btn.closest('.tec').querySelector('.nm').innerHTML=(url?'<span style="color:var(--g)">▶</span> ':'')+esc(nome)}
 
 // ===== VÍDEOS DA FAIXA =====
@@ -536,6 +538,6 @@ async function salvarVideo(sid,btn){const box=btn.closest('.tec'),k=box.querySel
  box.querySelector('.nm').innerHTML=(url?'<span style="color:var(--g)">▶</span> ':'')+esc(box.querySelector('.nm').textContent.replace(/^▶\s*/,''))}
 
 </script>
-<script src="aula.js?v=5"></script>
+<script src="aula.js?v=6"></script>
 <script>iniciar()</script>
 </body></html>

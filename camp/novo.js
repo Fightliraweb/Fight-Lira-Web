@@ -1,6 +1,8 @@
 // Tela nova do app: primeira tela + Raio-X com o lutador.
 // Vale para todos do Personal Fight e do Muay Thai (liberado pelo David em 30/12/2026). Competidor e jiu-jitsu têm tela própria.
-const NV_EXEMPLO='7e68fe85-a478-453d-8cdc-61ffe5823173'; // só a sala do David mostra números de exemplo
+const NV_EXEMPLO='7e68fe85-a478-453d-8cdc-61ffe5823173'; // só as salas do David mostram números de exemplo
+const NV_DONO=[NV_EXEMPLO,'b0e0b0e0-0101-4b0e-8b0e-20270101b0e0'];// Personal e Boxe
+const nvDono=()=>!!D&&NV_DONO.includes(D.alunoId);
 const nvLigado=()=>!!D&&!D.comp&&D.tipo==='personal';
 let nvEx={pres:false,notas:false},nvAnt='';
 Object.assign(ICO,{nvcorpo:'<circle cx="12" cy="5" r="2.6"/><path d="M12 9v7M12 10l-6 1-1-5M12 10l6 1 1-5M12 16l-4 6M12 16l4 6"/>',nvevol:'<path d="M3 20h18M5 16l5-5 4 3 6-8"/>',nvaviso:'<path d="M4 5h16v11H9l-5 4z"/>'});
@@ -13,22 +15,35 @@ const NV_NOTAS={mat:[[3,3,3,2],[3,3,3,3],[3,3,2,2],[3,3,2,0],[2,0,0,0],[2,0,0,0]
  sok:[[1,2,0,1],[1,2,0,1],[1,2,0,1],[1,2,0,1],[1,2,0,0],[1,2,0,0],[1,0,0,0],[0,0,0,0]],
  khao:[[3,3,2,2],[2,2,2,1],[2,2,2,0],[3,2,2,2],[1,0,0,0]],te:[[3,3,3,3],[3,3,3,2],[3,3,2,2],[3,3,3,0],[2,0,0,0]],teep:[[3,3,3,3],[2,2,0,0]],
  clinch:[[3,2,2,2],[2,2,2,1],[3,2,2,2],[2,2,0,1],[2,2,2,0]],base:[[3,3,3,3],[3,3,3,2],[3,3,2,2],[3,3,3,2],[2,2,0,0]],
+ cabeca:[[3,3,3,3],[3,3,3,2],[3,3,2,0],[3,2,2,0]],corpo:[[3,2,2,0],[2,2,1,0],[1,1,0,0],[2,1,0,0]],luta:[[2,2,2,1],[2,2,0,0]],
  defesa:[[3,3,2,2],[2,3,2,2],[2,2,2,1],[1,2,0,0],[0,0,0,0],[0,0,0,0],[2,2,0,0],[2,2,2,2]]};
+function nvTurma(){NV_Z=nvBoxe()?NV_ZB:NV_ZM}
 function nvExemplo(){nvEx={pres:false,notas:false};if(!nvLigado())return;const P=D.programa;D=Object.assign({},D);
+ if(P&&P.videos)D.videos=Object.assign({},D.videos,Object.fromEntries(Object.entries(P.videos).map(([k,v])=>['mt:'+k,v])));
  if(P){D.programa=Object.assign({},P,{contextos:P.contextos.map(([x,t])=>[x,/^saco$/i.test(t)?'Saco de pancada':t]),desempenho:(P.desempenho||[]).map(d=>/^saco$/i.test(d.grupo)?Object.assign({},d,{grupo:'Saco de pancada'}):d)})}
- if(D.alunoId!==NV_EXEMPLO)return;
+ if(!nvDono())return;
  if(!(D.presencas||[]).length){nvEx.pres=true;const h=new Date(),L=[];for(let d=new Date(h.getFullYear(),h.getMonth(),1,12);L.length<8;d.setDate(d.getDate()+1))if([2,4,5].includes(d.getDay()))L.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
   D.presencas=['p','p','f','p','p','p','p','p'];D.presencasDias=L}
  if(P&&!Object.keys(D.notas||{}).length){nvEx.notas=true;const N={};P.categorias.forEach(c=>(NV_NOTAS[c.id]||[]).forEach((v,i)=>{const g=c.golpes[i];if(g)P.contextos.forEach(([x],j)=>{if(v[j])N[`mt:${g.id}:${x}`]={nota:v[j]}})}));D.notas=N;const h=new Date(),dt=d=>String(d).padStart(2,'0')+'/'+String(h.getMonth()+1).padStart(2,'0')+'/'+String(h.getFullYear()).slice(2);D.historico=Object.fromEntries(Object.entries(N).map(([k,v])=>[k,v.nota>1?[[dt(1),v.nota-1],[dt(15),v.nota]]:[[dt(8),1]]]))}}
-{const velho=setD;setD=function(d){velho(d);nvExemplo()}}
+{const velho=setD;setD=function(d){velho(d);nvTurma();nvExemplo()}}
 
 // ---- zonas do corpo. A cor da parte é a média das bolinhas já avaliadas.
-const NV_Z=[
+const NV_ZM=[
  {k:'punho',n:'Punho',foco:'socos',c:['mat'],lb:[374,177,'end'],pt:[[318,184],[300,184],[285,172]],hit:[[181,188,34,38],[279,184,32,38]],vb:[208,118,145,150]},
  {k:'cotovelo',n:'Cotovelo',foco:'cotovelada',c:['sok'],lb:[16,251,'start'],pt:[[102,258],[122,258],[138,268]],hit:[[130,262,24,28],[290,262,24,28]],vb:[196,172,145,150]},
  {k:'joelho',n:'Joelho',foco:'joelhada',c:['khao'],lb:[16,459,'start'],pt:[[82,466],[140,466]],hit:[[136,466,34,34],[258,460,34,34]],vb:[180,392,145,150]},
  {k:'chute',n:'Chute',foco:'chute',c:['te','teep'],lb:[374,535,'end'],pt:[[318,541],[290,541],[262,520]],hit:[[106,560,34,66],[262,555,34,60]],vb:[172,478,165,170]},
  {k:'clinch',n:'Clinch',foco:'clinch',c:['clinch'],lb:[374,111,'end'],pt:[[312,118],[250,118],[229,200]],hit:[[222,204,26,18]],vb:[140,112,150,155]}];
+// boxe: punho, corpo (golpe na linha de cintura), defesa e base. f = desenho da parte acesa
+const NV_ZB=[
+ {k:'punho',n:'Punho',foco:'golpes na cabeça',f:'z0',c:['cabeca'],lb:[374,177,'end'],pt:[[318,184],[300,184],[285,172]],hit:[[181,188,34,38],[279,184,32,38]],vb:[208,118,145,150]},
+ {k:'corpo',n:'Corpo',foco:'golpes no corpo',f:'z5',c:['corpo'],lb:[374,327,'end'],pt:[[318,334],[268,334],[222,290]],hit:[[197,270,48,58]],vb:[112,186,170,170]},
+ {k:'defesa',n:'Defesa',foco:'defesa',f:'z1',c:['defesa'],lb:[16,251,'start'],pt:[[102,258],[122,258],[138,268]],hit:[[130,262,24,28],[290,262,24,28]],vb:[196,172,145,150]},
+ {k:'base',n:'Base',foco:'movimentação',f:'z3',c:['base'],lb:[374,535,'end'],pt:[[318,541],[290,541],[262,520]],hit:[[106,560,34,66],[262,555,34,60]],vb:[172,478,165,170]}];
+const nvBoxe=()=>!!D&&D.salaId==='boxe';
+let NV_Z=NV_ZM;// trocado em setD conforme a turma
+// arquivo da parte acesa. O joelho usa o desenho inteiro quando a canela está apagada.
+const nvArq=(i,c,s3)=>(NV_Z[i].f||'z'+i)+c+(!NV_Z[i].f&&i===2&&!s3?'s':'');
 const NV_ST=[['a avaliar','#8f8f96',''],['ruim','#ff4650','r'],['atenção','#ffc21f','y'],['bom','#2fe06a','g']];
 function nvCats(ids){return ((D.programa||{}).categorias||[]).filter(c=>ids.includes(c.id))}
 function nvNota(ns){const a=ns.filter(Boolean);if(!a.length)return 0;const m=a.reduce((x,y)=>x+y,0)/a.length;return m>=2.5?3:m>=1.7?2:1}
@@ -45,7 +60,7 @@ function nvFoco(){const L=NV_Z.map(z=>({z,m:nvMedia(nvCats(z.c).flatMap(mtGrupoN
 function nvBoneco(vb,rot){const B=(f,cl,i)=>`<image href="n/${f}.webp" x="2" y="98" width="373.33" height="560"${cl?` class="lz" style="animation-delay:${.15+i*.13}s"`:''}/>`;
  const S=NV_Z.map(nvZona),pc=NV_ST[S[3]][1];
  return `<svg viewBox="${vb.join(' ')}" preserveAspectRatio="${rot?'xMidYMid meet':'xMidYMid slice'}"${rot?' role="group" aria-label="Raio-X do atleta"':' aria-hidden="true"'}><defs><radialGradient id="nvp"><stop offset="0" stop-color="${pc}" stop-opacity=".35"/><stop offset="1" stop-color="${pc}" stop-opacity="0"/></radialGradient></defs>
- <ellipse cx="195" cy="623" rx="165" ry="31" fill="url(#nvp)" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"/>${B('corpo')}${NV_Z.map((z,i)=>S[i]?B('z'+i+NV_ST[S[i]][2]+(i===2&&!S[3]?'s':''),1,i):'').join('')}
+ <ellipse cx="195" cy="623" rx="165" ry="31" fill="url(#nvp)" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"/>${B('corpo')}${NV_Z.map((z,i)=>S[i]?B(nvArq(i,NV_ST[S[i]][2],S[3]),1,i):'').join('')}
  <image href="n/brasao-p.webp" width="35.4" height="44" transform="translate(170.7 378) rotate(9) skewY(-4) translate(-17.7 -22)"/>
  ${rot?`<text class="an" x="20" y="87" style="font-size:36px" fill="#f4f4f5">RAIO-X DO</text><text class="an" x="20" y="121" style="font-size:36px" fill="#e0141f">ATLETA</text>${nvEx.notas?'<path d="M25 134h62l-5 22h-62z" fill="#fff"/><text x="53.5" y="149" text-anchor="middle" style="font:700 11.5px Fira" fill="#0a0a0c">Exemplo</text>':''}`+
   NV_Z.map((z,i)=>{const [t,c]=NV_ST[S[i]],p=z.pt[z.pt.length-1],[x,y,a]=z.lb;
@@ -98,6 +113,6 @@ function nvNome(){const e=document.querySelector('.nvs');if(e)e.style.setPropert
 addEventListener('resize',nvNome);if(document.fonts&&document.fonts.load)document.fonts.load('73px Anton').then(nvNome);
 {const velho=render0;render0=function(){const on=nvLigado();document.body.classList.toggle('nv',on);if(!on){velho();return}document.querySelector('.nav').classList.remove('hide');nvRender($('#view'))}}
 // entrada pela chave do professor (dono vendo a própria sala)
-{const velho=entrarSala;entrarSala=function(id){velho(id);if(nvLigado()){nvExemplo();NAVK='';render()}}}
+{const velho=entrarSala;entrarSala=function(id){velho(id);nvTurma();if(nvLigado()){nvExemplo();NAVK='';render()}}}
 {const velho=painel;painel=function(){document.body.classList.remove('nv');NAVK='';velho()}}
-if(nvLigado()){nvExemplo();render()}
+nvTurma();if(nvLigado()){nvExemplo();render()}

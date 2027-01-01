@@ -2,7 +2,7 @@
 // Vale onde elOn() vale. O professor entra pela chave dele e nunca é trancado. Quem paga mensalidade paga por aqui também.
 const ptApp=()=>matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches||navigator.standalone===true;
 let ptVer='',ptInst=false;// ptVer: exemplo que o professor está vendo ('porta' ou 'semnota')
-const ptEx=()=>!!D&&D.alunoId===NV_EXEMPLO;
+const ptEx=()=>!!D&&nvDono();
 const ptTranca=()=>elOn()&&(ptVer==='porta'&&ptEx()||(!ADMIN&&!D.navegador&&!ptApp()));
 const ptZap=t=>'https://wa.me/'+String((D&&D.whatsapp)||'5535999101762').replace(/\D/g,'')+'?text='+encodeURIComponent(t);
 function ptSai(){ptVer='';tab='hoje';render();scrollTo(0,0)}

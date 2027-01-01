@@ -2,13 +2,13 @@
 // Nada aqui grava presença, nota, senha nem mensalidade.
 const EL_IDS=['7e68fe85-a478-453d-8cdc-61ffe5823173'];
 const EL_TODOS=true;// true = liga para todos do Personal e do Muay Thai, e tranca a sala no navegador
-const elOn=()=>nvLigado()&&(EL_IDS.includes(D.alunoId)||EL_TODOS&&/^(personal|muaythai)$/.test(D.salaId||''));
-const elTurma=()=>D.salaId==='muaythai'?'Muay Thai':'Personal Fight';
+const elOn=()=>nvLigado()&&(EL_IDS.includes(D.alunoId)||EL_TODOS&&/^(personal|muaythai|boxe)$/.test(D.salaId||''));
+const elTurma=()=>D.salaId==='boxe'?'Boxe':D.salaId==='muaythai'?'Muay Thai':'Personal Fight';
 const EL_NIVEIS=[30,40,50],EL_ROUNDS=['Corda','Manopla','Abdominal','Luta'];
 // exemplos da sala do David: aparecem com a etiqueta "Exemplo" e não são gravados
-const EL_EX={teste:{dia:'2027-01-29',nivel:1},rec:[['14','treinos seguidos, maior sequência'],['12','treinos no melhor mês'],['62','chutes em 1 minuto']],dica:{sok_ngat:'Suba o cotovelo junto com o quadril. Você está batendo só com o braço.',sok_tad:'Cotovelo na altura do ombro. Gire o pé de trás até o fim.',khao_khong:'Puxe a cabeça dele para baixo antes de subir o joelho.'}};
+const EL_EX={teste:{dia:'2027-01-29',nivel:1},rec:[['14','treinos seguidos, maior sequência'],['12','treinos no melhor mês'],['62','chutes em 1 minuto']],dica:{bx_hook_corpo:'Dobre os joelhos para descer. Não abaixe a cabeça nem solte a outra mão.',bx_direto_corpo:'Desça com as pernas e gire o quadril até o fim.',sok_ngat:'Suba o cotovelo junto com o quadril. Você está batendo só com o braço.',sok_tad:'Cotovelo na altura do ombro. Gire o pé de trás até o fim.',khao_khong:'Puxe a cabeça dele para baixo antes de subir o joelho.'}};
 const elEx=()=>!!(nvEx.pres||nvEx.notas);
-const elTeste=()=>D.elTeste||(D.alunoId===NV_EXEMPLO?EL_EX.teste:null);
+const elTeste=()=>D.elTeste||(nvDono()?EL_EX.teste:null);
 const elDica=g=>((D.notas||{})['dica:'+g]||{}).rotulo||(nvEx.notas?EL_EX.dica[g]:'')||'';
 const elIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const elDt=s=>new Date(s+'T12:00:00'),elBr=s=>s.slice(8,10)+'/'+s.slice(5,7);
@@ -63,11 +63,11 @@ function elTesteTela(){const T=elTeste();if(!T)return elV('Evolução',"ir('evol
  ${elH('Seu nível','')}<div class="elnv">${EL_NIVEIS.map((q,i)=>`<div class="${i+1<T.nivel?'ok':i+1===T.nivel?'at':''}"><b>${i+1}</b><span>${q} minutos</span><em>${i+1<T.nivel?'superado':i+1===T.nivel?'seu nível':'bloqueado'}</em></div>`).join('')}</div>
  <p class="eln">${T.nivel<3?`Supere os ${m} minutos e, no mês que vem, você passa para o nível ${T.nivel+1}.`:'Você está no nível mais alto.'} Se não der, continua no mesmo nível e tenta de novo.</p></div>`}
 // ---- evolução
-function elRec(){if(D.elRec)return D.elRec;if(D.alunoId===NV_EXEMPLO&&nvEx.pres)return EL_EX.rec;const q=(D.conquistas||[]).map(c=>+((String(c.id).match(/^seq-(\d+)/)||[])[1]||0)),m=Math.max(sequencia(),0,...q),R=[];if(m)R.push([String(m),'treinos seguidos, maior sequência']);if(D.aulasTotal)R.push([String(D.aulasTotal),'treinos desde que entrou no app']);return R}
+function elRec(){if(D.elRec)return D.elRec;if(nvDono()&&nvEx.pres)return nvBoxe()?EL_EX.rec.map(r=>[r[0],r[1].replace('chutes','jabs')]):EL_EX.rec;const q=(D.conquistas||[]).map(c=>+((String(c.id).match(/^seq-(\d+)/)||[])[1]||0)),m=Math.max(sequencia(),0,...q),R=[];if(m)R.push([String(m),'treinos seguidos, maior sequência']);if(D.aulasTotal)R.push([String(D.aulasTotal),'treinos desde que entrou no app']);return R}
 function elEvol(){const T=elTeste(),R=elRec(),F=[D.foto],V=elVerdes().slice(0,4);
  return `<div class="elp tpo">${elH('Minha evolução',nvTag(nvEx.pres)||esc(D.mes))}<div class="elmx"><div class="g"><b>${presentes()}</b>de ${D.aulasMes||0} treinos no mês</div><div class="elbr">${Array.from({length:D.aulasMes||0},(_,i)=>`<i class="${esc(D.presencas[i]||'')}"></i>`).join('')}</div></div>${elSemana()}
  ${T?elLin('Próximo nível',T.nivel<3?`Supere ${EL_NIVEIS[T.nivel-1]} minutos em ${elBr(T.dia)}`:'Nível máximo',"ir('teste')",`<em>Nível ${T.nivel}</em>`):''}
- ${R.length?elH('Recordes',nvTag(D.alunoId===NV_EXEMPLO&&nvEx.pres))+`<div class="elrc">${R.map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('')}</div>`:''}
+ ${R.length?elH('Recordes',nvTag(nvDono()&&nvEx.pres))+`<div class="elrc">${R.map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('')}</div>`:''}
  ${V.length?elH('Aprovados pelo professor','')+V.map(v=>elLin(esc(v.et.replace(/^./,c=>c.toUpperCase())),esc(elNomeG(v.g)),`elCartaz('${v.g}','${v.x}')`,'<em class="ou">Cartaz</em>')).join(''):''}
  ${elH('Começo e hoje','')}<div class="elad"><figure><img src="${esc(F[0]||SIL)}" alt=""><figcaption>Primeira foto</figcaption></figure><figure class="${D.elFoto2?'':'vz'}">${D.elFoto2?`<img src="${esc(D.elFoto2)}" alt="">`:`<img src="${SIL}" alt="">`}<figcaption>${D.elFoto2?'Hoje':'Próxima foto, em fevereiro'}</figcaption></figure></div>
  ${D.missao&&D.missao.titulo?missao(true):''}${peso(true)}</div>`}
@@ -81,7 +81,7 @@ function elPostar(){if(pagTrava())return `<div class="elp tpo">${pagLockCard()}<
 let elSel='';
 function elCartaz(g,x){elSel='g'+g+':'+x;ir('postar')}
 async function elMostra(k){elSel=k;const vez=++elVez,c=$('#elct'),T=fonteTreino();if(!c||!T)return;document.querySelectorAll('.elcp button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));c.innerHTML='<div class="ld">Montando seu cartaz</div>';$('#elac').innerHTML='';
- try{const ch=D.alunoId+k+(k[0]==='t'?T.lista[+k.slice(1)]:'');if(!elCh[ch]){let b;if(k[0]==='t')b=await elTreino(T,+k.slice(1));else{const [g,x]=k.slice(1).split(':'),v=elVerdes().find(q=>q.g===g&&q.x===x);if(!v)throw 0;b=await elAprovado(T,{nome:elNomeG(g),etapa:v.et,data:v.d,tec:/^(base|defesa|clinch)$/.test(elGolpe(g).c.id)})}elCh[ch]={b,u:URL.createObjectURL(b)}}
+ try{const ch=D.alunoId+k+(k[0]==='t'?T.lista[+k.slice(1)]:'');if(!elCh[ch]){let b;if(k[0]==='t')b=await elTreino(T,+k.slice(1));else{const [g,x]=k.slice(1).split(':'),v=elVerdes().find(q=>q.g===g&&q.x===x);if(!v)throw 0;b=await elAprovado(T,{nome:elNomeG(g),etapa:v.et,data:v.d,tec:/^(base|defesa|clinch|luta)$/.test(elGolpe(g).c.id)})}elCh[ch]={b,u:URL.createObjectURL(b)}}
   if(vez!==elVez||!$('#elct'))return;blobAtual=elCh[ch].b;c.innerHTML=`<img src="${elCh[ch].u}" alt="Cartaz pronto para postar">`;
   $('#elac').innerHTML=`<button class="elcta" onclick="compartilhar('fight-lira-${k[0]==='t'?'treino':'golpe-aprovado'}.jpg')">Postar nos stories</button><a class="elb lg" href="${elCh[ch].u}" download="fight-lira.jpg">Guardar a imagem</a><p class="eln" style="text-align:center">Marque @lira_personal7 para a gente repostar.</p>`;if(k[0]==='g')scrollTo({top:0,behavior:'smooth'})}
  catch(e){console.error(e);if(vez===elVez&&$('#elct'))c.innerHTML=`<div class="ld">Não deu para montar.<br><button class="elb" onclick="elMostra('${k}')">Tentar de novo</button></div>`}}

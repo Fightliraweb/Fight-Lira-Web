@@ -788,7 +788,7 @@ function fonteTreino(){const jj=D.tipo==='jj';const F=jj?D.ficha:D;if(!F)return 
  const st=F.presencas||[],ds=F.presencasDias||[],lista=[];
  st.forEach((s,i)=>{if((s==='p'||s==='r')&&ds[i])lista.push(ds[i])});
  const pl=String(F.plano||D.plano||'').toLowerCase();
- const turma=jj?'JIU-JITSU · FAIXA '+String(D.faixa||'').toUpperCase():(pl.includes('personal')?'PERSONAL FIGHT · MUAY THAI':'MUAY THAI');
+ const turma=jj?'JIU-JITSU · FAIXA '+String(D.faixa||'').toUpperCase():(pl==='boxe'?'BOXE':pl.includes('personal')?'PERSONAL FIGHT · MUAY THAI':'MUAY THAI');
  return {lista,meta:Math.max(1,+F.aulasMes||1),nome:F.nomeCompleto||D.nomeCompleto||'',turma,mod:jj?'jj':'mt',foto:(D.ficha&&(D.ficha.fotoCard||D.ficha.foto))||D.fotoCard||D.foto||''}}
 function treinosCard(){if(pagTrava())return pagLockCard();const T=fonteTreino();if(!T||!T.lista.length)return '';
  const fmt=d=>d.slice(8,10)+'/'+d.slice(5,7),n=T.lista.length;
@@ -952,14 +952,14 @@ async function pagComprovante(){const p=pagInfo();if(!p)return;const F=D.ficha||
 
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 </script>
-<script src="entrada.js?v=2"></script>
-<script src="novo.js?v=2"></script>
-<script src="vida.js?v=2"></script>
+<script src="entrada.js?v=3"></script>
+<script src="novo.js?v=3"></script>
+<script src="vida.js?v=3"></script>
 <script src="som.js?v=4"></script>
-<script src="elite.js?v=7"></script>
+<script src="elite.js?v=8"></script>
 <script src="avisos.js?v=3"></script>
-<script src="porta.js?v=2"></script>
-<script src="fecho.js?v=2"></script>
-<script src="metal.js?v=2"></script>
-<script src="prof.js?v=1"></script>
+<script src="porta.js?v=3"></script>
+<script src="fecho.js?v=3"></script>
+<script src="metal.js?v=3"></script>
+<script src="prof.js?v=2"></script>
 </body></html>

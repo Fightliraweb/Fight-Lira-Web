@@ -1,10 +1,13 @@
 // Fechar o treino e Minha história (jan/2027). Liberado para todos em 01/01/2027. FC_TODOS=false volta só para a sala do David.
 // Se desligar, desligar também AU_FC_TODOS em aula.js (texto do aviso no celular).
 const FC_TODOS=true;
-const fcOn=()=>elOn()&&(FC_TODOS||D.alunoId===NV_EXEMPLO);
-const FC_Q=[['sensacao','Como foi hoje?',3,[['leve','Leve'],['ponto','No ponto'],['pesado','Pesado']]],
+const fcOn=()=>elOn()&&(FC_TODOS||nvDono());
+const FC_QM=[['sensacao','Como foi hoje?',3,[['leve','Leve'],['ponto','No ponto'],['pesado','Pesado']]],
  ['treinou','O que você mais treinou?',3,[['punho','Punho'],['cotovelo','Cotovelo'],['chute','Chute'],['joelho','Joelho'],['clinch','Clinch'],['defesa','Defesa']]],
  ['acertar','O que ficou para acertar?',2,[['guarda','Guarda'],['distancia','Distância'],['quadril','Giro do quadril'],['folego','Fôlego']]]];
+// boxe: troca só o que foi treinado
+const FC_QB=FC_QM.map(q=>q[0]==='treinou'?['treinou',q[1],3,[['punho','Cabeça'],['corpo','Corpo'],['combinacao','Combinação'],['defesa','Defesa'],['base','Base'],['luta','Luta']]]:q);
+const fcQ=()=>nvBoxe()?FC_QB:FC_QM;
 const FC_ACERTO={guarda:'Vamos acertar a guarda',distancia:'Vamos acertar a distância',quadril:'Vamos acertar o giro do quadril',folego:'Vamos ganhar fôlego'};
 const FC_DN=['dom','seg','ter','qua','qui','sex','sab'],FC_DX=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 let fcR={},fcExF=null,fcErro='';// fcExF: fechamento de exemplo, só na memória
@@ -23,9 +26,9 @@ function fcProxima(dia){const nm=t=>String(t||'').toLowerCase().normalize('NFD')
 const fcImg=()=>{const f=fotoHero(D.foto)?D.foto:'';return `<div class="fd"></div><img class="b" src="n/brasao.webp" alt=""><img class="p" src="${f?esc(f):SIL}" alt=""><div class="v"></div>`};
 // ---- fechar
 function fcTela(){const d=fcDia();if(!d)return `<div class="elp tpo">${elH('Fechar treino','')}<p class="eln">Assim que o professor marcar sua presença, você fecha o treino aqui.</p></div>`;
- if(fcFeito())return fcPronto();const n=FC_Q.filter(q=>fcR[q[0]]).length;
+ if(fcFeito())return fcPronto();const n=fcQ().filter(q=>fcR[q[0]]).length;
  return `<div class="fctop">${fcImg()}${elV('Início',"ir('hoje')")}<div class="t"><small>${fcData(d)}</small><h1>Feche o<b>seu treino</b></h1></div></div>
- <div class="elp">${nvTag(fcEx())}${FC_Q.map(([k,t,c,L],i)=>`<div class="fcq" role="group" aria-label="${t}"><h3><i>${i+1}</i>${t}</h3><div class="g g${c}">${L.map(([v,x])=>`<button class="${fcR[k]===v?'on':''}" aria-pressed="${fcR[k]===v}" onclick="fcToca('${k}','${v}')">${x}</button>`).join('')}</div></div>`).join('')}
+ <div class="elp">${nvTag(fcEx())}${fcQ().map(([k,t,c,L],i)=>`<div class="fcq" role="group" aria-label="${t}"><h3><i>${i+1}</i>${t}</h3><div class="g g${c}">${L.map(([v,x])=>`<button class="${fcR[k]===v?'on':''}" aria-pressed="${fcR[k]===v}" onclick="fcToca('${k}','${v}')">${x}</button>`).join('')}</div></div>`).join('')}
  <button class="elcta" id="fcb" ${n<3?'disabled':''} onclick="fcSalva()">${n<3?`Falta${3-n>1?'m':''} ${3-n} resposta${3-n>1?'s':''}`:'Fechar treino'}</button><p class="eln" role="status" style="text-align:center;margin-top:12px${fcErro?';color:#ff7a80':''}">${fcErro||'O professor lê antes da sua próxima aula.'}</p></div>`}
 function fcToca(k,v){fcR[k]=v;fcErro='';const y=scrollY;render();scrollTo(0,y)}
 async function fcSalva(){const b=$('#fcb');if(!b||b.disabled)return;b.disabled=true;b.textContent='Fechando';const F=Object.assign({dia:fcDia()},fcR);
@@ -43,7 +46,7 @@ const fcFoto=()=>{const q=(EL_FOTOS[D.foto]||[])[1];return q?elF(q).f:D.foto};
 function fcDados(){if(fcEx())return {desde:2026,treinos:38,nivel:3,golpes:4,L:[{d:'2026',t:'Já na Fight Lira'},{d:'5 de janeiro',t:'Primeiro treino de 2027'},{d:'12 de janeiro',t:'Jab aprovado na manopla',o:1},{d:'29 de janeiro',t:'Superou 30 minutos',n:1},{d:'26 de fevereiro',t:'Superou 40 minutos',n:2}],px:'Teste de 50 minutos'};
  const H=fcH(),E=[];(H.marcos||[]).forEach(([n,d])=>E.push({k:d,d:fcDM(d),t:n===1?'Primeiro treino de 2027':n+' treinos'}));(H.testes||[]).forEach(([n,d])=>E.push({k:d,d:fcDM(d),t:`Superou ${EL_NIVEIS[n-1]} minutos`,n}));
  const V=elVerdes().filter(v=>v.o>='270101'),G={};V.forEach(v=>(G[v.o]=G[v.o]||[]).push(v));
- Object.entries(G).forEach(([o,L])=>{const k='20'+o.slice(0,2)+'-'+o.slice(2,4)+'-'+o.slice(4,6);E.push({k,d:fcDM(k),t:`${elNomeG(L[0].g)} ${/^(base|defesa|clinch)$/.test(elGolpe(L[0].g).c.id)?'com aprovação':'aprovado'} ${L[0].et}`.replace(/^((?:Cotovelada|Joelhada).*) aprovado/,'$1 aprovada')+(L.length>1?` e mais ${L.length-1}`:''),o:1})});
+ Object.entries(G).forEach(([o,L])=>{const k='20'+o.slice(0,2)+'-'+o.slice(2,4)+'-'+o.slice(4,6);E.push({k,d:fcDM(k),t:`${elNomeG(L[0].g)} ${/^(base|defesa|clinch|luta)$/.test(elGolpe(L[0].g).c.id)?'com aprovação':'aprovado'} ${L[0].et}`.replace(/^((?:Cotovelada|Joelhada).*) aprovado/,'$1 aprovada')+(L.length>1?` e mais ${L.length-1}`:''),o:1})});
  E.sort((a,b)=>a.k.localeCompare(b.k));const T=elTeste(),a=H.desde||2026;if(a<2027)E.unshift({d:String(a),t:'Já na Fight Lira'});
  return {desde:a,treinos:H.treinos||0,nivel:T?T.nivel:1,golpes:new Set(V.map(v=>v.g)).size,L:E,px:T&&T.dia>=elIso(new Date())?`Teste de ${EL_NIVEIS[T.nivel-1]} minutos, ${elBr(T.dia)}`:H.treinos?'O próximo treino':'O primeiro treino de 2027'}}
 function fcHist(){const H=fcDados();

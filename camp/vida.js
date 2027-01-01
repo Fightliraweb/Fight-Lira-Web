@@ -1,7 +1,7 @@
 // Vida no app do Personal (jan/2027): hora da aprovação, boneco vivo, caminho até o teste e primeira tela em movimento.
 // Só vale onde elOn() vale (EL_IDS, em elite.js). Nada aqui grava no banco: o que o aluno já viu fica guardado no celular dele.
 const vdCalmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const vdExemplo=()=>D.alunoId===NV_EXEMPLO&&nvEx.notas;
+const vdExemplo=()=>nvDono()&&nvEx.notas;
 
 // ---- 1. a hora da aprovação
 let vdCtx=null,vdAdiado='',vdVez=0,vdT=[];
@@ -13,7 +13,7 @@ function vdToca(){smCtx(c=>vdGongo(c,c.currentTime+.03));try{navigator.vibrate&&
 const vdChave=()=>'camp-verdes|'+D.alunoId;
 // procura golpe que ficou verde desde a última vez que o aluno abriu
 function vdConfere(){if(!elOn()||!D.programa||document.getElementById('vda')||!$('#modal').classList.contains('hide'))return;
- if(ADMIN&&D.alunoId!==NV_EXEMPLO)return;
+ if(ADMIN&&!nvDono())return;
  if(vdExemplo()){if(!store.get('camp-vida-demo'))vdDemo();return}
  const V=elVerdes(),k=v=>v.g+':'+v.x,ja=store.get(vdChave());let N;
  if(!ja){const h=new Date(),hj=String(h.getDate()).padStart(2,'0')+'/'+String(h.getMonth()+1).padStart(2,'0');N=V.filter(v=>v.d===hj)}// primeira vez: só comemora o de hoje
@@ -22,12 +22,12 @@ function vdConfere(){if(!elOn()||!D.programa||document.getElementById('vda')||!$
  if(sig===vdAdiado)return;
  const v=N[0],h=((D.historico||{})[`mt:${v.g}:${v.x}`]||[]).map(e=>e[1]),antes=h.length>1?h[h.length-2]:1;
  vdAbre({g:v.g,et:v.et,d:v.d,antes:antes===2?2:1,mais:N.length-1,sig,ok:()=>store.set(vdChave(),V.map(k))})}
-function vdDemo(){const h=new Date();vdAbre({g:'sok_ngat',et:'na manopla',d:String(h.getDate()).padStart(2,'0')+'/'+String(h.getMonth()+1).padStart(2,'0'),antes:1,mais:0,ex:true,ok:()=>store.set('camp-vida-demo',1)})}
+function vdDemo(){const h=new Date();vdAbre({g:nvBoxe()?'bx_direto':'sok_ngat',et:'na manopla',d:String(h.getDate()).padStart(2,'0')+'/'+String(h.getMonth()+1).padStart(2,'0'),antes:1,mais:0,ex:true,ok:()=>store.set('camp-vida-demo',1)})}
 let vdA=null;
-function vdAbre(A){const r=elGolpe(A.g);if(!r)return;vdA=A;const zi=NV_Z.findIndex(z=>z.c.includes(r.c.id)),z=NV_Z[zi],sf=zi===2?'s':'',im=(f,c)=>`<image href="n/${f}.webp" x="2" y="98" width="373.33" height="560" class="${c||''}"/>`,h=z?z.hit[0]:[195,330];
- A.tec=/^(base|defesa|clinch)$/.test(r.c.id);A.nome=elNomeG(A.g);
+function vdAbre(A){const r=elGolpe(A.g);if(!r)return;vdA=A;const zi=NV_Z.findIndex(z=>z.c.includes(r.c.id)),z=NV_Z[zi],im=(f,c)=>`<image href="n/${f}.webp" x="2" y="98" width="373.33" height="560" class="${c||''}"/>`,h=z?z.hit[0]:[195,330];
+ A.tec=/^(base|defesa|clinch|luta)$/.test(r.c.id);A.nome=elNomeG(A.g);
  const e=document.createElement('div');e.id='vda';e.className='a'+A.antes+(z?'':' sz');e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label','O professor avaliou você');
- e.innerHTML=`<div class="lz"></div><div class="bo" style="transform-origin:${(h[0]/390*100).toFixed(1)}% ${((h[1]-90)/570*100).toFixed(1)}%"><svg viewBox="0 90 390 570" aria-hidden="true">${im('corpo')}${z?im('z'+zi+(A.antes===2?'y':'r')+sf,'an1')+im('z'+zi+'g'+sf,'an2'):''}<image href="n/brasao-p.webp" width="35.4" height="44" transform="translate(170.7 378) rotate(9) skewY(-4) translate(-17.7 -22)"/></svg></div><div class="on"></div><div class="vs"></div>
+ e.innerHTML=`<div class="lz"></div><div class="bo" style="transform-origin:${(h[0]/390*100).toFixed(1)}% ${((h[1]-90)/570*100).toFixed(1)}%"><svg viewBox="0 90 390 570" aria-hidden="true">${im('corpo')}${z?im(nvArq(zi,A.antes===2?'y':'r'),'an1')+im(nvArq(zi,'g'),'an2'):''}<image href="n/brasao-p.webp" width="35.4" height="44" transform="translate(170.7 378) rotate(9) skewY(-4) translate(-17.7 -22)"/></svg></div><div class="on"></div><div class="vs"></div>
  <div class="tx">${A.ex?'<span class="elx">Exemplo</span>':''}<small>O professor avaliou você</small><h2>${esc(A.nome)}</h2><p aria-live="polite"><span class="p1">${esc(A.et.charAt(0).toUpperCase()+A.et.slice(1))}</span><span class="p2">Aprovado ${esc(A.et)}</span></p></div>
  <div class="ct"></div><div class="ac"><button class="elcta" id="vdv" onclick="vdMostra()">Ver resultado</button><button class="elb lg" onclick="vdFecha()">Ver depois</button></div>`;
  document.body.appendChild(e);document.body.style.overflow='hidden';requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('in')));e.tabIndex=-1;e.focus({preventScroll:true});
@@ -45,7 +45,7 @@ function vdBoneco(){const cx=document.querySelector('.nvx .cx'),sv=cx&&cx.queryS
  if(!P.length){const f=nvFoco().go,i=NV_Z.findIndex(z=>f==='zona:'+z.k);if(i>=0&&S[i]&&S[i]<3)P=[i]}
  const d=document.createElement('div');d.className='vbr';const fig=sv.cloneNode(true);fig.querySelectorAll('.z,text,path').forEach(n=>n.remove());fig.removeAttribute('role');fig.removeAttribute('aria-label');fig.setAttribute('aria-hidden','true');
  sv.querySelectorAll('image,ellipse[stroke],defs').forEach(n=>n.remove());d.appendChild(fig);
- if(P.length){const p=document.createElement('div');p.className='vpu';p.innerHTML=`<svg viewBox="${sv.getAttribute('viewBox')}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${P.map(i=>`<image href="n/z${i}${NV_ST[S[i]][2]}${i===2&&!S[3]?'s':''}.webp" x="2" y="98" width="373.33" height="560"/>`).join('')}</svg>`;d.appendChild(p);
+ if(P.length){const p=document.createElement('div');p.className='vpu';p.innerHTML=`<svg viewBox="${sv.getAttribute('viewBox')}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${P.map(i=>`<image href="n/${nvArq(i,NV_ST[S[i]][2],S[3])}.webp" x="2" y="98" width="373.33" height="560"/>`).join('')}</svg>`;d.appendChild(p);
   P.forEach(i=>{const t=sv.querySelectorAll('.z')[i],c=t&&t.querySelector('circle');if(!c)return;const a=document.createElementNS('http://www.w3.org/2000/svg','circle');['cx','cy'].forEach(k=>a.setAttribute(k,c.getAttribute(k)));a.setAttribute('r','5');a.setAttribute('fill','none');a.setAttribute('stroke',NV_ST[S[i]][1]);a.setAttribute('class','vha');a.style.transformOrigin=`${c.getAttribute('cx')}px ${c.getAttribute('cy')}px`;c.before(a)})}
  cx.insertBefore(d,sv)}
 
