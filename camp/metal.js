@@ -1,6 +1,6 @@
-// Visual com material e luz (jan/2027). Por enquanto só na sala do David. ME_TODOS=true liga para todos do Personal e do Muay Thai.
+// Visual com material e luz (jan/2027). Liberado para todos do Personal e do Muay Thai em 01/01/2027. ME_TODOS=false volta só para a sala do David.
 // Só muda aparência: nada aqui grava no banco.
-const ME_TODOS=false;
+const ME_TODOS=true;
 const meOn=()=>elOn()&&(ME_TODOS||D.alunoId===NV_EXEMPLO);
 // caminho do teste: cada treino feito é uma medalha; o que falta é o encaixe vazio
 function meTrilha(toca){const Q=vdPassos();if(!Q)return '';const {T,R}=Q,N=R.length,W=346,C=5,x0=36,s=68.5,y0=42,g=70,falta=R.filter(r=>!r.s).length,prox=R.findIndex(r=>!r.s),ult=R.map(r=>r.s).lastIndexOf('p'),lin=Math.max(1,Math.ceil(N/C)),dir=!N||lin%2===1;

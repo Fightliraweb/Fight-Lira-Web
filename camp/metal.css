@@ -60,3 +60,8 @@
 .nvi .pc .u,.nvi .pc .ul{stroke-dasharray:1;animation:met 1.2s .15s both cubic-bezier(.3,0,.2,1)}@keyframes met{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 }
 @media(max-height:700px){.me .elcta{height:50px}}
+/* avisos, mensalidade e demais cartões */
+.me .card,.me .nvp .card{background:var(--placa);border:0;border-radius:14px;box-shadow:var(--luz),0 10px 20px rgba(0,0,0,.5)}
+.me .btn:not(.ghost){border-radius:10px;background:linear-gradient(180deg,#f8dd9c,#dcb262 34%,#c2923f 72%,#ab7a2c);color:#1d1204;box-shadow:inset 0 1px 0 #fff3cf,inset 0 -1px 0 #7d5418,0 4px 0 #6a4512,0 12px 20px rgba(0,0,0,.6)}
+.me .nvpay{border-radius:12px;background:linear-gradient(160deg,rgba(84,66,34,.85),rgba(28,23,15,.92))}
+.me .elvd{border-radius:14px}
