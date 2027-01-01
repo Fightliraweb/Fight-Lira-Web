@@ -3,7 +3,7 @@
 .me:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(90% 46% at 50% 26%,rgba(255,206,130,.17),transparent 70%),linear-gradient(180deg,rgba(11,10,9,.66),rgba(11,10,9,.82) 60%,#0b0a09),url(n/el-ring.webp) 50% 0/cover}
 .me #view{position:relative;z-index:1}
 /* a tela de foto termina em preto: aqui ela se desfaz no ringue */
-.me .elt+.elp,.me .fctop+.elp,.me .nvz+.elp{position:relative}
+.me .elt+.elp,.me .fctop+.elp,.me .nvz+.elp{position:relative;display:flow-root}
 .me .elt+.elp:before,.me .fctop+.elp:before,.me .nvz+.elp:before{content:"";position:absolute;left:0;right:0;top:0;height:150px;background:linear-gradient(#0b0b0c,rgba(11,11,12,0));pointer-events:none;z-index:-1}
 .me .elp:not(.tpo)>.elh h2{font-size:clamp(28px,8.6vw,38px)}.me .elh>span{white-space:nowrap}.me .elp>.elh h2{font-weight:500;text-shadow:0 2px 6px #000}.me .elh>span{color:#c0bbb0}
 /* placas */
