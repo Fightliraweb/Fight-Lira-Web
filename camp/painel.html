@@ -139,13 +139,14 @@ let TODOS=[],BLOQ=[];
 async function home(){V().innerHTML=topo()+'<div class="load">Carregando...</div>';await carregar();
  const [{data:obs},{data:pgs}]=await Promise.all([sb.from('camp_observacoes').select('id').eq('lida',false),sb.from('camp_pagamentos').select('aluno_id,pago,avisou_em').eq('mes',mes1())]);const nObs=(obs||[]).length;
  const PG={};(pgs||[]).forEach(x=>PG[x.aluno_id]=x);const nPago=ALUNOS.filter(a=>!a.isento&&PG[a.id]&&PG[a.id].pago).length,nCob=ALUNOS.filter(a=>!a.isento).length,nComp=ALUNOS.filter(a=>!a.isento&&PG[a.id]&&PG[a.id].avisou_em&&!PG[a.id].pago).length;
- const mts=SALAS.filter(s=>s.tipo==='mt'),jj=SALAS.filter(s=>s.tipo==='jj');
+ const mts=SALAS.filter(s=>s.tipo==='mt'),AP=await lerApp(),qA=ALUNOS.filter(a=>APP_SALAS.includes(a.sala_id)&&a.id!==APP_PROF),jj=SALAS.filter(s=>s.tipo==='jj');
  const al=sid=>ALUNOS.filter(a=>a.sala_id===sid);
  const avatar=a=>`<div class="av" style="${a&&a.foto?`background-image:url('${esc(foto(a.foto))}')`:''}">${a&&a.foto?'':esc((a?a.nome:'?')[0])}</div>`;
  V().innerHTML=topo()+`<h2>HOJE · <span>${br(hoje())}</span></h2><div class="sub">Toque no aluno para lançar presença, nota, peso, teste e recado.</div>
  <button class="btn gold" onclick="telaArtes()">ARTES DO TREINO · TODOS OS PRESENTES</button>
  <div class="card item" onclick="telaMens()" style="${nComp?'border-color:var(--g)':''}"><div class="av" style="border-color:var(--g)">R$</div><div><b>Mensalidades · ${nomeMes()}${nComp?`<span class="badge">${nComp}</span>`:''}</b><span>${nPago} de ${nCob} pagos${nComp?' · '+nComp+' mandou comprovante':''}</span></div><div class="go">ABRIR ›</div></div>
  ${nObs?`<div class="card item" onclick="telaObs()"><div class="av" style="border-color:var(--g)">✍</div><div><b>Observações dos alunos<span class="badge">${nObs}</span></b><span>Toque para ler</span></div><div class="go">LER ›</div></div>`:''}
+ ${AP?`<div class="card item" onclick="telaApp()"><div class="av" style="border-color:var(--g)">▣</div><div><b>Aplicativo no celular</b><span>${qA.filter(a=>(AP[a.id]||{}).app).length} de ${qA.length} instalaram · ${qA.filter(a=>(AP[a.id]||{}).aviso).length} com aviso ligado</span></div><div class="go">ABRIR ›</div></div>`:''}
  ${mts.map(mt=>`<div class="lab" style="margin-top:22px">${esc(mt.grupo)}</div>
  ${al(mt.id).map(a=>`<div class="card item" onclick="telaPersonal('${a.id}')">${avatar(a)}<div><b>${esc(a.nome_completo||a.nome)}${novo(a)}</b><span>${a.aulas_mes/4}x por semana${a.camp_data?' · camp até '+br(a.camp_data):''}${a.pin_hash?'':' · ainda não criou a senha'}</span></div><div class="go">ABRIR ›</div></div>`).join('')}
  <button class="btn ghost" onclick="novoMT('${mt.id}')">+ NOVO ALUNO · ${esc(mt.grupo)}</button>
@@ -153,6 +154,19 @@ async function home(){V().innerHTML=topo()+'<div class="load">Carregando...</div
  <button class="btn gold" onclick="telaVideosMT()">▶ VÍDEOS DO MUAY THAI</button>
  ${['JIU-JITSU ADULTO','JIU-JITSU KIDS'].map(g=>`<div class="lab" style="margin-top:22px">${g}</div>`+jj.filter(s=>s.grupo===g).map(s=>`<div class="card item" onclick="telaSala('${s.id}')"><div class="fx" style="background:${COR[s.conteudo.faixa]}"></div><div><b>${esc(s.titulo)}</b><span>${al(s.id).length} aluno${al(s.id).length===1?'':'s'}${al(s.id).length?' · '+al(s.id).map(a=>esc(a.nome)+(novo(a)?' (NOVO)':'')).join(', '):''}</span></div><div class="go">ABRIR ›</div></div>`).join('')).join('')}
  <button class="btn ghost" style="margin-top:30px" onclick="sairProf()">SAIR DO MODO PROFESSOR</button>`;scrollTo(0,0)}
+// ===== APLICATIVO: quem instalou e quem falta =====
+const APP_SALAS=['personal','muaythai'],APP_PROF='7e68fe85-a478-453d-8cdc-61ffe5823173';
+async function lerApp(){try{const {data,error}=await sb.rpc('camp_prof_app');return error?null:data}catch(e){return null}}
+async function telaApp(){reabrir=telaApp;V().innerHTML=topo('home()')+'<div class="load">Carregando...</div>';await carregar();const AP=await lerApp();
+ if(!AP){V().innerHTML=topo('home()')+'<h2>APLICATIVO <span>NO CELULAR</span></h2><div class="sub">Não carregou. Confira a internet e abra de novo.</div>';return}
+ const L=ALUNOS.filter(a=>APP_SALAS.includes(a.sala_id)&&a.id!==APP_PROF).map(a=>({a,p:AP[a.id]||{}})),falta=L.filter(x=>!x.p.app),sem=L.filter(x=>x.p.app&&!x.p.aviso),ok2=L.filter(x=>x.p.app&&x.p.aviso);
+ const C=(x,t)=>`<div class="card"><b style="font-size:18px">${esc(x.a.nome_completo||x.a.nome)}</b><div class="mini" style="margin-top:2px">${t}${x.p.visto?' · abriu por último em '+x.p.visto:''}</div>${x.p.app?'':`<button class="btn ghost" onclick="libNav('${x.a.id}',${!x.p.navegador})">${x.p.navegador?'TIRAR A LIBERAÇÃO DO NAVEGADOR':'CELULAR NÃO INSTALA · LIBERAR NO NAVEGADOR'}</button>`}</div>`;
+ const G=(t,l,f)=>l.length?`<div class="lab" style="margin-top:22px">${t} · ${l.length}</div>`+l.map(x=>C(x,f(x))).join(''):'';
+ V().innerHTML=topo('home()')+`<h2>APLICATIVO <span>NO CELULAR</span></h2><div class="sub">${L.length-falta.length} de ${L.length} instalaram. Personal Fight e Muay Thai.</div>
+ <button class="btn gold" onclick="copiarLinkApp()">COPIAR O LINK PARA INSTALAR</button>`
+ +G('Falta instalar',falta,x=>x.p.navegador?'Liberado no navegador':(x.a.pin_hash?'Ainda não abriu pelo aplicativo':'Ainda não criou a senha'))+G('Instalou, falta ligar o aviso',sem,()=>'Sem aviso, não recebe o dia do teste')+G('Tudo certo',ok2,()=>'Aplicativo e aviso ligados');scrollTo(0,0)}
+async function libNav(id,v){const {data,error}=await sb.rpc('camp_prof_navegador',{p_aluno:id,p_v:v});if(error||!data){toast('Não salvou.','er');return}toast(v?'✓ Liberado no navegador':'✓ Liberação retirada');telaApp()}
+async function copiarLinkApp(){const u='https://fightlira.com.br/camp/?instalar';try{await navigator.clipboard.writeText(u);toast('✓ Link copiado')}catch(e){prompt('Copie o link:',u)}}
 const foto=p=>!p?'':/^https?:/.test(p)?p:p;
 const novo=a=>a&&a.auto_cadastro&&a.created_at&&(Date.now()-new Date(a.created_at))<7*864e5?'<span class="badge" style="background:var(--g);color:#111">NOVO</span>':'';
 

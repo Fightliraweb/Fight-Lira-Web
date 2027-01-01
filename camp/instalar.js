@@ -40,6 +40,7 @@ body.sem-nav #inst-b{bottom:calc(22px + env(safe-area-inset-bottom))}
     const cp=m.querySelector('#inst-cp');if(cp)cp.onclick=()=>{const u=location.origin+'/camp/';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{cp.textContent='LINK COPIADO ✓'}).catch(()=>{cp.textContent=u})};
     const go=m.querySelector('#inst-go');if(go)go.onclick=async()=>{fecha();ev.prompt();try{const r=await ev.userChoice;if(r.outcome==='accepted')botao(false)}catch(e){}ev=null};
   }
+  window.instFolha=folha;
   let b;
   function botao(mostra){
     if(!mostra){b&&b.remove();b=null;return}

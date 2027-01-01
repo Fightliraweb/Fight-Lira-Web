@@ -1,7 +1,9 @@
-// Visual do Personal (jan/2027). Por enquanto só na sala do David, para teste. Liberar outro aluno = pôr o id em EL_IDS.
+// Visual novo do Personal e do Muay Thai (jan/2027). Por enquanto só na sala do David, para teste. Liberar para todos = EL_TODOS=true.
 // Nada aqui grava presença, nota, senha nem mensalidade.
 const EL_IDS=['7e68fe85-a478-453d-8cdc-61ffe5823173'];
-const elOn=()=>nvLigado()&&EL_IDS.includes(D.alunoId);
+const EL_TODOS=false;// true = liga para todos do Personal e do Muay Thai, e tranca a sala no navegador
+const elOn=()=>nvLigado()&&(EL_IDS.includes(D.alunoId)||EL_TODOS&&/^(personal|muaythai)$/.test(D.salaId||''));
+const elTurma=()=>D.salaId==='muaythai'?'Muay Thai':'Personal Fight';
 const EL_NIVEIS=[30,40,50],EL_ROUNDS=['Corda','Manopla','Abdominal','Luta'];
 // exemplos da sala do David: aparecem com a etiqueta "Exemplo" e não são gravados
 const EL_EX={teste:{dia:'2027-01-29',nivel:1},rec:[['14','treinos seguidos, maior sequência'],['12','treinos no melhor mês'],['62','chutes em 1 minuto']],dica:{sok_ngat:'Suba o cotovelo junto com o quadril. Você está batendo só com o braço.',sok_tad:'Cotovelo na altura do ombro. Gire o pé de trás até o fim.',khao_khong:'Puxe a cabeça dele para baixo antes de subir o joelho.'}};
@@ -31,10 +33,10 @@ function elHome(){const nome=String(D.nomeCompleto||D.nome||'').trim().split(/\s
  const pg=nvPag(),n1=nome[0]||'',n2=nome.slice(1).join(' ');
  return `<div class="elt${pg?' pg':''}"><div class="fd"></div><img class="br" src="n/brasao.webp" alt=""><img class="ph" src="${f?esc(f):SIL}" alt=""><div class="vs"></div>${f||!podeFoto()?'':'<div class="sf">Sua foto aqui</div>'}
  <div class="tp">${ADMIN?'<button class="elb" onclick="painel()">Todas as salas</button>':nvEx.pres?'<span class="elx">Exemplo</span>':'<span></span>'}${podeFoto()?`<button class="elc" onclick="fotoAbrir()" aria-label="Trocar foto"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#f3f0ea" stroke-width="1.5" stroke-linejoin="round"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg></button>`:''}</div>
- <div class="bx"><div class="pl">Personal Fight</div><h1 id="elnm"><span>${esc(n1)}</span>${n2?`<b>${esc(n2)}</b>`:''}</h1>
+ <div class="bx"><div class="pl">${elTurma()}</div><h1 id="elnm"><span>${esc(n1)}</span>${n2?`<b>${esc(n2)}</b>`:''}</h1>
  <div class="nu"><button onclick="ir('evol')"><b>${presentes()}<small>/${D.aulasMes||0}</small></b>${ex?'+'+ex+' extra':'treinos'}</button><button onclick="ir('evol')"><b>${sequencia()}</b>sem faltar</button><button onclick="ir('tec')"><b class="ix">${`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#d9b36a" stroke-width="1.1" aria-hidden="true">${ICO.nvcorpo}</svg>`}</b>Raio-X</button></div>
  ${pg}<button class="elcta" onclick="ir('postar')">Postar treino</button></div></div>
- <div class="elp">${vdExemplo()?elLin('Exemplo','Ver a hora da aprovação','vdDemo()'):''}${elSemana()}<div class="avs">${avHtml(false)}</div>${flyerCard()}${vdTrilha(true)}${px?elLin('Estude antes do treino',esc(elNomeG(px)),`ir('golpe:${px}')`):''}${D.foco?elLin('Foco da semana',esc(D.foco),"ir('tec')"):''}${R&&(R.texto||R.audio)?elLin('Do professor','Recado para você',"ir('avisos')",recadoNovo()?'<em>Novo</em>':''):''}${contagem()}${matchMedia('(display-mode: standalone)').matches||navigator.standalone?'':elLin('Na tela do celular','Instalar o app',"const b=document.getElementById('inst-b');if(b)b.click()")}${smBotao()}<button class="nvsair" onclick="sair()">Sair da conta</button></div>`}
+ <div class="elp">${ptLista()}${elSemana()}<div class="avs">${avHtml(false)}</div>${flyerCard()}${vdTrilha(true)}${px?elLin('Estude antes do treino',esc(elNomeG(px)),`ir('golpe:${px}')`):''}${D.foco?elLin('Foco da semana',esc(D.foco),"ir('tec')"):''}${R&&(R.texto||R.audio)?elLin('Do professor','Recado para você',"ir('avisos')",recadoNovo()?'<em>Novo</em>':''):''}${contagem()}${matchMedia('(display-mode: standalone)').matches||navigator.standalone?'':elLin('Na tela do celular','Instalar o app',"const b=document.getElementById('inst-b');if(b)b.click()")}${smBotao()}<button class="nvsair" onclick="sair()">Sair da conta</button></div>`}
 // ---- tela de estudo do golpe
 function elEstudo(id){const r=elGolpe(id);if(!r)return nvRaioX();const P=D.programa,nt=mtNotas(),N=P.contextos.map(([x,t])=>({x,t,n:nt(`mt:${id}:${x}`)})),s=nvNota(N.map(q=>q.n)),v=VID('mt:'+id),dica=elDica(id),H=D.historico||{},zi=NV_Z.findIndex(z=>z.c.includes(r.c.id)),vz=elVerdes().filter(q=>q.g===id),yt=v&&ytId(v.url);
  const fl=N.find(q=>q.n&&q.n<3)||N.find(q=>!q.n);
@@ -56,7 +58,7 @@ function elParte(titulo,cats,zi){const nt=mtNotas(),P=D.programa,z=zi==null?null
 {const v0=nvDesempenho;nvDesempenho=function(){if(!elOn())return v0();const nt=mtNotas(),P=D.programa;D.programa=Object.assign({},P,{desempenho:P.desempenho.map(d=>Object.assign({},d,{itens:d.itens.filter(i=>nt(`mt:${i.id}:d`))})).filter(d=>d.itens.length)});try{return v0()}finally{D.programa=P}}}
 // ---- teste do mês e nível
 function elTesteTela(){const T=elTeste();if(!T)return elV('Evolução',"ir('evol')")+'<div class="elp"><p class="eln">O professor ainda vai marcar o seu teste.</p></div>';const m=EL_NIVEIS[T.nivel-1],n=Math.round((elDt(T.dia)-elDt(elIso(new Date())))/864e5),sem=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'][elDt(T.dia).getDay()];
- return `<div class="eltt">${elV('Evolução',"ir('evol')")}${D.elTeste?'':nvTag(true)}<div class="gi">${m}<small>minutos</small></div><h2>Teste do nível ${T.nivel}</h2><p>${sem}, ${elBr(T.dia)}${n>1?` · faltam ${n} dias`:n===1?' · é amanhã':n===0?' · é hoje':''}</p></div>
+ return `<div class="eltt">${elV('Evolução',"ir('evol')")}${D.elTeste?'':nvTag(true)}<div class="gi">${m}<small>minutos</small></div><h2>Teste do nível ${T.nivel}</h2><p>${sem}, ${elBr(T.dia)}${T.hora?', às '+T.hora:''}${n>1?` · faltam ${n} dias`:n===1?' · é amanhã':n===0?' · é hoje':''}</p></div>
  <div class="elp">${vdTrilha()}${elH('Em rounds','')}<div class="elrd">${EL_ROUNDS.map((r,i)=>`<div><i>${i+1}</i>${r}</div>`).join('')}</div>
  ${elH('Seu nível','')}<div class="elnv">${EL_NIVEIS.map((q,i)=>`<div class="${i+1<T.nivel?'ok':i+1===T.nivel?'at':''}"><b>${i+1}</b><span>${q} minutos</span><em>${i+1<T.nivel?'superado':i+1===T.nivel?'seu nível':'bloqueado'}</em></div>`).join('')}</div>
  <p class="eln">${T.nivel<3?`Supere os ${m} minutos e, no mês que vem, você passa para o nível ${T.nivel+1}.`:'Você está no nível mais alto.'} Se não der, continua no mesmo nível e tenta de novo.</p></div>`}
