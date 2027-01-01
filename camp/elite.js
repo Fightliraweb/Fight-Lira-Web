@@ -1,7 +1,7 @@
-// Visual novo do Personal e do Muay Thai (jan/2027). Por enquanto só na sala do David, para teste. Liberar para todos = EL_TODOS=true.
+// Visual novo do Personal e do Muay Thai (jan/2027). Liberado para todos em 01/01/2027. EL_TODOS=false volta só para a sala do David.
 // Nada aqui grava presença, nota, senha nem mensalidade.
 const EL_IDS=['7e68fe85-a478-453d-8cdc-61ffe5823173'];
-const EL_TODOS=false;// true = liga para todos do Personal e do Muay Thai, e tranca a sala no navegador
+const EL_TODOS=true;// true = liga para todos do Personal e do Muay Thai, e tranca a sala no navegador
 const elOn=()=>nvLigado()&&(EL_IDS.includes(D.alunoId)||EL_TODOS&&/^(personal|muaythai)$/.test(D.salaId||''));
 const elTurma=()=>D.salaId==='muaythai'?'Muay Thai':'Personal Fight';
 const EL_NIVEIS=[30,40,50],EL_ROUNDS=['Corda','Manopla','Abdominal','Luta'];

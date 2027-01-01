@@ -27,8 +27,12 @@ body.sem-nav #inst-b{bottom:calc(22px + env(safe-area-inset-bottom))}
   function folha(){
     let corpo;
     if(ev){corpo='<p>Coloca o Camp na tela do seu celular. Toca uma vez e já abre na sua sala.</p><button class="ok" id="inst-go">INSTALAR AGORA</button>';}
-    else if(ios&&safari){corpo='<p>No iPhone são 3 toques:</p><ol><li><span>Toca em '+share+' <b>Compartilhar</b> (barra de baixo do Safari)</span></li><li><span>Desce e toca em <b>Adicionar à Tela de Início</b></span></li><li><span>Toca em <b>Adicionar</b>, no canto de cima</span></li></ol><button class="ok" id="inst-fx">ENTENDI</button>';}
-    else if(ios||inApp){corpo='<p>Abre este link no '+(ios?'<b>Safari</b>':'<b>Chrome</b>')+' para instalar:</p><ol><li><span>Toca nos <b>3 pontinhos</b> ou em <b>Abrir no navegador</b></span></li><li><span>Já no '+(ios?'Safari':'Chrome')+', toca de novo em <b>Instalar o app</b></span></li></ol><button class="ok" id="inst-cp">COPIAR O LINK</button>';}
+    else if(ios&&!inApp){
+      // iOS 26 em diante esconde o Compartilhar nos 3 pontinhos do Safari
+      const crios=/CriOS/i.test(ua),v=+((ua.match(/Version\/(\d+)/)||[])[1]||0);
+      const p1=crios?'Toca em '+share+' <b>Compartilhar</b>, na barra do endereço':safari&&v>=26?'Toca nos <b>3 pontinhos</b> da barra do Safari e depois em '+share+' <b>Compartilhar</b>':'Toca em '+share+' <b>Compartilhar</b>, na barra do Safari';
+      corpo='<p>Deixa esta tela aberta e segue os passos:</p><ol><li><span>'+p1+'</span></li><li><span>Desce a lista e toca em <b>Adicionar à Tela de Início</b></span></li><li><span>Toca em <b>Adicionar</b>, no canto de cima</span></li><li><span>Abre pelo <b>ícone novo</b> e entra com turma, nome e 4 números</span></li></ol><button class="ok" id="inst-fx">ENTENDI</button>';}
+    else if(inApp){corpo='<p>Abre este link no '+(ios?'<b>Safari</b>':'<b>Chrome</b>')+' para instalar:</p><ol><li><span>Toca nos <b>3 pontinhos</b> e em <b>Abrir no navegador</b></span></li><li><span>Já no '+(ios?'Safari':'Chrome')+', segue o passo a passo que aparece</span></li></ol><button class="ok" id="inst-cp">COPIAR O LINK</button>';}
     else{corpo='<p>No Chrome:</p><ol><li><span>Toca nos <b>3 pontinhos</b> lá em cima, no canto direito</span></li><li><span>Toca em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b></span></li><li><span>Confirma em <b>Instalar</b></span></li></ol><button class="ok" id="inst-fx">ENTENDI</button>';}
     const m=document.createElement('div');m.id='inst-m';
     m.innerHTML='<div class="c"><img class="i" src="icon-192.png" alt=""><h3>CAMP NO SEU CELULAR</h3>'+corpo+'<button class="no" id="inst-nao">Agora não</button></div>';
@@ -37,7 +41,7 @@ body.sem-nav #inst-b{bottom:calc(22px + env(safe-area-inset-bottom))}
     m.addEventListener('click',e=>{if(e.target===m)fecha()});
     m.querySelector('#inst-nao').onclick=fecha;
     const fx=m.querySelector('#inst-fx');if(fx)fx.onclick=fecha;
-    const cp=m.querySelector('#inst-cp');if(cp)cp.onclick=()=>{const u=location.origin+'/camp/';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{cp.textContent='LINK COPIADO ✓'}).catch(()=>{cp.textContent=u})};
+    const cp=m.querySelector('#inst-cp');if(cp)cp.onclick=()=>{const u=location.origin+'/camp/?instalar';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{cp.textContent='LINK COPIADO ✓'}).catch(()=>{cp.textContent=u})};
     const go=m.querySelector('#inst-go');if(go)go.onclick=async()=>{fecha();ev.prompt();try{const r=await ev.userChoice;if(r.outcome==='accepted')botao(false)}catch(e){}ev=null};
   }
   window.instFolha=folha;
