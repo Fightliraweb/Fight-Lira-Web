@@ -109,7 +109,7 @@ const br=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'';
 function toast(t,tipo='ok'){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast '+tipo;d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 async function ok(p,msg='Salvo'){const r=await p;if(r&&r.error){console.error(r.error);toast('Não salvou: '+(r.error.message||'erro'),'er');throw r.error}if(msg)toast('✓ '+msg);return r}
 const topo=(voltar)=>`<div class="top"><div class="brand"><img src="logo.png" alt=""><div><b>CAMP <span>FIGHT LIRA</span></b><small>PAINEL DO PROFESSOR</small></div></div>
-<a href="./" class="btn ghost" style="width:auto;margin:0;padding:9px 12px;font-size:12px;text-decoration:none;color:#f2f2f2">VER APP</a></div>${voltar?`<div class="back" onclick="${voltar}">← VOLTAR</div>`:''}`;
+<a href="./" onclick="modo('aluno')" class="btn ghost" style="width:auto;margin:0;padding:13px 14px;font-size:13px;white-space:nowrap;text-decoration:none;color:#f2f2f2">MINHA FICHA</a></div>${voltar?`<div class="back" onclick="${voltar}">← VOLTAR</div>`:''}`;
 
 // ===== SEGURAR PARA CONFIRMAR (.seg): o toque curto nunca executa =====
 (()=>{let el=null,id=0,fim=0;const solta=()=>{clearTimeout(id);if(el)el.classList.remove('ap');el=null};
@@ -126,17 +126,19 @@ function telaLogin(){V().innerHTML=`<div style="text-align:center;margin-top:12v
 <h2 style="font-size:38px">MODO <span>PROFESSOR</span></h2><div class="sub">Entre uma vez. Este celular fica lembrando.</div></div>
 <div class="card" style="margin-top:26px"><input id="em" class="field" type="email" value="${EMAIL}" autocomplete="username">
 <input id="pw" class="field" type="password" placeholder="Senha do professor" autocomplete="current-password">
-<button class="btn" id="be" onclick="logar()">ENTRAR</button><div class="err" id="le"></div></div>`}
+<button class="btn" id="be" onclick="logar()">ENTRAR</button><div class="err" id="le"></div></div><a href="./" onclick="modo('aluno')" class="btn ghost" style="display:block;margin-top:18px;text-align:center;text-decoration:none;color:#f2f2f2">VOLTAR PARA A MINHA FICHA</a>`}
 async function logar(){$('#be').textContent='ENTRANDO...';const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
  if(error){$('#le').textContent='E-mail ou senha não conferem.';$('#be').textContent='ENTRAR';return}home()}
-async function sairProf(){await sb.auth.signOut();telaLogin()}
+async function sairProf(){modo('aluno');await sb.auth.signOut();telaLogin()}
 
 // ===== HOME =====
 let SALAS=[],ALUNOS=[];
 async function carregar(){const [s,a]=await Promise.all([sb.from('camp_salas').select('id,tipo,grupo,titulo,sub,ordem,conteudo').order('ordem'),sb.from('camp_alunos').select('*').order('nome')]);
  if(s.error||a.error){toast('Sem acesso. Entre de novo.','er');await sb.auth.signOut();telaLogin();throw 0}SALAS=s.data;TODOS=a.data;ALUNOS=a.data.filter(x=>x.ativo);BLOQ=a.data.filter(x=>!x.ativo)}
 let TODOS=[],BLOQ=[];
-async function home(){V().innerHTML=topo()+'<div class="load">Carregando...</div>';await carregar();
+// o app lembra onde o professor estava (lido no começo do index.html)
+function modo(m){try{localStorage.setItem('camp-modo',m);sessionStorage.setItem('camp-aberto','1')}catch(e){}}
+async function home(){modo('prof');V().innerHTML=topo()+'<div class="load">Carregando...</div>';await carregar();
  const [{data:obs},{data:pgs}]=await Promise.all([sb.from('camp_observacoes').select('id').eq('lida',false),sb.from('camp_pagamentos').select('aluno_id,pago,avisou_em').eq('mes',mes1())]);const nObs=(obs||[]).length;
  const PG={};(pgs||[]).forEach(x=>PG[x.aluno_id]=x);const nPago=ALUNOS.filter(a=>!a.isento&&PG[a.id]&&PG[a.id].pago).length,nCob=ALUNOS.filter(a=>!a.isento).length,nComp=ALUNOS.filter(a=>!a.isento&&PG[a.id]&&PG[a.id].avisou_em&&!PG[a.id].pago).length;
  const mts=SALAS.filter(s=>s.tipo==='mt'),[AP,PD]=await Promise.all([lerApp(),lerPedidos()]),qA=ALUNOS.filter(a=>APP_SALAS.includes(a.sala_id)&&a.id!==APP_PROF),jj=SALAS.filter(s=>s.tipo==='jj');
