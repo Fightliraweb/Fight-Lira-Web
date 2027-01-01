@@ -34,7 +34,7 @@ function elHome(){const nome=String(D.nomeCompleto||D.nome||'').trim().split(/\s
  <div class="bx"><div class="pl">Personal Fight</div><h1 id="elnm"><span>${esc(n1)}</span>${n2?`<b>${esc(n2)}</b>`:''}</h1>
  <div class="nu"><button onclick="ir('evol')"><b>${presentes()}<small>/${D.aulasMes||0}</small></b>${ex?'+'+ex+' extra':'treinos'}</button><button onclick="ir('evol')"><b>${sequencia()}</b>sem faltar</button><button onclick="ir('tec')"><b class="ix">${`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#d9b36a" stroke-width="1.1" aria-hidden="true">${ICO.nvcorpo}</svg>`}</b>Raio-X</button></div>
  ${pg}<button class="elcta" onclick="ir('postar')">Postar treino</button></div></div>
- <div class="elp">${elSemana()}<div class="avs">${avHtml(false)}</div>${flyerCard()}${T?elLin('Teste do mês',`${elBr(T.dia)} · ${EL_NIVEIS[T.nivel-1]} minutos`,"ir('teste')",`<em>Nível ${T.nivel}</em>`):''}${px?elLin('Estude antes do treino',esc(elNomeG(px)),`ir('golpe:${px}')`):''}${D.foco?elLin('Foco da semana',esc(D.foco),"ir('tec')"):''}${R&&(R.texto||R.audio)?elLin('Do professor','Recado para você',"ir('avisos')",recadoNovo()?'<em>Novo</em>':''):''}${contagem()}${matchMedia('(display-mode: standalone)').matches||navigator.standalone?'':elLin('Na tela do celular','Instalar o app',"const b=document.getElementById('inst-b');if(b)b.click()")}<button class="nvsair" onclick="sair()">Sair da conta</button></div>`}
+ <div class="elp">${elSemana()}<div class="avs">${avHtml(false)}</div>${flyerCard()}${vdExemplo()?elLin('Exemplo','Ver a hora da aprovação','vdDemo()'):''}${vdTrilha(true)}${px?elLin('Estude antes do treino',esc(elNomeG(px)),`ir('golpe:${px}')`):''}${D.foco?elLin('Foco da semana',esc(D.foco),"ir('tec')"):''}${R&&(R.texto||R.audio)?elLin('Do professor','Recado para você',"ir('avisos')",recadoNovo()?'<em>Novo</em>':''):''}${contagem()}${matchMedia('(display-mode: standalone)').matches||navigator.standalone?'':elLin('Na tela do celular','Instalar o app',"const b=document.getElementById('inst-b');if(b)b.click()")}<button class="nvsair" onclick="sair()">Sair da conta</button></div>`}
 // ---- tela de estudo do golpe
 function elEstudo(id){const r=elGolpe(id);if(!r)return nvRaioX();const P=D.programa,nt=mtNotas(),N=P.contextos.map(([x,t])=>({x,t,n:nt(`mt:${id}:${x}`)})),s=nvNota(N.map(q=>q.n)),v=VID('mt:'+id),dica=elDica(id),H=D.historico||{},zi=NV_Z.findIndex(z=>z.c.includes(r.c.id)),vz=elVerdes().filter(q=>q.g===id),yt=v&&ytId(v.url);
  const fl=N.find(q=>q.n&&q.n<3)||N.find(q=>!q.n);
@@ -57,7 +57,7 @@ function elParte(titulo,cats,zi){const nt=mtNotas(),P=D.programa,z=zi==null?null
 // ---- teste do mês e nível
 function elTesteTela(){const T=elTeste();if(!T)return elV('Evolução',"ir('evol')")+'<div class="elp"><p class="eln">O professor ainda vai marcar o seu teste.</p></div>';const m=EL_NIVEIS[T.nivel-1],n=Math.round((elDt(T.dia)-elDt(elIso(new Date())))/864e5),sem=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'][elDt(T.dia).getDay()];
  return `<div class="eltt">${elV('Evolução',"ir('evol')")}${D.elTeste?'':nvTag(true)}<div class="gi">${m}<small>minutos</small></div><h2>Teste do nível ${T.nivel}</h2><p>${sem}, ${elBr(T.dia)}${n>1?` · faltam ${n} dias`:n===1?' · é amanhã':n===0?' · é hoje':''}</p></div>
- <div class="elp">${elH('Em rounds','')}<div class="elrd">${EL_ROUNDS.map((r,i)=>`<div><i>${i+1}</i>${r}</div>`).join('')}</div>
+ <div class="elp">${vdTrilha()}${elH('Em rounds','')}<div class="elrd">${EL_ROUNDS.map((r,i)=>`<div><i>${i+1}</i>${r}</div>`).join('')}</div>
  ${elH('Seu nível','')}<div class="elnv">${EL_NIVEIS.map((q,i)=>`<div class="${i+1<T.nivel?'ok':i+1===T.nivel?'at':''}"><b>${i+1}</b><span>${q} minutos</span><em>${i+1<T.nivel?'superado':i+1===T.nivel?'seu nível':'bloqueado'}</em></div>`).join('')}</div>
  <p class="eln">${T.nivel<3?`Supere os ${m} minutos e, no mês que vem, você passa para o nível ${T.nivel+1}.`:'Você está no nível mais alto.'} Se não der, continua no mesmo nível e tenta de novo.</p></div>`}
 // ---- evolução
@@ -92,6 +92,8 @@ function elAjusta(){const h=document.getElementById('elnm');if(!h)return;h.style
  Object.assign(TABPAI,{zona:'tec',golpe:'tec',teste:'evol',missao:'evol',presenca:'evol',postar:'hoje'});setNav(NV_NAV);v.innerHTML=(ADMIN?'<button class="elb" style="margin:calc(env(safe-area-inset-top) + 14px) 22px 0" onclick="painel()">Todas as salas</button>':'')+h;v.classList.toggle('nvi',nvAnt!==ID+tab);nvAnt=ID+tab;
  const b=document.querySelector('.nav [data-t="avisos"]');if(b)b.classList.toggle('novo',recadoNovo());
  if(t==='postar'&&$('#elct')){const T=fonteTreino();if(!elSel||(elSel[0]==='t'&&+elSel.slice(1)>=T.lista.length))elSel='t'+(T.lista.length-1);elMostra(elSel);elSel=''}}}
+// movimento e hora da aprovação (vida.js)
+{const v0=nvRender;nvRender=function(v){v0(v);if(elOn())vdPos(v)}}
 {const v0=render0;render0=function(){document.body.classList.toggle('el',elOn());v0()}}
 {const v0=painel;painel=function(){document.body.classList.remove('el');v0()}}
 addEventListener('resize',elAjusta);if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('200 80px Saira'),document.fonts.load('500 80px Saira')]).then(elAjusta);
