@@ -31,7 +31,12 @@ button,input,textarea{font:inherit;color:inherit}
 #login img{width:120px;filter:drop-shadow(0 0 30px rgba(224,20,31,.5))}
 #login h1{font-family:Anton;font-size:44px;letter-spacing:1px;margin-top:14px;line-height:1}
 #login h1 span{color:var(--r)}
-#login p{color:#bbb;margin:10px 0 28px;font-size:16px}
+#login p{color:#bbb;margin:10px 0 24px;font-size:16px}
+#ent .field{margin-top:12px;text-align:center}#ent .enpin{letter-spacing:10px;font-family:Anton;font-size:26px}#ent .enpin::placeholder{letter-spacing:3px;font-size:20px;color:#8a8a90}
+.ent3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ent3.v{grid-template-columns:1fr 1fr;margin-top:12px}.ent3 button{min-height:60px;border:1.5px solid #3a3a3e;background:rgba(0,0,0,.55);color:#d6d6d6;border-radius:14px;font-weight:700;font-size:15.5px;cursor:pointer;padding:4px}.ent3.v button{min-height:50px}.ent3 .on{border-color:var(--r);background:rgba(224,20,31,.22);color:#fff}
+.enlk{border:0;background:none;color:#b5b5b5;font-size:15px;margin-top:12px;padding:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}#ent .err:empty{display:none}
+.encx{border:1.5px solid #3a3a3e;background:rgba(0,0,0,.6);border-radius:18px;padding:26px 20px}.encx b{display:block;font-size:22px}.encx span{display:block;color:#c8c8c8;font-size:16px;line-height:1.45;margin-top:8px}.encx i{display:block;width:34px;height:34px;margin:18px auto 0;border-radius:50%;border:3px solid #3a3a3e;border-top-color:var(--r);animation:engira 1s linear infinite}@keyframes engira{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.encx i{animation:none}}
+#login h1{text-wrap:balance}
 .field{width:100%;background:rgba(0,0,0,.55);border:1.5px solid #3a3a3e;border-radius:16px;padding:16px 18px;font-size:18px;outline:none}
 .field:focus{border-color:var(--r)}
 select.field{color:#f2f2f2;background-color:#0d0d10}select.field option{background:#141416;color:#f2f2f2}
@@ -176,11 +181,7 @@ textarea.field{min-height:90px;resize:none;font-size:16px;margin-top:10px}
   <div class="in">
     <img src="logo.png" alt="Fight Lira">
     <h1>CAMP <span>FIGHT LIRA</span></h1>
-    <p>Entre na sua Sala de Guerra</p>
-    <input id="lnome" class="field" placeholder="Sua turma: Muay Thai, Personal ou sua faixa" autocomplete="off" autocapitalize="words">
-    <input id="lsenha" class="field" style="margin-top:12px;text-align:center;letter-spacing:6px;font-family:Anton;font-size:26px" placeholder="SENHA DA TURMA" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" aria-label="Senha da turma">
-    <button class="btn" id="entrar">ENTRAR</button>
-    <div class="err" id="lerr"></div>
+    <div id="ent"></div>
   </div>
 </section>
 
@@ -216,19 +217,7 @@ let TOK=store.get('camp-tok');
 function setD(d){ID=d.salaId||(d.tipo==='admin'?'professor':'x');if(d.tipo==='mt'&&d.ficha){d=Object.assign({},d.ficha,{tipo:'personal',salaId:d.salaId,mt:true,sala:d.sala})}D=d;if(d.tipo==='jj'&&!d.ficha&&!ADMIN){d.nomeCompleto=''}}
 
 // ---- login
-$('#lsenha').addEventListener('keydown',e=>{if(e.key==='Enter')entrar()});
-$('#entrar').onclick=entrar;
-async function entrar(){
-  const nome=$('#lnome').value,senha=$('#lsenha').value.trim().toUpperCase();
-  if(!norm(nome)||senha.length<3){$('#lerr').textContent='Escreva a sua turma e a senha da turma.';return}
-  $('#entrar').textContent='ENTRANDO...';$('#lerr').textContent='';
-  try{const r=await rpc('camp_entrar',{p_nome:nome,p_senha:senha});
-    if(r.erro==='bloqueado')throw new Error('Muitas tentativas. Espere 15 minutos ou fale com o professor.');
-    if(!r.token)throw new Error('Turma ou senha não conferem. Confira com o professor.');
-    TOK=r.token;store.set('camp-tok',TOK);setD(r.dados);abrir()}
-  catch(e){$('#lerr').textContent=e.message==='rede'||e.message==='Failed to fetch'?'Sem conexão. Tente de novo.':e.message;$('#lsenha').value='';$('#lsenha').focus()}
-  $('#entrar').textContent='ENTRAR';
-}
+// a tela de entrada está em entrada.js
 (async()=>{if(TOK){try{const r=await rpc('camp_dados',{p_token:TOK});if(r.dados){setD(r.dados);abrir()}else{store.del('camp-tok');TOK=null}}catch(e){}}})();
 function sair(){store.del('camp-tok');location.reload()}
 // atualização automática: o aluno vê na hora o que o professor lança
@@ -961,10 +950,11 @@ async function pagComprovante(){const p=pagInfo();if(!p)return;const F=D.ficha||
 
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 </script>
+<script src="entrada.js?v=1"></script>
 <script src="novo.js?v=2"></script>
 <script src="vida.js?v=2"></script>
-<script src="som.js?v=3"></script>
+<script src="som.js?v=4"></script>
 <script src="elite.js?v=6"></script>
 <script src="avisos.js?v=2"></script>
-<script src="porta.js?v=1"></script>
+<script src="porta.js?v=2"></script>
 </body></html>

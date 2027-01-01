@@ -1,4 +1,4 @@
-// A sala abre no aplicativo (jan/2027): tela trancada no navegador, pedido de avisos, aluno sem nota e "esqueci a senha".
+// A sala abre no aplicativo (jan/2027): tela trancada no navegador, pedido de avisos e aluno sem nota.
 // Vale onde elOn() vale. O professor entra pela chave dele e nunca é trancado. Quem paga mensalidade paga por aqui também.
 const ptApp=()=>matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches||navigator.standalone===true;
 let ptVer='',ptInst=false;// ptVer: exemplo que o professor está vendo ('porta' ou 'semnota')
@@ -37,7 +37,4 @@ const ptSemNota=()=>!Object.keys(D.notas||{}).some(k=>k.startsWith('mt:')&&D.not
  <div class="tx">${ptVer==='semnota'?'<span class="elx">Exemplo</span>':''}<h2>Sua primeira avaliação é na próxima aula</h2><p>O professor avalia golpe por golpe. Depois, o lutador acende aqui: verde está bom, amarelo pede atenção, vermelho é o que treinar.</p></div></div>`}}
 // ---- o que só o professor vê, na sala dele
 const ptLista=()=>!ptEx()?'':`<details class="ptex"><summary>Só você vê: telas de exemplo</summary>${vdExemplo()?elLin('O que o aluno vê quando fica verde','Hora da aprovação','vdDemo()'):''}${elLin('Quem abre pelo link, sem instalar','Tela trancada',"ptExemplo('porta')")}${elLin('Primeira vez no aplicativo','Pedido de avisos','ptAviso(true)')}${elLin('Quem você ainda não avaliou','Raio-X sem nota',"ptExemplo('semnota')")}</details>`;
-// ---- entrada: esqueci a senha
-{const v0=quemSou;quemSou=function(){const h=v0();if(CAD||CRIAR||!(D.alunos||[]).length)return h;const i=h.lastIndexOf('</div>');return h.slice(0,i)+`<button class="btn ghost" style="margin-top:10px" onclick="ptEsqueci()">ESQUECI A SENHA</button>`+h.slice(i)}}
-function ptEsqueci(){const s=$('#fnome'),n=s&&s.value;if(!n){$('#ferr').textContent='Escolha o seu nome primeiro.';return}window.open(ptZap(`Professor, esqueci a senha da Sala de Guerra. Sou ${n}. Pode zerar para mim?`),'_blank')}
 if(D)render();

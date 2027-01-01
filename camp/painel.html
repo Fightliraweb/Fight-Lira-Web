@@ -139,10 +139,11 @@ let TODOS=[],BLOQ=[];
 async function home(){V().innerHTML=topo()+'<div class="load">Carregando...</div>';await carregar();
  const [{data:obs},{data:pgs}]=await Promise.all([sb.from('camp_observacoes').select('id').eq('lida',false),sb.from('camp_pagamentos').select('aluno_id,pago,avisou_em').eq('mes',mes1())]);const nObs=(obs||[]).length;
  const PG={};(pgs||[]).forEach(x=>PG[x.aluno_id]=x);const nPago=ALUNOS.filter(a=>!a.isento&&PG[a.id]&&PG[a.id].pago).length,nCob=ALUNOS.filter(a=>!a.isento).length,nComp=ALUNOS.filter(a=>!a.isento&&PG[a.id]&&PG[a.id].avisou_em&&!PG[a.id].pago).length;
- const mts=SALAS.filter(s=>s.tipo==='mt'),AP=await lerApp(),qA=ALUNOS.filter(a=>APP_SALAS.includes(a.sala_id)&&a.id!==APP_PROF),jj=SALAS.filter(s=>s.tipo==='jj');
+ const mts=SALAS.filter(s=>s.tipo==='mt'),[AP,PD]=await Promise.all([lerApp(),lerPedidos()]),qA=ALUNOS.filter(a=>APP_SALAS.includes(a.sala_id)&&a.id!==APP_PROF),jj=SALAS.filter(s=>s.tipo==='jj');
  const al=sid=>ALUNOS.filter(a=>a.sala_id===sid);
  const avatar=a=>`<div class="av" style="${a&&a.foto?`background-image:url('${esc(foto(a.foto))}')`:''}">${a&&a.foto?'':esc((a?a.nome:'?')[0])}</div>`;
  V().innerHTML=topo()+`<h2>HOJE · <span>${br(hoje())}</span></h2><div class="sub">Toque no aluno para lançar presença, nota, peso, teste e recado.</div>
+ ${PD&&PD.length?`<div class="card item" onclick="telaPedidos()" style="border-color:var(--g)"><div class="av" style="border-color:var(--g)">${PD.length}</div><div><b>Pedidos de acesso<span class="badge">${PD.length}</span></b><span>${PD.slice(0,3).map(p=>esc(p.nome)).join(', ')}${PD.length>3?'...':''}</span></div><div class="go">LIBERAR ›</div></div>`:''}
  <button class="btn gold" onclick="telaArtes()">ARTES DO TREINO · TODOS OS PRESENTES</button>
  <div class="card item" onclick="telaMens()" style="${nComp?'border-color:var(--g)':''}"><div class="av" style="border-color:var(--g)">R$</div><div><b>Mensalidades · ${nomeMes()}${nComp?`<span class="badge">${nComp}</span>`:''}</b><span>${nPago} de ${nCob} pagos${nComp?' · '+nComp+' mandou comprovante':''}</span></div><div class="go">ABRIR ›</div></div>
  ${nObs?`<div class="card item" onclick="telaObs()"><div class="av" style="border-color:var(--g)">✍</div><div><b>Observações dos alunos<span class="badge">${nObs}</span></b><span>Toque para ler</span></div><div class="go">LER ›</div></div>`:''}
@@ -150,10 +151,19 @@ async function home(){V().innerHTML=topo()+'<div class="load">Carregando...</div
  ${mts.map(mt=>`<div class="lab" style="margin-top:22px">${esc(mt.grupo)}</div>
  ${al(mt.id).map(a=>`<div class="card item" onclick="telaPersonal('${a.id}')">${avatar(a)}<div><b>${esc(a.nome_completo||a.nome)}${novo(a)}</b><span>${a.aulas_mes/4}x por semana${a.camp_data?' · camp até '+br(a.camp_data):''}${a.pin_hash?'':' · ainda não criou a senha'}</span></div><div class="go">ABRIR ›</div></div>`).join('')}
  <button class="btn ghost" onclick="novoMT('${mt.id}')">+ NOVO ALUNO · ${esc(mt.grupo)}</button>
- <button class="btn ghost" onclick="telaSala('${mt.id}')">SALA ${esc(mt.grupo)} · senha, recado para todos, bloqueados</button>`).join('')}
+ <button class="btn ghost" onclick="telaSala('${mt.id}')">SALA ${esc(mt.grupo)} · recado para todos, bloqueados</button>`).join('')}
  <button class="btn gold" onclick="telaVideosMT()">▶ VÍDEOS DO MUAY THAI</button>
  ${['JIU-JITSU ADULTO','JIU-JITSU KIDS'].map(g=>`<div class="lab" style="margin-top:22px">${g}</div>`+jj.filter(s=>s.grupo===g).map(s=>`<div class="card item" onclick="telaSala('${s.id}')"><div class="fx" style="background:${COR[s.conteudo.faixa]}"></div><div><b>${esc(s.titulo)}</b><span>${al(s.id).length} aluno${al(s.id).length===1?'':'s'}${al(s.id).length?' · '+al(s.id).map(a=>esc(a.nome)+(novo(a)?' (NOVO)':'')).join(', '):''}</span></div><div class="go">ABRIR ›</div></div>`).join('')).join('')}
  <button class="btn ghost" style="margin-top:30px" onclick="sairProf()">SAIR DO MODO PROFESSOR</button>`;scrollTo(0,0)}
+// ===== PEDIDOS DE ACESSO: aluno novo, primeira senha ou troca de senha =====
+const PD_T={personal:'Personal Fight',muaythai:'Muay Thai',jiujitsu:'Jiu-Jitsu'};
+async function lerPedidos(){try{const {data,error}=await sb.rpc('camp_prof_pedidos');return error?null:data}catch(e){return null}}
+async function telaPedidos(){reabrir=telaPedidos;V().innerHTML=topo('home()')+'<div class="load">Carregando...</div>';const L=await lerPedidos();
+ V().innerHTML=topo('home()')+`<h2>PEDIDOS <span>DE ACESSO</span></h2><div class="sub">Libere só quem você conhece e que pediu agora. A senha é a que o aluno escolheu.</div>`+(!L?'<div class="mini">Não carregou. Confira a internet e abra de novo.</div>':!L.length?'<div class="mini" style="margin-top:20px">Nenhum pedido esperando.</div>':L.map(p=>`<div class="card"><b style="font-size:21px">${esc(p.nome)}</b><div class="mini" style="margin-top:2px">${esc(PD_T[p.turma]||'')}${p.turma==='jiujitsu'?' · '+esc(p.sala):''}${p.vezes?' · '+p.vezes+'x por semana':''} · pediu em ${esc(p.quando)}</div>
+ ${p.parecidos.map(a=>`<button class="btn gold" onclick="pedido(${p.id},'aluno','${a.id}')">É ${esc(a.nome.toUpperCase())} · ${a.tem?'TROCAR A SENHA':'LIBERAR'}</button>`).join('')}
+ <button class="btn ${p.parecidos.length?'ghost':''}" onclick="pedido(${p.id},'novo')">ALUNO NOVO · CADASTRAR E LIBERAR</button><button class="btn ghost" style="border-color:#5a1a1e;color:#ff7a80" onclick="pedido(${p.id},'recusar')">RECUSAR</button></div>`).join(''));scrollTo(0,0)}
+async function pedido(id,acao,aluno){document.querySelectorAll('.card .btn').forEach(b=>b.disabled=true);const {data,error}=await sb.rpc('camp_prof_pedido',{p_id:id,p_acao:acao,p_aluno:aluno||null});if(error||!data||data.erro){toast((data&&data.erro)||'Não foi. Tente de novo.','er')}else toast(acao==='recusar'?'✓ Pedido recusado':'✓ Liberado. A sala dele já abre.');telaPedidos()}
+
 // ===== APLICATIVO: quem instalou e quem falta =====
 const APP_SALAS=['personal','muaythai'],APP_PROF='7e68fe85-a478-453d-8cdc-61ffe5823173';
 async function lerApp(){try{const {data,error}=await sb.rpc('camp_prof_app');return error?null:data}catch(e){return null}}
@@ -393,7 +403,7 @@ function blocoCadastro(a,personal){return `<div class="card"><div class="lab">Ca
  <div class="mini">Treinos por semana (a barra do mês fica com isso × 4)</div><select id="dtw" class="field">${[1,2,3,4,5].map(n=>`<option value="${n}" ${Math.round(a.aulas_mes/4)===n?'selected':''}>${n}x por semana · ${n*4} quadradinhos</option>`).join('')}</select>
  <button class="btn" onclick="salvarCadastro('${a.id}',${personal})">SALVAR CADASTRO</button></div>
  <div class="card"><div class="lab">Senha pessoal · ${a.pin_hash?'<span style="color:#22c55e">criada ✓</span>':'<span style="color:var(--g)">ainda não criada</span>'}</div>
- <div class="mini" style="margin-top:0">O aluno cria a própria senha no primeiro acesso. Esqueceu? Zere e ele cria de novo.</div>
+ <div class="mini" style="margin-top:0">O aluno escolhe 4 números em “Primeiro acesso ou esqueci a senha”, e você libera em Pedidos de acesso. Zerar tira ele do app até você liberar outra.</div>
  <button class="btn ghost seg" onclick="zerarPin('${a.id}')">SEGURE PARA ZERAR A SENHA</button></div>
  <button class="btn ghost seg" style="border-color:#5a1a1e;color:#ff7a80" onclick="desativar('${a.id}')">SEGURE PARA BLOQUEAR O ALUNO</button>
  <div class="mini">Bloqueado: sai do app na hora e não entra mais. O histórico fica guardado e dá para desbloquear na página da sala.</div>`}
@@ -415,7 +425,7 @@ let NOVO_SALA=null;function novoMT(sid){NOVO_SALA=sid||(SALAS.find(s=>s.tipo==='
  <input id="nc" class="field" placeholder="Nome completo" autocapitalize="words">
  <select id="ntw" class="field">${[1,2,3,4,5].map(n=>`<option value="${n}" ${n===2?'selected':''}>${n}x por semana · ${n*4} quadradinhos</option>`).join('')}</select>
  <button class="btn" id="bn" onclick="criarMT()">CADASTRAR</button><div class="err" id="ne"></div>
- <div class="mini">O aluno entra na sala Muay Thai com a senha da sala, escolhe o nome dele e cria a própria senha.</div></div>`}
+ <div class="mini">No app, o aluno toca em “Primeiro acesso”, escreve o nome e escolhe 4 números. Você libera em Pedidos de acesso.</div></div>`}
 async function criarMT(){const mt=SALAS.find(s=>s.id===NOVO_SALA)||SALAS.find(s=>s.tipo==='mt'),n=$('#nn').value.trim().split(' ')[0];if(!n){$('#ne').textContent='Escreva o nome.';return}
  const nome=n.replace(/^./,c=>c.toUpperCase());if(TODOS.some(a=>a.sala_id===mt.id&&a.nome.toLowerCase()===nome.toLowerCase())){$('#ne').textContent='Já existe um '+nome+'. Use outro nome (ex.: '+nome+'H).';return}
  const tw=+$('#ntw').value;$('#bn').disabled=true;
@@ -430,12 +440,10 @@ async function telaSala(sid){reabrir=()=>telaSala(sid);await carregar();const s=
  <div class="lab" style="margin-top:20px">Alunos</div>
  ${al.map(a=>`<div class="card item" onclick="${isMT?'telaPersonal':'telaJJ'}('${a.id}')"><div class="av" style="border-color:${isMT?'var(--r)':COR[s.conteudo.faixa]}">${esc(a.nome[0])}</div><div><b>${esc(a.nome)}</b><span>${a.pin_hash?'Senha pessoal criada ✓':'Ainda não criou a senha'}</span></div><div class="go">ABRIR ›</div></div>`).join('')||'<div class="mini">Nenhum aluno nesta sala.</div>'}
  ${isMT?`<button class="btn ghost" onclick="novoMT('${sid}')">+ NOVO ALUNO DE MUAY THAI</button>`:`<div class="card"><div class="lab">Novo aluno nesta faixa</div><input id="jn" class="field" placeholder="Primeiro nome" autocapitalize="words">
- <button class="btn" onclick="novoJJ('${sid}')">CADASTRAR</button><div class="mini">Ele cria a própria senha no primeiro acesso.</div></div>`}
+ <button class="btn" onclick="novoJJ('${sid}')">CADASTRAR</button><div class="mini">Ele toca em “Primeiro acesso” no app, e você libera em Pedidos de acesso.</div></div>`}
  ${bl.length?`<div class="lab" style="margin-top:20px">Bloqueados</div>${bl.map(a=>`<div class="card item" style="cursor:default;opacity:.75"><div class="av" style="border-color:#555">${esc(a.nome[0])}</div><div><b>${esc(a.nome)}</b><span>Não entra mais no app</span></div><div class="go" style="cursor:pointer" onclick="desbloquear('${a.id}')">DESBLOQUEAR</div></div>`).join('')}`:''}
  ${al.length?`<button class="btn gold" onclick="telaArtes(null,'${sid}')">ARTES DO TREINO · PRESENTES DESTA ${isMT?'TURMA':'FAIXA'}</button>`:''}
- ${blocoRecado({sala:sid,aluno:null})}${await ultimoRecado(sid,null)}
- <div class="card"><div class="lab">Senha da sala da faixa</div><input id="ds" class="field" inputmode="numeric" maxlength="4" placeholder="Nova senha de 4 números" style="text-align:center;letter-spacing:8px;font-family:Anton;font-size:24px">
- <button class="btn ghost" onclick="trocarSenhaSala('${sid}')">TROCAR SENHA DA SALA</button><div class="mini">Atenção: todos os alunos ${isMT?'da turma':'da faixa'} vão precisar da nova senha.</div></div>`;scrollTo(0,0)}
+ ${blocoRecado({sala:sid,aluno:null})}${await ultimoRecado(sid,null)}`;scrollTo(0,0)}
 async function novoJJ(sid){const n=$('#jn').value.trim();if(!n){toast('Escreva o nome.','er');return}
  if(TODOS.some(a=>a.sala_id===sid&&a.nome.toLowerCase()===n.toLowerCase())){toast('Já tem esse nome nesta sala.','er');return}
  const {data,error}=await sb.from('camp_alunos').insert({sala_id:sid,nome:n.split(' ')[0].replace(/^./,c=>c.toUpperCase()),plano:'Jiu-Jitsu',aulas_mes:8,meta_presenca:8}).select().single();

@@ -18,7 +18,7 @@ function smTroca(b){const l=!smLig();store.set('camp-som',l?1:0);b.textContent=l
 const smBotao=()=>`<button class="nvsair" onclick="smTroca(this)">${smLig()?'Som dos botões: ligado':'Som dos botões: desligado'}</button>`;
 
 // ---- versão nova: ao voltar para o app, recarrega sozinho se saiu atualização
-const smVer=t=>(t.match(/(?:elite|vida|som|novo|avisos|porta)\.js\?v=\d+/g)||[]).sort().join();
+const smVer=t=>(t.match(/(?:elite|vida|som|novo|avisos|porta|entrada)\.js\?v=\d+/g)||[]).sort().join();
 const smEu=smVer([...document.scripts].map(s=>s.src).join(' '));let smVi=0;
 async function smNovo(){if(document.hidden||!smVale()||Date.now()-smVi<60000)return;smVi=Date.now();
  try{const t=await (await fetch('./index.html?n='+Date.now(),{cache:'no-store'})).text(),n=smVer(t),a=document.activeElement;
