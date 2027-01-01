@@ -1,7 +1,7 @@
 // Aula de hoje (jan/2027): presença e nota em poucos toques. Usa as mesmas tabelas do painel.
 let AU={dia:null,ab:null,all:null,g:null,x:null,part:null,N:{},P:{},H:{},F:{}};
 // o que o aluno respondeu ao fechar o último treino (fecho.js)
-const AU_FC_TODOS=false,AU_FA={guarda:'a guarda',distancia:'a distância',quadril:'o giro do quadril',folego:'o fôlego'},AU_FS={leve:'achou leve',ponto:'achou no ponto',pesado:'achou pesado'};
+const AU_FC_TODOS=true,AU_FA={guarda:'a guarda',distancia:'a distância',quadril:'o giro do quadril',folego:'o fôlego'},AU_FS={leve:'achou leve',ponto:'achou no ponto',pesado:'achou pesado'};
 const auFecho=id=>{const f=AU.F[id];return f?`<div class="fe"><b>Quer acertar ${AU_FA[f.acertar]||''}</b>${br(f.dia)}: treinou mais ${esc(f.treinou)}, ${AU_FS[f.sensacao]||''}</div>`:''};
 const AU_P=[['Cotovelo',['sok']],['Joelho',['khao']],['Chute',['te','teep']],['Punho',['mat']],['Clinch',['clinch']],['Defesa',['defesa']],['Base',['base']]];
 const auNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');

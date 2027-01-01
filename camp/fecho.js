@@ -1,6 +1,6 @@
-// Fechar o treino e Minha história (jan/2027). Por enquanto só na sala do David. FC_TODOS=true libera para todos do Personal e do Muay Thai.
-// Para liberar, ligar também AU_FC_TODOS em aula.js (texto do aviso no celular).
-const FC_TODOS=false;
+// Fechar o treino e Minha história (jan/2027). Liberado para todos em 01/01/2027. FC_TODOS=false volta só para a sala do David.
+// Se desligar, desligar também AU_FC_TODOS em aula.js (texto do aviso no celular).
+const FC_TODOS=true;
 const fcOn=()=>elOn()&&(FC_TODOS||D.alunoId===NV_EXEMPLO);
 const FC_Q=[['sensacao','Como foi hoje?',3,[['leve','Leve'],['ponto','No ponto'],['pesado','Pesado']]],
  ['treinou','O que você mais treinou?',3,[['punho','Punho'],['cotovelo','Cotovelo'],['chute','Chute'],['joelho','Joelho'],['clinch','Clinch'],['defesa','Defesa']]],
