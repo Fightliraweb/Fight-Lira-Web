@@ -33,6 +33,7 @@ h2{font-family:Anton;font-weight:400;font-size:30px;letter-spacing:.5px;margin-t
 .field{width:100%;background:rgba(0,0,0,.5);border:1.5px solid #34343a;border-radius:14px;padding:13px 14px;font-size:17px;outline:none}
 .field:focus{border-color:var(--r)}
 select.field{appearance:none}
+input[type=file].field{font-size:14px;padding:10px}input[type=file]::file-selector-button{font:inherit;font-weight:700;color:#f2f2f2;background:#26262b;border:1px solid #4a4a50;border-radius:10px;padding:9px 12px;margin-right:10px}
 textarea.field{min-height:84px;resize:vertical;font-size:16px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .g2+.g2,.field+.field,.field+.g2,.g2+.field{margin-top:10px}
@@ -57,8 +58,8 @@ textarea.field{min-height:84px;resize:vertical;font-size:16px}
 .tec{padding:12px 0;border-bottom:1px solid #222}
 .tec:last-child{border-bottom:0}
 .tec .nm{font-size:15px;font-weight:700}
-.slot{display:flex;align-items:center;gap:8px;margin-top:8px}
-.slot input{flex:1;min-width:0;padding:9px 11px;font-size:14px;border-radius:10px}
+.slot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.slot input{flex:1 0 100%;min-width:0;padding:9px 11px;font-size:14px;border-radius:10px}
 .nb{display:flex;gap:5px}
 .nb button{width:38px;height:38px;border-radius:10px;border:1.5px solid #3a3a3e;background:#141416;font-family:Anton;font-size:18px;cursor:pointer}
 .nb button.on0{background:#3a3a3e;border-color:#666}.nb button.on1{background:#7a0a12;border-color:#b30e18}
@@ -73,10 +74,11 @@ audio{width:100%;margin-top:10px}
 .tog{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px}
 .tog input{width:22px;height:22px;accent-color:var(--g)}
 input[type=range]{width:100%;accent-color:var(--r);margin-top:6px}
-.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1c1c20;border:1px solid #3a3a3e;padding:12px 18px;border-radius:14px;font-size:14.5px;z-index:30;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1c1c20;border:1px solid #3a3a3e;padding:12px 18px;border-radius:14px;font-size:14.5px;z-index:60;width:max-content;max-width:calc(100vw - 28px);line-height:1.35}
+.toast.df{display:flex;align-items:center;gap:14px;padding:8px 8px 8px 16px;box-shadow:0 10px 30px rgba(0,0,0,.7)}.toast.df button{flex:none;border:0;border-radius:10px;background:var(--g);color:#1a1205;font-weight:700;font-size:15px;min-height:46px;padding:0 16px;cursor:pointer}
 .toast.ok{border-color:rgba(232,176,74,.6)}.toast.er{border-color:var(--r)}
 .err{color:#ff5a62;font-size:14.5px;margin-top:10px;min-height:18px}
-.tabs{display:flex;gap:6px;margin-top:14px;overflow-x:auto;padding-bottom:4px}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;padding-bottom:10px}
 .tabs button{flex:none;border:1.5px solid #333;background:#121214;border-radius:30px;padding:9px 14px;font-size:13.5px;font-weight:700;cursor:pointer}
 .tabs button.on{background:var(--r);border-color:var(--r)}
 .seg{position:relative;overflow:hidden;isolation:isolate;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -106,7 +108,16 @@ const COR={branca:'#f2f2f2',azul:'#1f6fd6',roxa:'#7b2fbf',marrom:'#7a4a2a',preta
 const hoje=()=>{const d=new Date(Date.now()-3*36e5);return d.toISOString().slice(0,10)};
 const mes1=()=>hoje().slice(0,8)+'01';
 const br=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'';
-function toast(t,tipo='ok'){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast '+tipo;d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function toast(t,tipo='ok',ms=2600){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast '+tipo;d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms)}
+// ===== DESFAZER: 7 segundos para voltar atrás =====
+function desfazer(t,fn){toast(t,'ok',7000);const d=document.querySelector('.toast');d.className='toast df';d.textContent='';const x=document.createElement('span');x.textContent='✓ '+t;const b=document.createElement('button');b.textContent='DESFAZER';
+ b.onclick=async()=>{b.disabled=true;d.remove();try{await fn();toast('✓ Desfeito')}catch(e){console.error(e);toast('Não desfez. Confira a internet.','er')}};d.append(x,b)}
+const semErro=r=>{if(r.error)throw r.error;return r};
+// o aviso no celular do aluno espera o tempo do desfazer
+let AVP=null;function soltaAviso(){if(!AVP)return;const f=AVP.fn;clearTimeout(AVP.t);AVP=null;f()}
+function avisaDepois(k,fn){soltaAviso();AVP={k,fn,t:setTimeout(soltaAviso,7500)}}
+function cancelaAviso(k){if(AVP&&AVP.k===k){clearTimeout(AVP.t);AVP=null}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)soltaAviso()});
 async function ok(p,msg='Salvo'){const r=await p;if(r&&r.error){console.error(r.error);toast('Não salvou: '+(r.error.message||'erro'),'er');throw r.error}if(msg)toast('✓ '+msg);return r}
 const topo=(voltar)=>`<div class="top"><div class="brand"><img src="logo.png" alt=""><div><b>CAMP <span>FIGHT LIRA</span></b><small>PAINEL DO PROFESSOR</small></div></div>
 <a href="./" onclick="modo('aluno')" class="btn ghost" style="width:auto;margin:0;padding:13px 14px;font-size:13px;white-space:nowrap;text-decoration:none;color:#f2f2f2">MINHA FICHA</a></div>${voltar?`<div class="back" onclick="${voltar}">← VOLTAR</div>`:''}`;
@@ -138,7 +149,7 @@ async function carregar(){const [s,a]=await Promise.all([sb.from('camp_salas').s
 let TODOS=[],BLOQ=[];
 // o app lembra onde o professor estava (lido no começo do index.html)
 function modo(m){try{localStorage.setItem('camp-modo',m);sessionStorage.setItem('camp-aberto','1')}catch(e){}}
-async function home(){modo('prof');V().innerHTML=topo()+'<div class="load">Carregando...</div>';await carregar();
+async function home(){modo('prof');reabrir=()=>home();V().innerHTML=topo()+'<div class="load">Carregando...</div>';await carregar();
  const [{data:obs},{data:pgs}]=await Promise.all([sb.from('camp_observacoes').select('id').eq('lida',false),sb.from('camp_pagamentos').select('aluno_id,pago,avisou_em').eq('mes',mes1())]);const nObs=(obs||[]).length;
  const PG={};(pgs||[]).forEach(x=>PG[x.aluno_id]=x);const nPago=ALUNOS.filter(a=>!a.isento&&PG[a.id]&&PG[a.id].pago).length,nCob=ALUNOS.filter(a=>!a.isento).length,nComp=ALUNOS.filter(a=>!a.isento&&PG[a.id]&&PG[a.id].avisou_em&&!PG[a.id].pago).length;
  const mts=SALAS.filter(s=>s.tipo==='mt'),[AP,PD]=await Promise.all([lerApp(),lerPedidos()]),qA=ALUNOS.filter(a=>APP_SALAS.includes(a.sala_id)&&a.id!==APP_PROF),jj=SALAS.filter(s=>s.tipo==='jj');
@@ -256,7 +267,9 @@ async function telaMens(){reabrir=telaMens;V().innerHTML=topo('home()')+'<div cl
  <details style="margin-top:8px"><summary class="mini" style="cursor:pointer">Valor e isenção</summary><div style="display:flex;gap:8px;margin-top:8px"><input class="field" id="mv-${a.id}" inputmode="decimal" placeholder="Valor R$" value="${a.mensalidade?String(a.mensalidade).replace('.',','):''}" style="margin:0"><button class="btn ghost" style="margin:0;width:auto;padding:0 16px;font-size:14px" onclick="salvarValor('${a.id}')">SALVAR</button></div>
  ${pz?`<button class="btn ghost" style="padding:11px;font-size:14px" onclick="trocarPlano('${a.id}',${pz===3?2:3})">TROCAR PARA ${pz===3?2:3}x POR SEMANA</button>`:''}<button class="btn ghost" style="padding:11px;font-size:14px" onclick="isentar('${a.id}',${!a.isento})">${a.isento?'VOLTAR A COBRAR':'ISENTAR (instrutor, bolsista)'}</button></details></div>`}).join('')}`;scrollTo(0,0)}
 async function verComp(p){const w=window.open('','_blank');const {data,error}=await sb.storage.from('camp-comprovantes').createSignedUrl(p,600);if(error||!data){if(w)w.close();toast('Não abriu o comprovante.','er');return}if(w)w.location=data.signedUrl;else location.href=data.signedUrl}
-async function marcarPago(id,v){await ok(sb.from('camp_pagamentos').upsert({aluno_id:id,mes:mes1(),pago:v,pago_em:v?new Date().toISOString():null,auto:false}),v?'Pago. O aluno já está liberado.':'Desfeito');telaMens()}
+async function marcarPago(id,v){const r=await sb.from('camp_pagamentos').select('pago,pago_em,auto').eq('aluno_id',id).eq('mes',mes1()).maybeSingle();if(r.error){toast('Não salvou. Confira a internet.','er');return}
+ const m=mes1(),antes=r.data||{pago:false,pago_em:null,auto:false},a=ALUNOS.find(x=>x.id===id)||{nome:''};await ok(sb.from('camp_pagamentos').upsert({aluno_id:id,mes:m,pago:v,pago_em:v?new Date().toISOString():null,auto:false}),null);
+ desfazer(a.nome+(v?': pago':': voltou a pendente'),async()=>{semErro(await sb.from('camp_pagamentos').upsert({aluno_id:id,mes:m,pago:antes.pago,pago_em:antes.pago_em,auto:antes.auto}));reabrir()});telaMens()}
 async function salvarValor(id){const t=$('#mv-'+id).value.trim().replace(/[^\d,.]/g,'').replace(',','.'),n=t?Number(t):null;if(t&&!(n>0&&n<5000)){toast('Valor inválido.','er');return}
  await ok(sb.from('camp_alunos').update({mensalidade:n}).eq('id',id),'Valor salvo');telaMens()}
 async function trocarPlano(id,n){const r=await sb.from('camp_pagamentos').upsert({aluno_id:id,mes:mes1(),vezes:n});if(r.error){toast('Não foi.','er');return}
@@ -272,8 +285,13 @@ async function blocoPresenca(a){const {data}=await sb.from('camp_presencas').sel
  <div class="chips">${L.map(x=>`<span class="chip seg ${x.status}" role="button" tabindex="0" style="${x.status==='r'?'background:var(--g);color:#1a1205':''}" onclick="tirarPresenca('${a.id}','${x.dia}')">${br(x.dia)} ${{p:'✓',f:'✗',r:'↺'}[x.status]}</span>`).join('')||'<span class="mini">Nenhuma marcação neste mês.</span>'}</div>
  ${fal.length?`<div class="mini" style="margin-top:12px">Ele repôs a falta? Toque e ela fica dourada:</div><div class="chips" style="margin-top:6px">${fal.map(x=>`<span class="chip" style="border-color:var(--g);color:var(--g)" onclick="repor('${a.id}','${x.dia}')">↺ REPÔS ${br(x.dia)}</span>`).join('')}</div>`:''}
  ${L.length?'<div class="mini">Marcou errado? Segure o dedo no dia para apagar.</div>':''}</div>${cardArte(a,L)}`}
-async function repor(id,dia){await ok(sb.from('camp_presencas').update({status:'r'}).eq('aluno_id',id).eq('dia',dia),'Falta reposta');reabrir()}
-async function presenca(id,st){const dia=$('#pdia').value||hoje();await ok(sb.from('camp_presencas').upsert({aluno_id:id,dia,status:st}),st==='p'?'Presença marcada':'Falta marcada');reabrir()}
+// grava a presença e oferece desfazer. Devolve false quando já estava assim.
+async function gravaPresenca(id,dia,st,volta){const r=await sb.from('camp_presencas').select('status').eq('aluno_id',id).eq('dia',dia).maybeSingle();if(r.error){toast('Não salvou. Confira a internet.','er');throw r.error}
+ const antes=r.data&&r.data.status,a=ALUNOS.find(x=>x.id===id)||{nome:''};if(antes===st){toast('Já estava marcado assim');return false}if(st!=='p')cancelaAviso(id+dia);
+ await ok(sb.from('camp_presencas').upsert({aluno_id:id,dia,status:st}),null);
+ desfazer(a.nome+({p:': presente',f:': faltou',r:': falta reposta'})[st],async()=>{cancelaAviso(id+dia);semErro(antes?await sb.from('camp_presencas').upsert({aluno_id:id,dia,status:antes}):await sb.from('camp_presencas').delete().eq('aluno_id',id).eq('dia',dia));volta?volta(antes):reabrir()});return true}
+async function repor(id,dia){if(await gravaPresenca(id,dia,'r'))reabrir()}
+async function presenca(id,st){const dia=$('#pdia').value||hoje();const fez=await gravaPresenca(id,dia,st);if(fez)reabrir();return fez}
 async function tirarPresenca(id,dia){await ok(sb.from('camp_presencas').delete().eq('aluno_id',id).eq('dia',dia),'Apagado');reabrir()}
 let reabrir=()=>home();
 
@@ -441,7 +459,7 @@ async function telaSala(sid){reabrir=()=>telaSala(sid);await carregar();const s=
  <button class="btn gold" onclick="telaVideos('${sid}')">▶ VÍDEOS DA FAIXA · ${Object.values(s.conteudo.videos||{}).filter(v=>v.url).length} de ${s.conteudo.materia.reduce((x,m)=>x+m.qtd,0)+s.conteudo.ciclo.length*2}</button>`}
  <div class="lab" style="margin-top:20px">Alunos</div>
  ${al.map(a=>`<div class="card item" onclick="${isMT?'telaPersonal':'telaJJ'}('${a.id}')"><div class="av" style="border-color:${isMT?'var(--r)':COR[s.conteudo.faixa]}">${esc(a.nome[0])}</div><div><b>${esc(a.nome)}</b><span>${a.pin_hash?'Senha pessoal criada ✓':'Ainda não criou a senha'}</span></div><div class="go">ABRIR ›</div></div>`).join('')||'<div class="mini">Nenhum aluno nesta sala.</div>'}
- ${isMT?`<button class="btn ghost" onclick="novoMT('${sid}')">+ NOVO ALUNO DE MUAY THAI</button>`:`<div class="card"><div class="lab">Novo aluno nesta faixa</div><input id="jn" class="field" placeholder="Primeiro nome" autocapitalize="words">
+ ${isMT?`<button class="btn ghost" onclick="novoMT('${sid}')">+ NOVO ALUNO · ${esc(s.grupo)}</button>`:`<div class="card"><div class="lab">Novo aluno nesta faixa</div><input id="jn" class="field" placeholder="Primeiro nome" autocapitalize="words">
  <button class="btn" onclick="novoJJ('${sid}')">CADASTRAR</button><div class="mini">Ele toca em “Primeiro acesso” no app, e você libera em Pedidos de acesso.</div></div>`}
  ${bl.length?`<div class="lab" style="margin-top:20px">Bloqueados</div>${bl.map(a=>`<div class="card item" style="cursor:default;opacity:.75"><div class="av" style="border-color:#555">${esc(a.nome[0])}</div><div><b>${esc(a.nome)}</b><span>Não entra mais no app</span></div><div class="go" style="cursor:pointer" onclick="desbloquear('${a.id}')">DESBLOQUEAR</div></div>`).join('')}`:''}
  ${al.length?`<button class="btn gold" onclick="telaArtes(null,'${sid}')">ARTES DO TREINO · PRESENTES DESTA ${isMT?'TURMA':'FAIXA'}</button>`:''}
@@ -518,6 +536,6 @@ async function salvarVideo(sid,btn){const box=btn.closest('.tec'),k=box.querySel
  box.querySelector('.nm').innerHTML=(url?'<span style="color:var(--g)">▶</span> ':'')+esc(box.querySelector('.nm').textContent.replace(/^▶\s*/,''))}
 
 </script>
-<script src="aula.js?v=4"></script>
+<script src="aula.js?v=5"></script>
 <script>iniciar()</script>
 </body></html>
