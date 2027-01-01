@@ -9,7 +9,7 @@ let vdCtx=null,vdAdiado='',vdVez=0,vdT=[];
 function vdGongo(ctx,t0){const s=ctx.createGain(),c=ctx.createDynamicsCompressor();s.gain.value=.5;s.connect(c);c.connect(ctx.destination);
  [[1,.5,4.2],[1.005,.3,3.8],[1.52,.32,3],[2.03,.34,2.6],[2.71,.24,1.9],[3.47,.2,1.4],[4.6,.13,.9],[6.1,.08,.5]].forEach(([r,g,d])=>{const o=ctx.createOscillator(),e=ctx.createGain();o.frequency.setValueAtTime(196*r*1.012,t0);o.frequency.exponentialRampToValueAtTime(196*r,t0+.25);e.gain.setValueAtTime(.0001,t0);e.gain.exponentialRampToValueAtTime(g,t0+.008);e.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(e);e.connect(s);o.start(t0);o.stop(t0+d+.05)});
  const n=ctx.sampleRate*.09|0,b=ctx.createBuffer(1,n,ctx.sampleRate),q=b.getChannelData(0);for(let i=0;i<n;i++)q[i]=(Math.random()*2-1)*(1-i/n)**3;const u=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();f.type='bandpass';f.frequency.value=1500;f.Q.value=.7;g.gain.value=.5;u.buffer=b;u.connect(f);f.connect(g);g.connect(s);u.start(t0)}
-function vdToca(){try{vdCtx=vdCtx||new (window.AudioContext||window.webkitAudioContext)();const v=()=>vdGongo(vdCtx,vdCtx.currentTime+.03);vdCtx.state==='suspended'?vdCtx.resume().then(v):v()}catch(e){}try{navigator.vibrate&&navigator.vibrate([70,50,260])}catch(e){}}
+function vdToca(){smCtx(c=>vdGongo(c,c.currentTime+.03));try{navigator.vibrate&&navigator.vibrate([70,50,260])}catch(e){}}
 const vdChave=()=>'camp-verdes|'+D.alunoId;
 // procura golpe que ficou verde desde a última vez que o aluno abriu
 function vdConfere(){if(!elOn()||!D.programa||document.getElementById('vda')||!$('#modal').classList.contains('hide'))return;
