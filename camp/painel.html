@@ -90,10 +90,12 @@ input[type=range]{width:100%;accent-color:var(--r);margin-top:6px}
 .ov{position:fixed;inset:0;background:#0a0a0b;z-index:50;overflow:auto;padding:18px 14px 40px}.ov .in{max-width:460px;margin:0 auto}
 .ov img{width:100%;border-radius:14px;display:block;margin-top:12px;box-shadow:0 0 40px rgba(0,0,0,.6)}
 .gr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.gr div{cursor:pointer}.gr img{margin-top:0;border-radius:10px}.gr b{display:block;font-size:13px;margin-top:5px;text-align:center}
+@font-face{font-family:Saira;font-weight:200;src:url(fonts/saira-200.woff2)}@font-face{font-family:Saira;font-weight:500;src:url(fonts/saira-500.woff2)}
 </style></head>
 <body>
 <div class="wrap" id="v"><div class="load">Carregando...</div></div>
 <script src="arte-treino.js?v=20261210d"></script>
+<script src="cartaz.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
 const URLSB='https://nvwmxcgxmevvnlhvzvza.supabase.co',KEY='sb_publishable_lxgptApQpbleuj7jexhATA_Dzos_aYv',EMAIL='anjogelado16@gmail.com';
@@ -491,6 +493,7 @@ async function salvarVideo(sid,btn){const box=btn.closest('.tec'),k=box.querySel
  await ok(sb.from('camp_salas').update({conteudo:C}).eq('id',sid),url?'Vídeo salvo. O aluno já vê o ▶':'Vídeo removido');
  box.querySelector('.nm').innerHTML=(url?'<span style="color:var(--g)">▶</span> ':'')+esc(box.querySelector('.nm').textContent.replace(/^▶\s*/,''))}
 
-iniciar();
 </script>
+<script src="aula.js?v=1"></script>
+<script>iniciar()</script>
 </body></html>
