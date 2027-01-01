@@ -26,7 +26,7 @@ const avHtml=aba=>avOn==null||!avMinha()?'':avOn?(aba?elLin('Avisos no celular',
 function avPinta(){document.querySelectorAll('.avs').forEach(e=>e.innerHTML=avHtml(e.dataset.a==='1'))}
 if(elOn())avVe();
 // abriu pelo aviso: vai direto para a tela certa
-function avIr(t){if(/^(hoje|postar|avisos|tec|evol|teste|golpe:[\w-]+|g:[\w-]+:[\w-]+)$/.test(t||'')&&D&&elOn()){const m=t.match(/^g:([\w-]+):([\w-]+)$/);if(m)elCartaz(m[1],m[2]);else ir(t)}}
+function avIr(t){if(/^(hoje|postar|fechar|historia|avisos|tec|evol|teste|golpe:[\w-]+|g:[\w-]+:[\w-]+)$/.test(t||'')&&D&&elOn()){const m=t.match(/^g:([\w-]+):([\w-]+)$/);if(m)elCartaz(m[1],m[2]);else ir(t)}}
 let avDest=new URLSearchParams(location.search).get('ir');
 {const v0=abrir;abrir=function(){v0();if(ADMIN&&avDest)avSala();if(elOn()){avVe();if(avDest){const t=avDest;avDest=null;try{history.replaceState(null,'','./')}catch(e){}avIr(t)}}}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',async e=>{if(!e.data||!e.data.ir)return;if(ADMIN){avSala();avIr(e.data.ir);return}try{const r=await rpc('camp_dados',{p_token:TOK});if(r.dados)setD(r.dados)}catch(x){}avIr(e.data.ir)});

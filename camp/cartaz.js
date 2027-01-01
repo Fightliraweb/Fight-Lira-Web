@@ -31,14 +31,14 @@ function elRodape(x,sem,mes,y){// treino concluído + porcentagem do mês, igual
  x.font='bold 27px Fira';x.fillStyle='rgba(243,240,234,.78)';elSp(x,'CAMP DE '+mes,64,y+92,7);elSp(x,FASES[sem-1],1016,y+92,7,'right')}
 const elPronto=()=>Promise.all([document.fonts.load('200 80px Saira','AÇÃO'),document.fonts.load('500 80px Saira','AÇÃO'),document.fonts.load('bold 40px Fira','AÇÃO')]);
 const elBlob=cv=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('imagem')),'image/jpeg',.94));
-async function elTreino(T,i,modelo){await elPronto();const F=EL_FOTOS[T.foto]||[T.foto],m=modelo==null?i%3:modelo,dia=T.lista[i],sem=semanaMes(dia),mes=MESES_N[+dia.slice(5,7)-1],A=elF(F[m]||F[0]);
- const [ft,br,bg]=await Promise.all([elImg(A.f),elImg('n/brasao.webp'),elImg('n/el-ring.webp')]),M=elMede(ft),[n1,n2]=elNome(T.nome),cv=elCv(1080,1920),x=cv.getContext('2d');
+async function elTreino(T,i,modelo){await elPronto();const F=EL_FOTOS[T.foto]||[T.foto],m=!T.foto?0:modelo==null?i%3:modelo,dia=T.lista[i],sem=semanaMes(dia),mes=MESES_N[+dia.slice(5,7)-1],A=elF(F[m]||F[0]);
+ const [ft,br,bg]=await Promise.all([T.foto?elImg(A.f):null,elImg('n/brasao.webp'),elImg('n/el-ring.webp')]),M=ft&&elMede(ft),[n1,n2]=elNome(T.nome),cv=elCv(1080,1920),x=cv.getContext('2d');
  x.fillStyle='#0b0b0c';x.fillRect(0,0,1080,1920);
  if(m===0){// CORPO: brasão grande atrás, atleta inteiro na frente
   x.drawImage(bg,0,0,1080,1500);x.fillStyle=elGrad(x,0,0,0,1500,[[0,'rgba(11,11,12,.55)'],[.3,'rgba(11,11,12,.1)'],[.75,'rgba(11,11,12,.55)'],[1,'#0b0b0c']]);x.fillRect(0,0,1080,1500);
   elBrasao(x,br,540,560,900,.92);
-  const s=Math.min(1040/(M.x1-M.x0),330/M.hw),a=elFoto(x,ft,M,Object.assign({s,cx:Math.max((M.cx-M.x0)*s+20,Math.min(1060-(M.x1-M.cx)*s,540)),ty:330,fim:1440,some:360},A));
-  x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=46;x.drawImage(a,0,0);x.shadowBlur=6;x.drawImage(a,0,0);x.shadowColor='transparent';x.shadowBlur=0;
+  if(ft){const s=/* sem foto, fica só o brasão */Math.min(1040/(M.x1-M.x0),330/M.hw),a=elFoto(x,ft,M,Object.assign({s,cx:Math.max((M.cx-M.x0)*s+20,Math.min(1060-(M.x1-M.cx)*s,540)),ty:330,fim:1440,some:360},A));
+  x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=46;x.drawImage(a,0,0);x.shadowBlur=6;x.drawImage(a,0,0);x.shadowColor='transparent';x.shadowBlur=0}
   x.fillStyle=elGrad(x,0,1020,0,1420,[[0,'rgba(11,11,12,0)'],[1,'rgba(11,11,12,.96)']]);x.fillRect(0,1020,1080,900);
   x.font='bold 29px Fira';x.fillStyle=EL_OURO;elSp(x,'RAIO-X DO ATLETA',64,1170,10);
   const t=n1+' '+n2;let fs=250;const med=()=>{x.font=`200 ${fs}px Saira`;const a=x.measureText(n1).width;x.font=`500 ${fs}px Saira`;return [a,x.measureText(n2).width]};let q=med();while(q[0]+q[1]+fs*.2>950&&fs>110){fs-=4;q=med()}
@@ -64,12 +64,12 @@ async function elTreino(T,i,modelo){await elPronto();const F=EL_FOTOS[T.foto]||[
   x.fillStyle=EL_OURO;x.fillRect(64,1510,952,2);elRodape(x,sem,mes,1650)}
  elGrao(x);return elBlob(cv)}
 // cartaz dourado: só sai quando o professor deixa o golpe verde naquela etapa
-async function elAprovado(T,G){await elPronto();const F=EL_FOTOS[T.foto]||[T.foto];const [ft,br,bg]=await Promise.all([elImg(elF(F[3]||F[2]||F[0]).f),elImg('n/brasao.webp'),elImg('n/el-ouro.webp')]),M=elMede(ft),[n1,n2]=elNome(T.nome),cv=elCv(1080,1920),x=cv.getContext('2d');
+async function elAprovado(T,G){await elPronto();const F=EL_FOTOS[T.foto]||[T.foto];const [ft,br,bg]=await Promise.all([T.foto?elImg(elF(F[3]||F[2]||F[0]).f):null,elImg('n/brasao.webp'),elImg('n/el-ouro.webp')]),M=ft&&elMede(ft),[n1,n2]=elNome(T.nome),cv=elCv(1080,1920),x=cv.getContext('2d');
  x.drawImage(bg,0,0,1080,1920);x.fillStyle=elGrad(x,0,0,0,1920,[[0,'rgba(10,8,5,.5)'],[.25,'rgba(10,8,5,.05)'],[.5,'rgba(10,8,5,.35)'],[.72,'rgba(10,8,5,.95)'],[1,'#0a0805']]);x.fillRect(0,0,1080,1920);
- const s=Math.min(300/M.hw,1060/(M.x1-M.x0),2.3),o={s,cx:Math.max((M.cx-M.x0)*s+10,Math.min(1070-(M.x1-M.cx)*s,540)),ty:330,fim:1330,some:380,ex:1,tint:[255,226,170],rim:[150,104,36]},a=elFoto(x,ft,M,o);
- x.shadowColor='rgba(255,206,120,.75)';x.shadowBlur=90;x.drawImage(a,0,0);x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=18;x.drawImage(a,0,0);x.shadowColor='transparent';x.shadowBlur=0;
+ if(ft){const s=Math.min(300/M.hw,1060/(M.x1-M.x0),2.3),o={s,cx:Math.max((M.cx-M.x0)*s+10,Math.min(1070-(M.x1-M.cx)*s,540)),ty:330,fim:1330,some:380,ex:1,tint:[255,226,170],rim:[150,104,36]},a=elFoto(x,ft,M,o);
+ x.shadowColor='rgba(255,206,120,.75)';x.shadowBlur=90;x.drawImage(a,0,0);x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=18;x.drawImage(a,0,0);x.shadowColor='transparent';x.shadowBlur=0}
  x.fillStyle=elGrad(x,0,960,0,1300,[[0,'rgba(10,8,5,0)'],[1,'rgba(10,8,5,.97)']]);x.fillRect(0,960,1080,960);
- elBrasao(x,br,540,178,230);const ou=elGrad(x,0,1250,0,1500,[[0,'#fff3d2'],[.5,'#e9c47c'],[1,'#b07f2f']]);
+ if(ft)elBrasao(x,br,540,178,230);else elBrasao(x,br,540,620,820);const ou=elGrad(x,0,1250,0,1500,[[0,'#fff3d2'],[.5,'#e9c47c'],[1,'#b07f2f']]);
  x.textAlign='center';x.fillStyle=EL_BR;x.font='500 70px Saira';const ap=G.tec?'TÉCNICA APROVADA':'GOLPE APROVADO';{let w=0;for(const c of ap)w+=x.measureText(c).width+12;elSp(x,ap,540,1235,12,'center');x.fillStyle=EL_OURO;x.fillRect(64,1211,Math.max(0,540-w/2-94),2);x.fillRect(540+w/2+30,1211,Math.max(0,1016-(540+w/2+30)),2)}
  const nome=G.nome.toUpperCase(),W=nome.split(' ');let L=[nome];x.font='500 200px Saira';if(x.measureText(nome).width>1000&&W.length>1){let b=1,d=1e9;for(let q=1;q<W.length;q++){const z=Math.abs(x.measureText(W.slice(0,q).join(' ')).width-x.measureText(W.slice(q).join(' ')).width);if(z<d){d=z;b=q}}L=[W.slice(0,b).join(' '),W.slice(b).join(' ')]}
  let fs=L.length>1?176:230;x.font=`500 ${fs}px Saira`;while(Math.max(...L.map(t=>x.measureText(t).width))>960&&fs>80){fs-=4;x.font=`500 ${fs}px Saira`}x.fillStyle=ou;const y0=L.length>1?1400:1450;x.textAlign='center';L.forEach((t,q)=>x.fillText(t,540,y0+q*fs*.9));
