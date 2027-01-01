@@ -10,3 +10,9 @@ self.addEventListener('fetch',e=>{
   e.respondWith(fetch(r).then(res=>{const u=new URL(r.url).pathname;if(res.ok&&r.mode==='navigate'&&/\/camp\/(index\.html)?$/.test(u)){const cp=res.clone();caches.open(C).then(c=>c.put('./index.html',cp))}return res})
     .catch(()=>caches.match(r).then(m=>m||(r.mode==='navigate'&&!/painel/.test(r.url)?caches.match('./index.html'):undefined))));
 });
+
+// avisos no celular
+self.addEventListener('push',e=>{let m={};try{m=e.data.json()}catch(x){}
+  e.waitUntil(self.registration.showNotification(m.titulo||'Camp Fight Lira',{body:m.texto||'',icon:'icon-192.png',badge:'selo-aviso.png',tag:m.tag||'camp',renotify:true,lang:'pt-BR',data:{ir:m.ir||'hoje'}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const ir=(e.notification.data||{}).ir||'hoje';
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(L=>{const c=L.find(x=>/\/camp\/(index\.html)?(\?|#|$)/.test(x.url));if(c)return c.focus().then(x=>(x||c).postMessage({ir}));return self.clients.openWindow('./?app=1&ir='+encodeURIComponent(ir))}))});
