@@ -14,7 +14,7 @@ self.addEventListener('fetch',e=>{
     const rede=fetch(r).then(res=>{if(res.ok)e.waitUntil(guarda('./index.html',res));return res});rede.catch(()=>{});
     const demora=new Promise(ok=>setTimeout(ok,4000)).then(()=>caches.match('./index.html')).then(m=>m||rede);
     e.respondWith(Promise.race([rede,demora]).catch(()=>caches.match('./index.html').then(m=>m||Response.error())));return}
-  if(!/\/camp\/.*\.(js|css|webp|png|jpg|ttf|woff2|json)$/.test(u.pathname)||/sw\.js$/.test(u.pathname))return;
+  if(!/\/(camp|assets\/img\/ficha-vk2|assets\/js)\/.*\.(js|css|webp|png|jpg|ttf|woff2|json)$/.test(u.pathname)||/sw\.js$/.test(u.pathname))return;
   e.respondWith(caches.match(r).then(m=>{
     if(m&&u.searchParams.has('v'))return m;
     const rede=fetch(r).then(res=>{e.waitUntil(guarda(r,res));return res});
