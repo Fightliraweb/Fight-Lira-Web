@@ -201,8 +201,8 @@ textarea.field{min-height:90px;resize:none;font-size:16px;margin-top:10px}
 <div id="modal" class="hide"></div>
 
 <script src="instalar.js?v=3"></script>
-<script src="arte-treino.js?v=20261210d"></script>
-<script src="cartaz.js?v=3"></script>
+<script src="arte-treino.js?v=20270102a"></script>
+<script src="cartaz.js?v=4"></script>
 <script src="flyer.js?v=1"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -214,14 +214,16 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 let D=null,ID=null,tab='hoje';
 
 const SB='https://nvwmxcgxmevvnlhvzvza.supabase.co/rest/v1/rpc/',SBK='sb_publishable_lxgptApQpbleuj7jexhATA_Dzos_aYv';
-async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('rede');return r.json()}
+async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('rede');const j=await r.json();if(j&&j.dados&&j.dados.tipo!=='admin')store.set('camp-ult',{m:cpMes(),d:j.dados});return j}
+// última sala aberta neste celular: abre na hora, mesmo com internet fraca. Some ao sair da conta.
+const cpMes=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
 let TOK=store.get('camp-tok');
 function setD(d){ID=d.salaId||(d.tipo==='admin'?'professor':'x');if(d.tipo==='mt'&&d.ficha){d=Object.assign({},d.ficha,{tipo:'personal',salaId:d.salaId,mt:true,sala:d.sala})}D=d;if(d.tipo==='jj'&&!d.ficha&&!ADMIN){d.nomeCompleto=''}}
 
 // ---- login
 // a tela de entrada está em entrada.js
-(async()=>{if(TOK){try{const r=await rpc('camp_dados',{p_token:TOK});if(r.dados){setD(r.dados);abrir()}else{store.del('camp-tok');TOK=null}}catch(e){}}})();
-function sair(){store.del('camp-tok');location.reload()}
+// a abertura da sala está em abre.js
+function sair(){store.del('camp-tok');store.del('camp-ult');location.reload()}
 // atualização automática: o aluno vê na hora o que o professor lança
 let ULT='';
 async function atualizar(){
@@ -790,17 +792,20 @@ function fonteTreino(){const jj=D.tipo==='jj';const F=jj?D.ficha:D;if(!F)return 
  const pl=String(F.plano||D.plano||'').toLowerCase();
  const turma=jj?'JIU-JITSU · FAIXA '+String(D.faixa||'').toUpperCase():(pl==='boxe'?'BOXE':pl.includes('personal')?'PERSONAL FIGHT · MUAY THAI':'MUAY THAI');
  return {lista,meta:Math.max(1,+F.aulasMes||1),nome:F.nomeCompleto||D.nomeCompleto||'',turma,mod:jj?'jj':'mt',foto:(D.ficha&&(D.ficha.fotoCard||D.ficha.foto))||D.fotoCard||D.foto||''}}
-function treinosCard(){if(pagTrava())return pagLockCard();const T=fonteTreino();if(!T||!T.lista.length)return '';
+// antes da primeira presença do mês: cartaz "Pronto para o camp", para o Postar nunca ficar vazio. Não diz que treinou.
+function fontePre(){const T=fonteTreino();if(!T||T.lista.length)return null;const d=new Date();return Object.assign({},T,{pre:true,lista:[d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')]})}
+function treinosCard(){if(pagTrava())return pagLockCard();const T=fonteTreino();if(!T)return '';
+ if(!T.lista.length)return `<div class="card"><div class="lab">Antes do primeiro treino</div><div class="t" style="margin-top:4px">Mostre que você está pronto para o camp deste mês.</div><button class="btn" onclick="abrirTreino('pre')">POSTAR MEU CARTAZ</button></div>`;
  const fmt=d=>d.slice(8,10)+'/'+d.slice(5,7),n=T.lista.length;
  return `<div class="card"><div class="lab">Compartilhar treino</div>
  <div class="t" style="margin-top:4px">Cada treino vira um Raio-X do Atleta para o seu story.</div>
  <button class="btn" onclick="abrirTreino(${n-1})">COMPARTILHAR TREINO DE ${fmt(T.lista[n-1])}</button>
  ${n>1?`<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px">${T.lista.slice(0,-1).map((d,i)=>`<span class="chip" style="margin-top:0;cursor:pointer" onclick="abrirTreino(${i})">${fmt(d)}</span>`).join('')}</div>`:''}</div>`}
-async function abrirTreino(i){if(pagTrava()){pagAbrir();return}const T=fonteTreino();if(!T)return;const m=$('#modal');m.classList.remove('hide');
- m.innerHTML=`<div class="in"><div class="k">RAIO-X DO ATLETA</div><h3>Treino ${String(T.lista[i]).slice(8,10)}/${String(T.lista[i]).slice(5,7)}</h3><div class="t">Gerando sua arte...</div></div>`;
+async function abrirTreino(i){if(pagTrava()){pagAbrir();return}const pre=i==='pre',T=pre?fontePre():fonteTreino();if(!T)return;if(pre)i=0;const m=$('#modal');m.classList.remove('hide');
+ m.innerHTML=`<div class="in"><div class="k">RAIO-X DO ATLETA</div><h3>${pre?'Pronto para o camp':`Treino ${String(T.lista[i]).slice(8,10)}/${String(T.lista[i]).slice(5,7)}`}</h3><div class="t">Gerando sua arte...</div></div>`;
  try{blobAtual=await gerarTreino(T,i)}catch(e){m.innerHTML=`<div class="in"><h3>Não deu para gerar</h3><div class="t">Tente de novo em instantes.</div><button class="btn ghost" onclick="fechar()">FECHAR</button></div>`;return}
  const u=URL.createObjectURL(blobAtual);
- m.innerHTML=`<div class="in burst"><div class="k">RAIO-X DO ATLETA</div><h3>Treino concluído</h3><img src="${u}" alt="" style="box-shadow:0 0 40px rgba(0,0,0,.6)">
+ m.innerHTML=`<div class="in burst"><div class="k">RAIO-X DO ATLETA</div><h3>${pre?'Pronto para o camp':'Treino concluído'}</h3><img src="${u}" alt="" style="box-shadow:0 0 40px rgba(0,0,0,.6)">
  <div class="t" style="text-align:center;margin-top:12px">No story, marque <b>@lira_personal7</b> para a gente repostar.</div>
  <button class="btn" onclick="compartilhar('camp-fight-lira-treino.png')">POSTAR NOS STORIES</button>
  <a class="btn ghost" href="${u}" download="camp-fight-lira-treino.png" style="text-decoration:none">GUARDAR A IMAGEM</a>
@@ -952,14 +957,15 @@ async function pagComprovante(){const p=pagInfo();if(!p)return;const F=D.ficha||
 
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 </script>
-<script src="entrada.js?v=3"></script>
+<script src="entrada.js?v=4"></script>
 <script src="novo.js?v=3"></script>
-<script src="vida.js?v=3"></script>
+<script src="vida.js?v=4"></script>
 <script src="som.js?v=4"></script>
-<script src="elite.js?v=8"></script>
+<script src="elite.js?v=9"></script>
 <script src="avisos.js?v=3"></script>
 <script src="porta.js?v=3"></script>
 <script src="fecho.js?v=3"></script>
 <script src="metal.js?v=3"></script>
 <script src="prof.js?v=2"></script>
+<script src="abre.js?v=1"></script>
 </body></html>

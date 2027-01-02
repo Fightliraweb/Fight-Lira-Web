@@ -42,4 +42,6 @@ function enEspera(){enQ={};enM='espera';enTela();clearInterval(enR);enR=setInter
   if(r.erro!=='espera'){clearInterval(enR);enP='';enErr(r.erro==='completo'?'Liberado. Volte e entre com o nome completo.':'O professor não liberou este pedido. Fale com ele.')}}catch(e){}},8000)}
 async function enProf(){const k=$('#enkey').value.trim().toUpperCase(),b=$('#enb');if(k.length<3){enErr('Escreva a chave.');return}enErr('');b.disabled=true;
  try{const r=await rpc('camp_entrar',{p_nome:'professor',p_senha:k});if(r.token){enAbre(r);return}enErr(r.erro==='bloqueado'?'Muitas tentativas. Espere 15 minutos.':'Chave não confere.');$('#enkey').value=''}catch(e){enErr(enRede(e))}b.disabled=false}
-enTela();
+// já tem conta neste celular: mostra "abrindo", nunca a tela de senha
+function enAbrindo(semNet){enM='abrindo';$('#ent').innerHTML=`<div class="encx" style="margin-top:22px"><b>${semNet?'Internet fraca':'Abrindo a sua sala'}</b><span>${semNet?'Você continua na sua conta. Assim que a internet voltar, a sala abre sozinha.':'Só um instante.'}</span><i></i></div>${semNet?'<button class="btn" onclick="cpBusca()">TENTAR AGORA</button><button class="enlk" onclick="sair()">Entrar com outra conta</button>':''}`}
+if(TOK)enAbrindo();else enTela();

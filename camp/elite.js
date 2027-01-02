@@ -25,7 +25,7 @@ function elVerdes(){const H=D.historico||{},L=[];if(!D.programa)return L;Object.
 // ---- semana: dias treinados e semanas sem falta
 function elSemana(){const L=D.presencasDias||[],P=D.presencas||[],hj=nvEx.pres&&L.length?L[L.length-1]:elIso(new Date()),h=elDt(hj),s=new Date(h);s.setDate(h.getDate()-(h.getDay()+6)%7);
  const DN=['dom','seg','ter','qua','qui','sex','sab'],tr=String(D.dias||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),dias=[];
- for(let i=0;i<7;i++){const d=new Date(s);d.setDate(s.getDate()+i);const k=elIso(d),j=L.indexOf(k);dias.push({n:['S','T','Q','Q','S','S','D'][i],st:j>=0?P[j]:'',hoje:k===hj,prev:tr.includes(DN[d.getDay()])})}
+ for(let i=0;i<7;i++){const d=new Date(s);d.setDate(s.getDate()+i);const k=elIso(d),j=L.indexOf(k);dias.push({n:['S','T','Q','Q','S','S','D'][i],st:j>=0?P[j]:'',hoje:k===hj,prev:tr.includes(DN[d.getDay()])||vdRepo(k)})}
  const W={};L.forEach((k,i)=>{const d=elDt(k);d.setDate(d.getDate()-(d.getDay()+6)%7);const q=elIso(d);W[q]=W[q]||{t:0,f:0};P[i]==='f'?W[q].f++:W[q].t++});let n=0;for(const q of Object.keys(W).sort().reverse()){if(W[q].f||!W[q].t)break;n++}
  return `<div class="elw"><div class="d" role="img" aria-label="Treinos desta semana">${dias.map(d=>`<div class="${d.st||(d.prev?'v':'')}${d.hoje?' h':''}"><i></i>${d.n}</div>`).join('')}</div><p>${n?`<b>${n}</b> ${n>1?'semanas':'semana'} sem faltar`:'Feche a semana sem faltar'}</p></div>`}
 // ---- primeira tela
@@ -73,17 +73,17 @@ function elEvol(){const T=elTeste(),R=elRec(),F=[D.foto],V=elVerdes().slice(0,4)
  ${D.missao&&D.missao.titulo?missao(true):''}${peso(true)}</div>`}
 // ---- postar: o cartaz já aparece pronto
 let elCh={},elVez=0;
-function elPostar(){if(pagTrava())return `<div class="elp tpo">${pagLockCard()}</div>`;const T=fonteTreino(),n=T?T.lista.length:0,V=elVerdes().slice(0,6);
- if(!n)return `<div class="elp tpo">${elH('Postar','')}<p class="eln">Assim que o professor marcar sua presença, o cartaz do treino aparece aqui.</p></div>`;
+function elPostar(){if(pagTrava())return `<div class="elp tpo">${pagLockCard()}</div>`;const T=fonteTreino(),n=T?T.lista.length:0,V=elVerdes().slice(0,6),pre=!n&&fontePre();
+ if(!n&&!pre)return `<div class="elp tpo">${elH('Postar','')}<p class="eln">Assim que o professor marcar sua presença, o cartaz do treino aparece aqui.</p></div>`;
  return `<div class="elp tpo">${elH('Seu cartaz',nvTag(nvEx.pres))}<div class="elct" id="elct"><div class="ld">Montando seu cartaz</div></div><div class="elac" id="elac"></div>
- ${elH('Treinos do mês','')}<div class="elcp" id="elcp">${T.lista.map((d,i)=>({d,i})).reverse().map(q=>`<button data-k="t${q.i}" onclick="elMostra('t${q.i}')">${elBr(q.d)}</button>`).join('')}</div>
+ ${pre?'<p class="eln">Este é o cartaz de quem vai começar. Depois do seu primeiro treino do mês, entra aqui o cartaz do treino concluído.</p>'+(V.length?'<div class="elcp"><button data-k="p" onclick="elMostra(\'p\')">Pronto para o camp</button></div>':''):`${elH('Treinos do mês','')}<div class="elcp" id="elcp">${T.lista.map((d,i)=>({d,i})).reverse().map(q=>`<button data-k="t${q.i}" onclick="elMostra('t${q.i}')">${elBr(q.d)}</button>`).join('')}</div>`}
  ${V.length?elH('Aprovados pelo professor','')+`<div class="elcp" id="elcg">${V.map(v=>`<button class="ou" data-k="g${v.g}:${v.x}" onclick="elMostra('g${v.g}:${v.x}')">${esc(elNomeG(v.g))} <small>${esc(v.et)}</small></button>`).join('')}</div>`:''}${flyerCard()}</div>`}
 let elSel='';
 function elCartaz(g,x){elSel='g'+g+':'+x;ir('postar')}
 async function elMostra(k){elSel=k;const vez=++elVez,c=$('#elct'),T=fonteTreino();if(!c||!T)return;document.querySelectorAll('.elcp button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));c.innerHTML='<div class="ld">Montando seu cartaz</div>';$('#elac').innerHTML='';
- try{const ch=D.alunoId+k+(k[0]==='t'?T.lista[+k.slice(1)]:'');if(!elCh[ch]){let b;if(k[0]==='t')b=await elTreino(T,+k.slice(1));else{const [g,x]=k.slice(1).split(':'),v=elVerdes().find(q=>q.g===g&&q.x===x);if(!v)throw 0;b=await elAprovado(T,{nome:elNomeG(g),etapa:v.et,data:v.d,tec:/^(base|defesa|clinch|luta)$/.test(elGolpe(g).c.id)})}elCh[ch]={b,u:URL.createObjectURL(b)}}
+ try{const ch=D.alunoId+k+(k[0]==='t'?T.lista[+k.slice(1)]:'');if(!elCh[ch]){let b;if(k==='p')b=await velhoTreino(fontePre(),0);else if(k[0]==='t')b=await elTreino(T,+k.slice(1));else{const [g,x]=k.slice(1).split(':'),v=elVerdes().find(q=>q.g===g&&q.x===x);if(!v)throw 0;b=await elAprovado(T,{nome:elNomeG(g),etapa:v.et,data:v.d,tec:/^(base|defesa|clinch|luta)$/.test(elGolpe(g).c.id)})}elCh[ch]={b,u:URL.createObjectURL(b)}}
   if(vez!==elVez||!$('#elct'))return;blobAtual=elCh[ch].b;c.innerHTML=`<img src="${elCh[ch].u}" alt="Cartaz pronto para postar">`;
-  $('#elac').innerHTML=`<button class="elcta" onclick="compartilhar('fight-lira-${k[0]==='t'?'treino':'golpe-aprovado'}.jpg')">Postar nos stories</button><a class="elb lg" href="${elCh[ch].u}" download="fight-lira.jpg">Guardar a imagem</a><p class="eln" style="text-align:center">Marque @lira_personal7 para a gente repostar.</p>`;if(k[0]==='g')scrollTo({top:0,behavior:'smooth'})}
+  $('#elac').innerHTML=`<button class="elcta" onclick="compartilhar('fight-lira-${k==='p'?'pronto':k[0]==='t'?'treino':'golpe-aprovado'}.jpg')">Postar nos stories</button><a class="elb lg" href="${elCh[ch].u}" download="fight-lira.jpg">Guardar a imagem</a><p class="eln" style="text-align:center">Marque @lira_personal7 para a gente repostar.</p>`;if(k[0]==='g')scrollTo({top:0,behavior:'smooth'})}
  catch(e){console.error(e);if(vez===elVez&&$('#elct'))c.innerHTML=`<div class="ld">Não deu para montar.<br><button class="elb" onclick="elMostra('${k}')">Tentar de novo</button></div>`}}
 // ---- encaixe no app
 function elAjusta(){const h=document.getElementById('elnm');if(!h)return;h.style.fontSize='';const w=h.clientWidth;const um=h.closest('.pg');[...h.children].forEach(e=>{e.style.fontSize='';const k=(um?w*.48:w)/e.scrollWidth;if(k<1)e.style.fontSize=Math.floor(parseFloat(getComputedStyle(e).fontSize)*k*.99)+'px'})}
@@ -93,7 +93,7 @@ function elAjusta(){const h=document.getElementById('elnm');if(!h)return;h.style
  const M={golpe:()=>D.programa?elEstudo(a):null,teste:elTesteTela,evol:elEvol,presenca:elEvol,missao:elEvol,postar:elPostar,avisos:()=>`<div class="elp tpo">${elH('Avisos','')}<div class="avs" data-a="1">${avHtml(true)}</div>${avisosTab()}</div>`},h=M[t]&&M[t]();if(!h){v0(v);elAjusta();return}
  Object.assign(TABPAI,{zona:'tec',golpe:'tec',teste:'evol',missao:'evol',presenca:'evol',postar:'hoje'});setNav(NV_NAV);v.innerHTML=(ADMIN?'<button class="elb" style="margin:calc(env(safe-area-inset-top) + 14px) 22px 0" onclick="painel()">Todas as salas</button>':'')+h;v.classList.toggle('nvi',nvAnt!==ID+tab);nvAnt=ID+tab;
  const b=document.querySelector('.nav [data-t="avisos"]');if(b)b.classList.toggle('novo',recadoNovo());
- if(t==='postar'&&$('#elct')){const T=fonteTreino();if(!elSel||(elSel[0]==='t'&&+elSel.slice(1)>=T.lista.length))elSel='t'+(T.lista.length-1);elMostra(elSel);elSel=''}}}
+ if(t==='postar'&&$('#elct')){const T=fonteTreino();if(!elSel||(elSel[0]!=='g'&&!T.lista[+elSel.slice(1)]))elSel=T.lista.length?'t'+(T.lista.length-1):'p';elMostra(elSel);elSel=''}}}
 // movimento e hora da aprovação (vida.js)
 {const v0=nvRender;nvRender=function(v){v0(v);if(elOn())vdPos(v)}}
 {const v0=render0;render0=function(){document.body.classList.toggle('el',elOn());v0()}}

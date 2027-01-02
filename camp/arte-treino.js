@@ -68,7 +68,7 @@ async function gerarTreino(T,i){
  const img=s=>new Promise((ok,no)=>{const k=new Image();if(/^https?:/.test(String(s)))k.crossOrigin='anonymous';k.onload=()=>ok(k);k.onerror=no;k.src=k.crossOrigin?s+(String(s).includes('?')?'&':'?')+'cors=1':s});
  const CP=!!T.banner,hero=/-hero\.(webp|png)$/i.test(String(T.foto||''));
  const [bg,esc,f0]=await Promise.all([img(CP?T.banner:'bg.jpg').catch(()=>img('bg.jpg')),img('../assets/img/logo-opt.webp').catch(()=>img('logo.png')),hero?img(T.foto).catch(()=>null):null]);
- const dia=T.lista[i],M=+dia.slice(5,7),sem=semanaMes(dia),C=sem===4?COR_O:COR_V,AC=C.ac,W=1080,H=1920;
+ const dia=T.lista[i],M=+dia.slice(5,7),sem=semanaMes(dia),C=sem===4&&!T.pre?COR_O:COR_V,AC=C.ac,W=1080,H=1920;
  let Q=null,ft=null;if(f0){const m=QUADROS.find(q=>q[0].test(T.foto));Q=m&&m[1].x!=null?m[1]:quadroAuto(f0,m&&m[1]);if(Q)ft=trataFoto(f0,Object.assign({},Q,{dy:Q.dy==null?-140:Q.dy}),{tint:[230,224,220],rim:[0,0,0]})}
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.textBaseline='alphabetic';let g;
  const som=(c,b)=>{x.shadowColor=c;x.shadowBlur=b},semSom=()=>{x.shadowColor='transparent';x.shadowBlur=0};
@@ -96,10 +96,10 @@ async function gerarTreino(T,i){
  x.fillStyle='rgba(255,255,255,.35)';x.fillRect(-580,-56,1160,3);x.fillRect(-580,53,1160,3);
  x.font='60px Anton';let cx=-500;for(const w of ['EVOLUÇÃO','DISCIPLINA','PRESENÇA']){x.fillStyle='#fff';som('rgba(0,0,0,.45)',8);x.fillText(w,cx,22);semSom();cx+=x.measureText(w).width+44;x.save();x.translate(cx,0);x.rotate(Math.PI/4);x.fillStyle='#0a0a0c';x.fillRect(-11,-11,22,22);x.restore();cx+=44}
  x.restore();
- x.font='88px Anton';x.fillStyle='#fff';x.fillText('TREINO CONCLUÍDO',58,1612);x.textAlign='right';x.font='112px Anton';x.fillStyle=AC;x.fillText(sem*25+'%',1022,1622);x.textAlign='left';
- const cw=(960-36)/4;for(let j=0;j<4;j++){const bx=60+j*(cw+12),on=j<sem;x.beginPath();x.moveTo(bx+3,1646);x.lineTo(bx+cw+3,1646);x.lineTo(bx+cw-3,1668);x.lineTo(bx-3,1668);x.closePath();if(on)som(AC,30);x.fillStyle=on?AC:'rgba(255,255,255,.17)';x.fill();semSom()}
+ x.font='88px Anton';x.fillStyle='#fff';x.fillText(T.pre?'PRONTO PARA O CAMP':'TREINO CONCLUÍDO',58,1612);if(!T.pre){x.textAlign='right';x.font='112px Anton';x.fillStyle=AC;x.fillText(sem*25+'%',1022,1622);x.textAlign='left'}
+ const cw=(960-36)/4;for(let j=0;j<4;j++){const bx=60+j*(cw+12),on=!T.pre&&j<sem;x.beginPath();x.moveTo(bx+3,1646);x.lineTo(bx+cw+3,1646);x.lineTo(bx+cw-3,1668);x.lineTo(bx-3,1668);x.closePath();if(on)som(AC,30);x.fillStyle=on?AC:'rgba(255,255,255,.17)';x.fill();semSom()}
  x.font='bold 30px Fira';x.fillStyle='rgba(255,255,255,.85)';txtSp(x,CP?'CAMP DO COMPETIDOR':'CAMP DE '+MESES_N[M-1],60,1730,7);
  if(CP&&T.luta){const n=Math.round((new Date(T.luta+'T12:00:00')-new Date(dia+'T12:00:00'))/864e5);if(n>0){x.fillStyle=AC;txtSp(x,n===1?'FALTA 1 DIA':'FALTAM '+n+' DIAS',1020,1730,4,'right')}}
- const selo=i+1>=T.meta?'META BATIDA':T.selo||'';if(selo){x.font='bold 30px Fira';x.fillStyle=COR_O.ac;som('rgba(255,200,80,.6)',20);txtSp(x,'★ '+selo,60,1790,5);semSom()}
+ const selo=T.pre?'':i+1>=T.meta?'META BATIDA':T.selo||'';if(selo){x.font='bold 30px Fira';x.fillStyle=COR_O.ac;som('rgba(255,200,80,.6)',20);txtSp(x,'★ '+selo,60,1790,5);semSom()}
  return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('imagem')),'image/png'));
 }

@@ -76,4 +76,4 @@ async function elAprovado(T,G){await elPronto();const F=EL_FOTOS[T.foto]||[T.fot
  const ye=y0+(L.length-1)*fs*.9;x.font='200 84px Saira';x.fillStyle=EL_BR;elSp(x,G.etapa.toUpperCase(),540,ye+104,6,'center');
  x.textAlign='left';x.fillStyle='rgba(217,179,106,.55)';x.fillRect(64,1752,952,2);x.font='500 62px Saira';x.fillStyle=EL_BR;x.fillText((n1+' '+n2).trim(),62,1832);x.font='bold 25px Fira';x.fillStyle='rgba(243,240,234,.78)';elSp(x,'AVALIADO POR',1016,1800,6,'right');x.fillStyle=EL_OURO;elSp(x,'DAVID LIRA'+(G.data?' · '+G.data:''),1016,1838,4,'right');
  elGrao(x);return elBlob(cv)}
-{const velho=gerarTreino;gerarTreino=function(T,i){return EL_FOTOS[T.foto]&&!T.banner?elTreino(T,i):velho(T,i)}}
+const velhoTreino=gerarTreino;gerarTreino=function(T,i){return EL_FOTOS[T.foto]&&!T.banner&&!T.pre?elTreino(T,i):velhoTreino(T,i)};

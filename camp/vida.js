@@ -50,9 +50,11 @@ function vdBoneco(){const cx=document.querySelector('.nvx .cx'),sv=cx&&cx.queryS
  cx.insertBefore(d,sv)}
 
 // ---- 3. o caminho até o teste: um passo por treino
+// semana de reposição (4 a 8/01/2027): todo o Personal treina todos os dias
+const vdRepo=k=>D.salaId==='personal'&&k>='2027-01-04'&&k<='2027-01-08';
 function vdPassos(){const T=elTeste();if(!T)return null;const L=D.presencasDias||[],P=D.presencas||[],mes=T.dia.slice(0,7),hj=nvEx.pres&&L.length?L[L.length-1]:elIso(new Date()),DN=['dom','seg','ter','qua','qui','sex','sab'],tr=String(D.dias||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),R=[];
  L.forEach((k,i)=>{if(k.slice(0,7)===mes&&k<T.dia)R.push({k,s:P[i]==='f'?'f':'p'})});
- for(let d=elDt(mes+'-01');elIso(d)<T.dia;d.setDate(d.getDate()+1)){const k=elIso(d);if(k>=hj&&!L.includes(k)&&tr.includes(DN[d.getDay()]))R.push({k,s:''})}
+ for(let d=elDt(mes+'-01');elIso(d)<T.dia;d.setDate(d.getDate()+1)){const k=elIso(d);if(k>=hj&&!L.includes(k)&&(tr.includes(DN[d.getDay()])||vdRepo(k)))R.push({k,s:''})}
  return {T,R:R.sort((a,b)=>a.k.localeCompare(b.k))}}
 function vdTrilha(toca){const Q=vdPassos();if(!Q)return '';const {T,R}=Q,N=R.length,falta=R.filter(r=>!r.s).length,C=5,x0=32,s=70.5,g=62,y0=20,ult=R.map(r=>r.s).lastIndexOf('p'),prox=R.findIndex(r=>!r.s),lin=Math.ceil(N/C),arc=Math.PI*g/2;
  const pos=i=>{const r=Math.floor(i/C),c=i%C;return [x0+(r%2?C-1-c:c)*s,y0+r*g]},yT=y0+(lin-1)*g+88,esq=lin%2===0;
